@@ -1,0 +1,530 @@
+name: Verify Formal Research
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  hygiene:
+    name: Repository Hygiene & Schema Checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run hygiene and claim.json checks
+        run: |
+          PYTHONDONTWRITEBYTECODE=1 python3 - <<'EOF'
+          import glob, json, os, re, sys
+
+          errors = []
+
+          # 1. Scan all tracked text files for local path leaks
+          for root, dirs, files in os.walk("."):
+              dirs[:] = [d for d in dirs if d not in (".git", ".lake", "__pycache__", ".venv")]
+              for fn in files:
+                  path = os.path.join(root, fn)
+                  if os.path.normpath(path) == os.path.normpath(".github/workflows/verify.yml"):
+                      continue
+                  try:
+                      text = open(path, "r", encoding="utf-8").read()
+                  except UnicodeDecodeError:
+                      continue
+                  for pat in ("/Users/", "/tmp/"):
+                      if pat in text:
+                          errors.append(f"Path leak ({pat}) in {path}")
+                  if fn.endswith(".md") and "\\operatorname{" in text:
+                      errors.append(f"GitHub-disallowed \\operatorname macro in {path}")
+
+          # 2. Scan all .lean files for sorry, admit, native_decide, or custom axioms
+          lean_files = sorted(glob.glob("**/*.lean", recursive=True))
+          if not lean_files:
+              errors.append("No .lean files found")
+          for lf in lean_files:
+              text = open(lf, "r", encoding="utf-8").read()
+              # Strip block comments /- ... -/ and line comments -- ...
+              stripped = re.sub(r"/-.*?-/", "", text, flags=re.S)
+              stripped = re.sub(r"--[^\n]*", "", stripped)
+              for kw in ("sorry", "admit", "native_decide"):
+                  if re.search(rf"\b{kw}\b", stripped):
+                      errors.append(f"Forbidden token '{kw}' in {lf}")
+              if re.search(r"^\s*axiom\b", stripped, flags=re.M):
+                  errors.append(f"Custom axiom declaration in {lf}")
+
+          # 3. Validate all physics/*/claim.json files
+          claims = sorted(glob.glob("physics/*/claim.json"))
+          if len(claims) != 18:
+              errors.append(f"Expected exactly 18 physics claim.json files, found {len(claims)}")
+          for cf in claims:
+              try:
+                  data = json.load(open(cf, "r", encoding="utf-8"))
+              except Exception as exc:
+                  errors.append(f"Invalid JSON in {cf}: {exc}")
+                  continue
+              if not isinstance(data, dict) or "interval" not in data:
+                  errors.append(f"Missing 'interval' key in {cf}")
+              elif not (isinstance(data["interval"], list) and len(data["interval"]) == 2):
+                  errors.append(f"Invalid 'interval' shape in {cf}")
+
+          if errors:
+              for e in errors:
+                  print("ERROR:", e)
+              sys.exit(1)
+          print(f"Hygiene OK: {len(lean_files)} Lean files, {len(claims)} physics claims validated.")
+          EOF
+
+  lean-broadcast-cardinality:
+    name: Lean 4 Build & Axiom Audit (broadcast-cardinality)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Fetch Mathlib cache, build, and run leanchecker
+        working-directory: papers/broadcast-cardinality
+        run: |
+          set -euo pipefail
+          lake exe cache get
+          lake build BroadcastCardinality 2>&1 | tee /tmp/lean_build.log
+          lake env leanchecker BroadcastCardinality BroadcastCardinality.GeneralizedCardinalityReduction
+      - name: Verify #print axioms covers all 35 source theorems with standard axioms only
+        run: |
+          PYTHONDONTWRITEBYTECODE=1 python3 - <<'EOF'
+          import re, sys
+
+          log = open("/tmp/lean_build.log", "r", encoding="utf-8").read()
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          expected = {
+              "CoupledKLCardinality.G_gen_cardinality_reduction_strict",
+              "CoupledKLCardinality.G_gen_cardinality_reduction",
+              "CoupledKLCardinality.G_T_cardinality_reduction",
+              "CoupledKLCardinality.AGN_2019_theorem3",
+              "CoupledKLCardinality.AGN_2019_theorem3_full",
+              "CoupledKLCardinality.two_receiver_rank_bound_sharp",
+              "CoupledKLCardinality.finrank_weighted_coupling_eq",
+              "CoupledKLCardinality.G_k_subset_cardinality_reduction",
+              "CoupledKLCardinality.G_k_chain_rule",
+              "CoupledKLCardinality.G_k_common_component_approx",
+              "CoupledKLCardinality.condEntCY_le_fano",
+              "CoupledKLCardinality.G_k_common_component_exact",
+              "CoupledKLCardinality.k_receiver_product_bound_sharp",
+              "CoupledKLCardinality.M_common_component_approx",
+              "CoupledKLCardinality.G_k_common_component_exact_card",
+              "CoupledKLCardinality.entN_tv_continuity",
+              "CoupledKLCardinality.G_k_tv_continuity",
+              "CoupledKLCardinality.M_tv_continuity",
+              "CoupledKLCardinality.surrogate_optimizer_guarantee",
+              "CoupledKLCardinality.tensor_power_receiverRank",
+              "CoupledKLCardinality.tensor_power_commonObsDim",
+              "CoupledKLCardinality.G_k_tensor_power_cardinality_reduction",
+              "CoupledKLCardinality.G_k_tensor_power_tv_continuity",
+              "CoupledKLCardinality.M_tensor_power_tv_continuity",
+              "CoupledKLCardinality.M_reg_tv_continuity",
+              "CoupledKLCardinality.deterministic_tensorizes",
+              "CoupledKLCardinality.near_deterministic_nonadditivity_bound",
+              "CoupledKLCardinality.noisy_product_tensorizes",
+              "CoupledKLCardinality.near_noisy_product_nonadditivity_bound",
+              "CoupledKLCardinality.continuity_modulus_sharp",
+              "CoupledKLCardinality.additive_threshold_necessary_singleton",
+              "CoupledKLCardinality.surrogate_factor_two_sharp",
+              "CoupledKLCardinality.common_obs_noisy_sharp",
+              "CoupledKLCardinality.marton_sum_rate_tv_continuity",
+              "CoupledKLCardinality.marton_sum_rate_nonadditivity_bound",
+          }
+          matches = re.findall(r"'([^']+)' depends on axioms: \[([^\]]*)\]", log)
+          if not matches:
+              print("ERROR: No '#print axioms' output found in build log!")
+              sys.exit(1)
+          seen = set()
+          for thm, ax_str in matches:
+              seen.add(thm)
+              axs = {a.strip() for a in ax_str.split(",") if a.strip()}
+              extra = axs - allowed
+              if extra:
+                  print(f"ERROR: {thm} depends on non-standard axioms: {sorted(extra)}")
+                  sys.exit(1)
+          missing = expected - seen
+          if missing:
+              print(f"ERROR: Missing expected #print axioms theorems: {sorted(missing)}")
+              sys.exit(1)
+          # Also dynamically require every top-level `theorem` in source to be audited
+          src = open("papers/broadcast-cardinality/BroadcastCardinality/GeneralizedCardinalityReduction.lean", "r", encoding="utf-8").read()
+          src_no_comments = re.sub(r"/-.*?-/", "", src, flags=re.S)
+          src_no_comments = re.sub(r"--[^\n]*", "", src_no_comments)
+          src_thms = {f"CoupledKLCardinality.{m}" for m in re.findall(r"^\s*theorem\s+([A-Za-z0-9_']+)", src_no_comments, flags=re.M)}
+          unprinted = src_thms - seen
+          if unprinted:
+              print(f"ERROR: Source theorems missing #print axioms: {sorted(unprinted)}")
+              sys.exit(1)
+          print(f"Axiom audit OK: all {len(src_thms)} source theorems ({len(expected)} pinned) depend strictly on {sorted(allowed)}.")
+          EOF
+
+  lean-tarski-seidenberg:
+    name: Lean 4 Build & Axiom Audit (libraries/tarski-seidenberg)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Fetch Mathlib cache, build, and run leanchecker
+        working-directory: libraries/tarski-seidenberg
+        run: |
+          set -euo pipefail
+          lake exe cache get
+          lake build TarskiSeidenberg 2>&1 | tee /tmp/ts_build.log
+          lake env leanchecker TarskiSeidenberg TarskiSeidenberg.Basic
+      - name: Verify #print axioms for all 15 pinned public TarskiSeidenberg theorems
+        run: |
+          PYTHONDONTWRITEBYTECODE=1 python3 - <<'EOF'
+          import re, sys
+
+          log = open("/tmp/ts_build.log", "r", encoding="utf-8").read()
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          expected = {
+              "TarskiSeidenberg.Semialgebraic.empty",
+              "TarskiSeidenberg.Semialgebraic.univ",
+              "TarskiSeidenberg.Semialgebraic.eq_zero",
+              "TarskiSeidenberg.Semialgebraic.pos",
+              "TarskiSeidenberg.Semialgebraic.inter",
+              "TarskiSeidenberg.Semialgebraic.sInter_finset",
+              "TarskiSeidenberg.Semialgebraic.union",
+              "TarskiSeidenberg.Semialgebraic.biUnion",
+              "TarskiSeidenberg.Semialgebraic.compl",
+              "TarskiSeidenberg.Semialgebraic.sdiff",
+              "TarskiSeidenberg.semialgebraic_1d_interval_of_infinite",
+              "TarskiSeidenberg.Semialgebraic.exists_proj",
+              "TarskiSeidenberg.Semialgebraic.exists_proj_many",
+              "TarskiSeidenberg.Semialgebraic.forall_proj",
+              "TarskiSeidenberg.Semialgebraic.forall_proj_many",
+          }
+          matches = re.findall(r"'([^']+)' depends on axioms: \[([^\]]*)\]", log)
+          if not matches:
+              print("ERROR: No '#print axioms' outputs found in TarskiSeidenberg build log!")
+              sys.exit(1)
+          seen = set()
+          for thm, ax_str in matches:
+              seen.add(thm)
+              axs = {a.strip() for a in ax_str.split(",") if a.strip()}
+              extra = axs - allowed
+              if extra:
+                  print(f"ERROR: {thm} depends on non-standard axioms: {sorted(extra)}")
+                  sys.exit(1)
+          missing = expected - seen
+          if missing:
+              print(f"ERROR: Missing expected TarskiSeidenberg #print axioms theorems: {sorted(missing)}")
+              sys.exit(1)
+          print(f"TarskiSeidenberg axiom audit OK: all {len(expected)} pinned theorems depend strictly on {sorted(allowed)}.")
+          EOF
+
+  lean-congruent-number:
+    name: Lean 4 Build & Axiom Audit (libraries/congruent-number)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Fetch Mathlib cache, build, and run leanchecker
+        working-directory: libraries/congruent-number
+        run: |
+          set -euo pipefail
+          lake exe cache get
+          taskset -c 0,1 lake build CongruentNumber 2>&1 | tee /tmp/cn_build.log
+          for mod in CongruentNumber.Basic CongruentNumber.LocalPolynomial CongruentNumber.SquareStripping CongruentNumber.FermatGenocchi CongruentNumber.Consequences; do
+            taskset -c 0 lake env leanchecker "$mod"
+          done
+      - name: Verify #print axioms for all 8 pinned public CongruentNumber declarations (7 theorems + 1 definition)
+        run: |
+          PYTHONDONTWRITEBYTECODE=1 python3 - <<'EOF'
+          import re, sys
+
+          log = open("/tmp/cn_build.log", "r", encoding="utf-8").read()
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          expected = {
+              "CongruentNumber.localPolynomial_eq_of_variableChange",
+              "CongruentNumber.pointAddEquiv_of_sq_mul",
+              "CongruentNumber.lFunction_eq_of_sq_mul",
+              "CongruentNumber.sq_mul_squarefree_invariance",
+              "CongruentNumber.no_congruent_squares",
+              "CongruentNumber.two_nsmul_eq_zero_of_no_congruent_squares",
+              "CongruentNumber.two_nsmul_eq_zero_of_fermat_genocchi",
+              "CongruentNumber.two_nsmul_eq_zero_of_sq_mul_fermat_genocchi",
+          }
+          matches = re.findall(r"'([^']+)' depends on axioms: \[([^\]]*)\]", log)
+          if not matches:
+              print("ERROR: No '#print axioms' outputs found in CongruentNumber build log!")
+              sys.exit(1)
+          seen = set()
+          for thm, ax_str in matches:
+              seen.add(thm)
+              axs = {a.strip() for a in ax_str.split(",") if a.strip()}
+              extra = axs - allowed
+              if extra:
+                  print(f"ERROR: {thm} depends on non-standard axioms: {sorted(extra)}")
+                  sys.exit(1)
+          missing = expected - seen
+          if missing:
+              print(f"ERROR: Missing expected CongruentNumber #print axioms theorems: {sorted(missing)}")
+              sys.exit(1)
+          print(f"CongruentNumber axiom audit OK: all {len(expected)} pinned declarations depend strictly on {sorted(allowed)}.")
+          EOF
+
+  lean-stepanov-elliptic:
+    name: Lean 4 Build & Axiom Audit (libraries/stepanov-elliptic)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Fetch Mathlib cache, build, and run leanchecker
+        working-directory: libraries/stepanov-elliptic
+        run: |
+          set -euo pipefail
+          lake exe cache get
+          taskset -c 0,1 lake build StepanovElliptic 2>&1 | tee /tmp/se_build.log
+          for mod in StepanovElliptic.Multiplicity StepanovElliptic.DifferentialOperators StepanovElliptic.AuxiliaryPolynomial StepanovElliptic.CharacterBounds StepanovElliptic.PointCount StepanovElliptic.Examples; do
+            taskset -c 0 lake env leanchecker "$mod"
+          done
+      - name: Verify #print axioms for all 9 pinned public StepanovElliptic theorems
+        run: |
+          PYTHONDONTWRITEBYTECODE=1 python3 - <<'EOF'
+          import re, sys
+
+          log = open("/tmp/se_build.log", "r", encoding="utf-8").read()
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          expected = {
+              "StepanovElliptic.pow_sub_dvd_of_iterate_derivative_eval_zero",
+              "StepanovElliptic.prod_pow_sub_dvd",
+              "StepanovElliptic.iterate_derivative_term",
+              "StepanovElliptic.exists_stepanov_coeffs",
+              "StepanovElliptic.stepanov_card_mul_le",
+              "StepanovElliptic.stepanov_card_le_sqrt",
+              "StepanovElliptic.stepanov_card_le_rpow",
+              "StepanovElliptic.card_weierstrass_sub_bound_sqrt",
+              "StepanovElliptic.card_weierstrass_sub_bound",
+          }
+          matches = re.findall(r"'([^']+)' depends on axioms: \[([^\]]*)\]", log)
+          if not matches:
+              print("ERROR: No '#print axioms' outputs found in StepanovElliptic build log!")
+              sys.exit(1)
+          seen = set()
+          for thm, ax_str in matches:
+              seen.add(thm)
+              axs = {a.strip() for a in ax_str.split(",") if a.strip()}
+              extra = axs - allowed
+              if extra:
+                  print(f"ERROR: {thm} depends on non-standard axioms: {sorted(extra)}")
+                  sys.exit(1)
+          missing = expected - seen
+          if missing:
+              print(f"ERROR: Missing expected StepanovElliptic #print axioms theorems: {sorted(missing)}")
+              sys.exit(1)
+          print(f"StepanovElliptic axiom audit OK: all {len(expected)} pinned theorems depend strictly on {sorted(allowed)}.")
+          EOF
+
+  lean-pythagorean-escape:
+    name: Lean 4 Build & Axiom Audit (physics/pythagorean-three-body/lean)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Fetch Mathlib cache, build, and run leanchecker
+        working-directory: physics/pythagorean-three-body-problem-escape-proof/lean
+        run: |
+          set -euo pipefail
+          lake exe cache get
+          taskset -c 0,1 lake build PythagoreanEscape 2>&1 | tee /tmp/pe_build.log
+          for mod in PythagoreanEscape.Vec2 PythagoreanEscape.JacobiODE PythagoreanEscape.Bootstrap PythagoreanEscape.Continuation PythagoreanEscape.NumericalCert; do
+            taskset -c 0 lake env leanchecker "$mod"
+          done
+      - name: Verify #print axioms for all 20 pinned public PythagoreanEscape theorems
+        run: |
+          PYTHONDONTWRITEBYTECODE=1 python3 - <<'EOF'
+          import re, sys
+
+          log = open("/tmp/pe_build.log", "r", encoding="utf-8").read()
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          expected = {
+              "PythagoreanEscape.hasDerivAt_totalEnergy",
+              "PythagoreanEscape.totalEnergy_eq_of_Icc",
+              "PythagoreanEscape.initial_energy_eq",
+              "PythagoreanEscape.totalEnergy_at_T_of_initial",
+              "PythagoreanEscape.hasDerivAt_L23",
+              "PythagoreanEscape.radialSpeed_ge_vInf_on_Icc",
+              "PythagoreanEscape.abs_L23_ge_LMin_on_Icc",
+              "PythagoreanEscape.centrifugal_barrier",
+              "PythagoreanEscape.bootstrap_on_Ico",
+              "PythagoreanEscape.bootstrap_global",
+              "PythagoreanEscape.bootstrap_no_finite_exit",
+              "PythagoreanEscape.norm2_R'_sub_le",
+              "PythagoreanEscape.asymptotic_velocity_exists",
+              "PythagoreanEscape.contDiffAt_jacobiVF",
+              "PythagoreanEscape.extend_past_endpoint",
+              "PythagoreanEscape.no_finite_maximal_endpoint",
+              "PythagoreanEscape.unique_jacobi_solution",
+              "PythagoreanEscape.exists_global_jacobi_solution",
+              "PythagoreanEscape.certified_numerical_instantiation",
+              "PythagoreanEscape.certified_theorem3_full",
+          }
+          matches = re.findall(r"'([^\n]+?)' depends on axioms: \[([^\]]*)\]", log)
+          if not matches:
+              print("ERROR: No '#print axioms' outputs found in PythagoreanEscape build log!")
+              sys.exit(1)
+          seen = set()
+          for thm, ax_str in matches:
+              seen.add(thm)
+              axs = {a.strip() for a in ax_str.split(",") if a.strip()}
+              extra = axs - allowed
+              if extra:
+                  print(f"ERROR: {thm} depends on non-standard axioms: {sorted(extra)}")
+                  sys.exit(1)
+          missing = expected - seen
+          if missing:
+              print(f"ERROR: Missing expected PythagoreanEscape #print axioms theorems: {sorted(missing)}")
+              sys.exit(1)
+          print(f"PythagoreanEscape axiom audit OK: all {len(expected)} pinned theorems depend strictly on {sorted(allowed)}.")
+          EOF
+
+  lean-monostable-9-simplex:
+    name: Lean 4 Build & Axiom Audit (physics/monostable-9-simplex/lean)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Fetch Mathlib cache, build, and run leanchecker
+        working-directory: physics/monostable-homogeneous-simplex-dimension-nine/lean
+        run: |
+          set -euo pipefail
+          lake exe cache get
+          taskset -c 0,1 lake build Monostable9Simplex 2>&1 | tee /tmp/m9s_build.log
+          taskset -c 0 lake env leanchecker Monostable9Simplex.Proof
+      - name: Verify #print axioms for both pinned public Monostable9Simplex theorems
+        run: |
+          PYTHONDONTWRITEBYTECODE=1 python3 - <<'EOF'
+          import re, sys
+
+          log = open("/tmp/m9s_build.log", "r", encoding="utf-8").read()
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          expected = {
+              "OMA.Physics.monostable_homogeneous_simplex_dimension_nine.main",
+              "OMA.Physics.monostable_homogeneous_simplex_dimension_nine.exists_two_stable_facets",
+          }
+          matches = re.findall(r"'([^\n]+?)' depends on axioms: \[([^\]]*)\]", log)
+          if not matches:
+              print("ERROR: No '#print axioms' outputs found in Monostable9Simplex build log!")
+              sys.exit(1)
+          seen = set()
+          for thm, ax_str in matches:
+              seen.add(thm)
+              axs = {a.strip() for a in ax_str.split(",") if a.strip()}
+              extra = axs - allowed
+              if extra:
+                  print(f"ERROR: {thm} depends on non-standard axioms: {sorted(extra)}")
+                  sys.exit(1)
+          missing = expected - seen
+          if missing:
+              print(f"ERROR: Missing expected Monostable9Simplex #print axioms theorems: {sorted(missing)}")
+              sys.exit(1)
+          print(f"Monostable9Simplex axiom audit OK: all {len(expected)} pinned theorems depend strictly on {sorted(allowed)}.")
+          EOF
+
+  lean-sharp-quantum-bell-setting-bound:
+    name: Lean 4 Build & Axiom Audit (physics/sharp-quantum-bell-setting-bound/lean)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Fetch Mathlib cache, build, and run leanchecker
+        working-directory: physics/sharp-quantum-bell-setting-bound/lean
+        run: |
+          set -euo pipefail
+          lake exe cache get
+          taskset -c 0,1 lake build SharpQuantumBellSettingBound 2>&1 | tee /tmp/sqbsb_build.log
+          taskset -c 0 lake env leanchecker SharpQuantumBellSettingBound.Proof
+      - name: Verify #print axioms for pinned public SharpQuantumBellSettingBound theorem
+        run: |
+          PYTHONDONTWRITEBYTECODE=1 python3 - <<'EOF'
+          import re, sys
+
+          log = open("/tmp/sqbsb_build.log", "r", encoding="utf-8").read()
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          expected = {
+              "OMA.Physics.sharp_quantum_bell_setting_bound.main",
+          }
+          matches = re.findall(r"'([^\n]+?)' depends on axioms: \[([^\]]*)\]", log)
+          if not matches:
+              print("ERROR: No '#print axioms' outputs found in SharpQuantumBellSettingBound build log!")
+              sys.exit(1)
+          seen = set()
+          for thm, ax_str in matches:
+              seen.add(thm)
+              axs = {a.strip() for a in ax_str.split(",") if a.strip()}
+              extra = axs - allowed
+              if extra:
+                  print(f"ERROR: {thm} depends on non-standard axioms: {sorted(extra)}")
+                  sys.exit(1)
+          missing = expected - seen
+          if missing:
+              print(f"ERROR: Missing expected SharpQuantumBellSettingBound #print axioms theorems: {sorted(missing)}")
+              sys.exit(1)
+          print(f"SharpQuantumBellSettingBound axiom audit OK: all {len(expected)} pinned theorems depend strictly on {sorted(allowed)}.")
+          EOF
+
+  physics-verify:
+    name: Certified Physics Verifiers (exact claim.json parity)
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Python dependencies
+        run: |
+          python3 -m pip install --upgrade pip
+          python3 -m pip install numpy==2.2.6 mpmath==1.3.0
+      - name: Run certified physics verifiers and assert exact JSON match
+        run: |
+          PYTHONDONTWRITEBYTECODE=1 python3 - <<'EOF'
+          import glob, json, os, subprocess, sys
+
+          claim_files = sorted(glob.glob("physics/*/claim.json"))
+          assert claim_files, "No physics/*/claim.json files found!"
+
+          for cf in claim_files:
+              d = os.path.dirname(cf)
+              slug = os.path.basename(d)
+              expected = json.load(open(cf, "r", encoding="utf-8"))
+              proc = subprocess.run(
+                  ["python3", "-I", "run.py"],
+                  cwd=d,
+                  capture_output=True,
+                  text=True,
+                  check=True,
+              )
+              lines = [ln.strip() for ln in proc.stdout.strip().splitlines() if ln.strip()]
+              try:
+                  actual = json.loads(proc.stdout)
+              except json.JSONDecodeError:
+                  actual = json.loads(lines[-1])
+              if actual != expected:
+                  print(f"MISMATCH for {slug}:\n  expected: {expected}\n  actual:   {actual}")
+                  sys.exit(1)
+              print(f"PASS {slug}: {actual}")
+          EOF

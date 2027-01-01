@@ -1,0 +1,270 @@
+{
+  "schema": "wst-kalmar-primegrid-verification/v2",
+  "timestamp_utc": "2027-01-01T04:43:00Z",
+  "upstream_repo": "https://github.com/theblobinc/Witness-State-Theory",
+  "upstream_head": "797bcdd2534c3e32427cb9a0a697f1140cd41162",
+  "mathlib_repo": "https://github.com/leanprover-community/mathlib4",
+  "mathlib_commit": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+  "mathlib_manifest_sha256": "6fcb8417bf0d6056cebf3c9f9bacd4569f21f3b9c571c60649150b9118b55147",
+  "lean_toolchain": "Lean (version 4.35.0, x86_64-w64-windows-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
+  "lake_version": "Lake version 5.0.0-src+eb6cafb (Lean version 4.35.0)",
+  "upstream_blobs": {
+    "labs/wst-hodge-lab/lean/drafts/HodgeKalmarTwistedRecurrence.lean": {
+      "bytes": 7033,
+      "sha256": "95cec1ad2034a9fa82ddc8b5aeb78ed32bd18e774dae28ad6949bd86ba6c980f",
+      "git_blob_sha1": "b7a5d1a4da69c03b2571ec069794629ef1546497"
+    },
+    "labs/wst-hodge-lab/lean/drafts/HodgeKalmarBoundaryConvolution.lean": {
+      "bytes": 7373,
+      "sha256": "d0f1105fd9d594d4813c74abe4cf3d5e924db4465875730c67ccccbf9f93b39c",
+      "git_blob_sha1": "5367d58e41550b15834a2a666d82afd78e8cb6c5"
+    },
+    "labs/wst-hodge-lab/lean/drafts/HodgeKalmarPrimeGridCandidate.lean": {
+      "bytes": 2378,
+      "sha256": "b867893a91f137d866ea325a8e7ee4a9c85fc4491c0ac7a47c42cb99d556aa10",
+      "git_blob_sha1": "8289419017342809e11af6d2cc6e42d5fadc1f02"
+    },
+    "labs/wst-hodge-lab/lean/drafts/HodgeKalmarPrimeGridTarget.lean": {
+      "bytes": 895,
+      "sha256": "0c69acf4e9502fdfe015b8d47c956bd10a51042d9f821d4c6e0db35397eea5f3",
+      "git_blob_sha1": "adbc52fc51694f465a7230bb94a1ea997dd89519"
+    }
+  },
+  "files": {
+    "labs/wst-hodge-lab/lean/drafts/HodgeKalmarPrimeGridTarget.lean": {
+      "bytes": 3309,
+      "sha256": "e7d1a389271b348fd571785ede49420c24910b5254e5a82ff0882f595ac36bd5",
+      "git_blob_sha1": "6bb379ea866bee46ebe9314ab4ee4b222a359500"
+    },
+    "tests/HodgeKalmarPrimeGridTest.lean": {
+      "bytes": 9773,
+      "sha256": "fce32a0f5f995c5003d6eeded920b8093658c5cd9633936a1d99a960aa238e8c",
+      "git_blob_sha1": "e5a9c2de807646a5fa19ebee19fe9b3c64825476"
+    },
+    "tests/test_kalmar_primegrid.py": {
+      "bytes": 17361,
+      "sha256": "4b39a69e6a4cfc76884a41b5a83e31551428a882e816a3ba47038790b60487b9",
+      "git_blob_sha1": "9b3449579296847941c46e47bb973f674c8b4cf3"
+    },
+    "wst-kalmar-primegrid.patch": {
+      "bytes": 4361,
+      "sha256": "b4640e4c90d5e43a78309ec855fd5fb2780208ef15eb5b804e8ccbc353597391",
+      "git_blob_sha1": "cb88634cd81cc0f0e913c66a8f3c41f8bd3109d8"
+    }
+  },
+  "axiom_audit": {
+    "WST.Hodge.KalmarPrimeGrid.eval_neg_one_prime_pow": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "WST.Hodge.KalmarPrimeGrid.eval_neg_one_prime_grid": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "WST.Hodge.KalmarPrimeGrid.signedEvalPrimeGridTarget_eval": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "WST.Hodge.KalmarPrimeGrid.signedEvalPrimeGridTarget_ne": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "single_line_r1_parser_compatible": true,
+    "sorryAx_present": false,
+    "native_decide_present": false,
+    "warnings_count": 0
+  },
+  "runs": [
+    {
+      "command": "lean -o HodgeKalmarPrimeGridTarget.olean HodgeKalmarPrimeGridTarget.lean",
+      "returncode": 0,
+      "attempts": 1,
+      "wall_seconds": 23.5,
+      "stdout": "'WST.Hodge.KalmarPrimeGrid.eval_neg_one_prime_pow' depends on axioms: [propext, Classical.choice, Quot.sound]\n'WST.Hodge.KalmarPrimeGrid.eval_neg_one_prime_grid' depends on axioms: [propext, Classical.choice, Quot.sound]\n'WST.Hodge.KalmarPrimeGrid.signedEvalPrimeGridTarget_eval' depends on axioms: [propext, Classical.choice, Quot.sound]\n'WST.Hodge.KalmarPrimeGrid.signedEvalPrimeGridTarget_ne' depends on axioms: [propext, Classical.choice, Quot.sound]\n"
+    },
+    {
+      "command": "lean -o HodgeKalmarPrimeGridTest.olean HodgeKalmarPrimeGridTest.lean",
+      "returncode": 0,
+      "attempts": 1,
+      "wall_seconds": 23.89,
+      "stdout": "'WST.Hodge.KalmarPrimeGridTest.checkTargetDef' depends on axioms: [propext]\n'WST.Hodge.KalmarPrimeGridTest.checkUpstreamEtaTarget' depends on axioms: [propext, Classical.choice, Quot.sound]\n'WST.Hodge.KalmarPrimeGridTest.primeGridTarget_eval' depends on axioms: [propext, Classical.choice, Quot.sound]\n'WST.Hodge.KalmarPrimeGridTest.eval_grid_zero_zero' depends on axioms: [propext, Classical.choice, Quot.sound]\n'WST.Hodge.KalmarPrimeGridTest.eval_grid_pos_zero' depends on axioms: [propext, Classical.choice, Quot.sound]\n'WST.Hodge.KalmarPrimeGridTest.eval_grid_zero_pos' depends on axioms: [propext, Classical.choice, Quot.sound]\n'WST.Hodge.KalmarPrimeGridTest.eval_grid_pos_pos' depends on axioms: [propext, Classical.choice, Quot.sound]\n'WST.Hodge.KalmarPrimeGridTest.target_symm' depends on axioms: [propext]\n'WST.Hodge.KalmarPrimeGridTest.kalmar_grid_conv_eq_delta' depends on axioms: [propext, Classical.choice, Quot.sound]\n'WST.Hodge.KalmarPrimeGridTest.conductor_nine_pairs_check' depends on axioms: [propext, Classical.choice, Quot.sound]\n'WST.Hodge.KalmarPrimeGridTest.conductor_3_19_quadrants' depends on axioms: [propext, Classical.choice, Quot.sound]\n'WST.Hodge.KalmarPrimeGridTest.not_target_equal_primes' depends on axioms: [propext, Classical.choice, Quot.sound]\n'WST.Hodge.KalmarPrimeGridTest.not_target_unit_base' depends on axioms: [propext, Classical.choice, Quot.sound]\n'WST.Hodge.KalmarPrimeGridTest.not_target_composite_base' depends on axioms: [propext, Classical.choice, Quot.sound]\n'WST.Hodge.KalmarPrimeGridTest.not_target_unsigned_eval' depends on axioms: [propext, Classical.choice, Quot.sound]\n"
+    },
+    {
+      "command": "leanchecker -v HodgeKalmarTwistedRecurrence",
+      "returncode": 0,
+      "attempts": 1,
+      "wall_seconds": 16.56,
+      "stdout": "replaying HodgeKalmarTwistedRecurrence\n"
+    },
+    {
+      "command": "leanchecker -v HodgeKalmarPrimeGridCandidate",
+      "returncode": 0,
+      "attempts": 1,
+      "wall_seconds": 16.92,
+      "stdout": "replaying HodgeKalmarPrimeGridCandidate\n"
+    },
+    {
+      "command": "leanchecker -v HodgeKalmarBoundaryConvolution",
+      "returncode": 0,
+      "attempts": 1,
+      "wall_seconds": 17.02,
+      "stdout": "replaying HodgeKalmarBoundaryConvolution\n"
+    },
+    {
+      "command": "leanchecker -v HodgeKalmarPrimeGridTarget",
+      "returncode": 0,
+      "attempts": 1,
+      "wall_seconds": 16.82,
+      "stdout": "replaying HodgeKalmarPrimeGridTarget\n"
+    },
+    {
+      "command": "leanchecker -v HodgeKalmarPrimeGridTest",
+      "returncode": 0,
+      "attempts": 1,
+      "wall_seconds": 16.87,
+      "stdout": "replaying HodgeKalmarPrimeGridTest\n"
+    },
+    {
+      "command": "python -B -m unittest discover -s tests -p test_*.py -v (consecutive run 1, default shell TEMP)",
+      "returncode": 0,
+      "wall_seconds": 229.001,
+      "tests_run": 6,
+      "tests_passed": 6
+    },
+    {
+      "command": "python -B -m unittest discover -s tests -p test_*.py -v (consecutive run 2, TEMP=R:\\Temp)",
+      "returncode": 0,
+      "wall_seconds": 215.159,
+      "tests_run": 6,
+      "tests_passed": 6
+    }
+  ],
+  "disk_and_memory_telemetry": {
+    "before_mathlib_checkout": {
+      "R_used_bytes": 3516801024,
+      "R_free_bytes": 9368096768,
+      "R_used_gib": 3.275,
+      "R_free_gib": 8.725,
+      "R_total_gib": 12.0,
+      "C_used_bytes": 496271716352,
+      "C_free_bytes": 2730917888,
+      "C_used_gib": 462.189,
+      "C_free_gib": 2.543,
+      "C_total_gib": 464.732
+    },
+    "after_shallow_git_checkout": {
+      "R_used_gib": 3.429,
+      "R_free_gib": 8.571,
+      "C_used_gib": 462.185,
+      "C_free_gib": 2.547
+    },
+    "peak_during_cache_get_ltar_plus_olean": {
+      "R_used_bytes": 11536990208,
+      "R_free_bytes": 1347907584,
+      "R_used_gib": 10.745,
+      "R_free_gib": 1.255,
+      "C_used_bytes": 496292012032,
+      "C_free_bytes": 2710622208,
+      "C_used_gib": 462.208,
+      "C_free_gib": 2.524,
+      "breakdown": {
+        "R_elan_lean_4_35_0_bytes": 3420225093,
+        "R_elan_lean_4_35_0_files": 17934,
+        "R_mathlib_56a00585_total_bytes": 7225691828,
+        "R_mathlib_56a00585_total_files": 146398,
+        "R_mathlib_56a00585_dot_lake_bytes": 7091856816,
+        "R_mathlib_56a00585_dot_lake_files": 136976,
+        "R_temp_ltar_cache_bytes": 455355304,
+        "R_temp_ltar_cache_files": 9031
+      }
+    },
+    "after_purging_ltar_cache_oleans_retained": {
+      "R_used_bytes": 11061538816,
+      "R_free_bytes": 1823358976,
+      "R_used_gib": 10.302,
+      "R_free_gib": 1.698,
+      "R_total_gib": 12.0,
+      "C_used_bytes": 496357859328,
+      "C_free_bytes": 2644774912,
+      "C_used_gib": 462.269,
+      "C_free_gib": 2.463,
+      "C_total_gib": 464.732,
+      "V_free_gib": 179.367,
+      "V_elan_lean_4_33_1_mib": 3065.16,
+      "W_free_gib": 1222.261,
+      "X_free_gib": 509.912,
+      "Z_free_gib": 1329.63
+    },
+    "post_review_reverification_snapshot": {
+      "host_physical_ram_total_gib": 63.928,
+      "host_physical_ram_free_gib": 23.938,
+      "windows_commit_limit_total_gib": 67.958,
+      "windows_commit_limit_free_gib": 14.115,
+      "pagefile": {
+        "path": "C:\\pagefile.sys",
+        "allocated_mib": 4126,
+        "current_usage_mib": 154,
+        "peak_usage_mib": 174
+      },
+      "C_cache_mathlib_reclaimable_bytes": 443418400,
+      "C_cache_mathlib_reclaimable_mib": 422.88,
+      "V_elan_total_bytes": 3268898700,
+      "V_elan_total_mib": 3117.46,
+      "V_elan_toolchains_mib": 3065.16,
+      "drives": {
+        "X": {
+          "total_bytes": 1000186310656,
+          "free_bytes": 547513204736,
+          "used_bytes": 452673105920,
+          "total_gib": 931.496,
+          "free_gib": 509.911,
+          "used_gib": 421.585
+        },
+        "W": {
+          "total_bytes": 2000381014016,
+          "free_bytes": 1312393043968,
+          "used_bytes": 687987970048,
+          "total_gib": 1863,
+          "free_gib": 1222.261,
+          "used_gib": 640.739
+        },
+        "V": {
+          "total_bytes": 1024191361024,
+          "free_bytes": 188857159680,
+          "used_bytes": 835334201344,
+          "total_gib": 953.853,
+          "free_gib": 175.887,
+          "used_gib": 777.966
+        },
+        "C": {
+          "total_bytes": 499002634240,
+          "free_bytes": 6212747264,
+          "used_bytes": 492790050816,
+          "total_gib": 464.732,
+          "free_gib": 5.786,
+          "used_gib": 458.946
+        },
+        "R": {
+          "total_bytes": 12884897792,
+          "free_bytes": 1823358976,
+          "used_bytes": 11061538816,
+          "total_gib": 12,
+          "free_gib": 1.698,
+          "used_gib": 10.302
+        },
+        "Z": {
+          "total_bytes": 2000381014016,
+          "free_bytes": 1427679399936,
+          "used_bytes": 572701614080,
+          "total_gib": 1863,
+          "free_gib": 1329.63,
+          "used_gib": 533.37
+        }
+      }
+    }
+  }
+}

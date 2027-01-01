@@ -1,0 +1,190 @@
+{
+  "schema": "wst-spanning-assembly-verification/v1",
+  "timestamp_utc": "2027-01-01T05:30:45Z",
+  "upstream_repo": "https://github.com/theblobinc/Witness-State-Theory",
+  "upstream_head": "23d3a0bb99ee813f5627317a08b75a0515e431ed",
+  "mathlib_repo": "https://github.com/leanprover-community/mathlib4",
+  "mathlib_commit": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+  "lean_toolchain": "Lean (version 4.35.0, x86_64-w64-windows-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
+  "upstream_blobs": {
+    "labs/wst-hodge-lab/lean/HodgeSpanning.lean": {
+      "bytes": 2822,
+      "sha256": "7a0aacb301150c7956e757eef6a9c6a427815bc39ddec5689571eb116498ed83",
+      "git_blob_sha1": "30b1e552b1dd7788de54e969bec482fe21e81de7"
+    },
+    "labs/wst-hodge-lab/lean/HodgeDescent.lean": {
+      "bytes": 4254,
+      "sha256": "05a6fa271c5cb066204c066c1152b39f1509e50cf895823ad3f9f3e7e0205d36",
+      "git_blob_sha1": "9f10292e7773a5be8a6a4b633281945123a7b3bf"
+    },
+    "labs/wst-hodge-lab/lean/HodgeSpanningClosure.lean": {
+      "bytes": 7279,
+      "sha256": "78509b74e77b9d80f47b813348a34b680995b61a73671d75ff3de69abc006c4e",
+      "git_blob_sha1": "311700aca7617470a935556092d07b6a2af35ea8"
+    },
+    "labs/wst-hodge-lab/lean/HodgeGramBlockDet.lean": {
+      "bytes": 10705,
+      "sha256": "0a5121020dc295451768022e444363ed06057d6cdabe2c0790367ffbf49b92d8",
+      "git_blob_sha1": "c4fd197c22ec3763e4b7c88295f54d0c1e4f8065"
+    },
+    "labs/wst-hodge-lab/lean/HodgeSpanningDescentAssembly.lean": {
+      "bytes": 13066,
+      "sha256": "9cc77fde3e30a626a8946de8384fee7ee778710236aef6ba7b34c2f78c0032fa",
+      "git_blob_sha1": "626fac26c08733f895754f7adfa416410138874c"
+    },
+    "labs/wst-hodge-lab/docs/SPANNING-DESCENT-FORMAL-OBLIGATION-20261231.md": {
+      "bytes": 24368,
+      "sha256": "b7f45d92f1d727783da674f50ed5de1fc9df4a88796d8b55bc96eea7c7c0066f",
+      "git_blob_sha1": "dcec831474fae61f12834846c60ad3ed64f9ce8d"
+    }
+  },
+  "files": {
+    "labs/wst-hodge-lab/lean/HodgeSpanningDescentAssembly.lean": {
+      "bytes": 22286,
+      "sha256": "5cdc4b8658c2179a8adc1bd88d76b278ef0628158c0dcf22898b8e7670e9201e",
+      "git_blob_sha1": "b9b5ab6f5689973fe1ebdfa72099b396f965220b"
+    },
+    "tests/HodgeSpanningDescentAssemblyTest.lean": {
+      "bytes": 7384,
+      "sha256": "581ad88bcf9a5287be4653fd6139082f659ad7613a5adf3fbdd1981641a114ff",
+      "git_blob_sha1": "14a984f682c68f955466d3a95f9369ce69a4209e"
+    },
+    "tests/test_spanning_assembly.py": {
+      "bytes": 17281,
+      "sha256": "fa4cad8ea415a5d18e02b61f3c7a243b38d645245ca9663080ab7e5b493d730a",
+      "git_blob_sha1": "b645bec61de7a3ab693694f41b747718c75b0c6b"
+    },
+    "wst-spanning-assembly.patch": {
+      "bytes": 25490,
+      "sha256": "8bfa8f3145868adb0f6cbe3eb08f28ba33aea3bf0867e1ca7381753337e6435f",
+      "git_blob_sha1": "69f1a0cd79884b66e242297c9186bd45ffcd0e2b"
+    }
+  },
+  "discharged_from_finite_layer": {
+    "SpanningDescentInput.residue_finrank": "Discharged via HodgeDescent.lexSmallerCount + HodgeDescent.fixedCount + HodgeSpanning.spanningRankTotal (= 1751)",
+    "SpanningDescentInput.period_finrank": "Discharged via LinearEquiv.finrank_eq on periodLinearEquiv",
+    "SpanningDescentInput.det_mod109_ne_zero": "Discharged via HodgeSpanningClosure.blockDet_product (blockDets.prod % 109 = 74 != 0)",
+    "SpanningDescentInput.residue_independent": "Discharged via int_det_ne_zero_of_mod109 + linearIndependent_of_int_coords (Matrix.mul_adjugate over Q)",
+    "SpanningDescentInput.quot_prime_support": "Discharged via HodgeSpanningClosure.saturationDisc + HodgeSpanningClosure.discRatio"
+  },
+  "axiom_audit": {
+    "WST.Hodge.galoisOrbitSlot_card": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "WST.Hodge.spanningProjectorBlocks_nonsingular": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "WST.Hodge.blockDet_mod109_eq": [
+      "propext",
+      "Quot.sound"
+    ],
+    "WST.Hodge.blockDet_mod109_ne_zero": [
+      "propext",
+      "Quot.sound"
+    ],
+    "WST.Hodge.int_det_ne_zero_of_mod109": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "WST.Hodge.linearIndependent_of_int_coords": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "WST.Hodge.prime_two_or_three_of_dvd_disc": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "WST.Hodge.SpanningDescentInput.residue_finrank": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "WST.Hodge.SpanningDescentInput.period_finrank": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "WST.Hodge.SpanningDescentInput.betti_finrank": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "WST.Hodge.SpanningDescentInput.det_mod109_ne_zero": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "WST.Hodge.SpanningDescentInput.det_ne_zero": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "WST.Hodge.SpanningDescentInput.residue_independent": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "WST.Hodge.SpanningDescentInput.quot_prime_support": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "WST.Hodge.spanningDescent_census_counts": [],
+    "WST.Hodge.spanningDescent_spanQ": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "WST.Hodge.spanningDescent_spanZ": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "WST.Hodge.spanningDescent_descent": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "WST.Hodge.spanningDescent_assembly": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "single_line_r1_parser_compatible": true,
+    "sorryAx_present": false,
+    "native_decide_present": false,
+    "warnings_count": 0,
+    "non_vacuity_model_verified": true
+  },
+  "runs": [
+    {
+      "command": "lean -o HodgeSpanningDescentAssembly.olean HodgeSpanningDescentAssembly.lean",
+      "returncode": 0,
+      "audits_checked": 19
+    },
+    {
+      "command": "lean -o HodgeSpanningDescentAssemblyTest.olean HodgeSpanningDescentAssemblyTest.lean",
+      "returncode": 0,
+      "audits_checked": 17
+    },
+    {
+      "command": "leanchecker -v HodgeSpanning HodgeDescent HodgeSpanningClosure HodgeGramBlockDet HodgeSpanningDescentAssembly HodgeSpanningDescentAssemblyTest",
+      "returncode": 0,
+      "modules_replayed": 6
+    },
+    {
+      "command": "python -B -m unittest discover -s tests -p test_*.py -v",
+      "returncode": 0,
+      "wall_seconds": 186.089,
+      "tests_run": 6,
+      "tests_passed": 6
+    }
+  ]
+}

@@ -1,0 +1,103 @@
+{
+  "upstream_repo": "https://github.com/PhantasticUniverse/formal-research",
+  "upstream_head": "6f3578b1eebb5bf9484e6d9d0bed19cc2e2e8fbb",
+  "track_path": "papers/hodge-conjecture/split-weil-eightfold-smoothing",
+  "numpy_dependency_removed": true,
+  "files": {
+    "papers/hodge-conjecture/split-weil-eightfold-smoothing/README.md": {
+      "bytes": 8965,
+      "sha256": "b47f446500ef3c6d12a479ab8730b318716bcf4dac2c009fdaf17525f452f3ee",
+      "git_blob_sha1": "440b4f76bf43cb53dcfadd5f1131d871142d3f3c"
+    },
+    "papers/hodge-conjecture/split-weil-eightfold-smoothing/requirements.txt": {
+      "bytes": 90,
+      "sha256": "5387c0c3aef457f32a7c649e278c6a08c7c84b3fe0eca22fe6df50fea7ff3979",
+      "git_blob_sha1": "403b8be02b4aca3596a2da9b25880343f8689c7d"
+    },
+    "papers/hodge-conjecture/split-weil-eightfold-smoothing/verify_eightfold_lci.py": {
+      "bytes": 42410,
+      "sha256": "9807b4c2ace213713414c80219231a98ec65f3db95fb1c52867a58837fcaa4e7",
+      "git_blob_sha1": "9f72ff63cb0440cc19a7f1b0933f14e177dc29d1"
+    },
+    "papers/hodge-conjecture/split-weil-eightfold-smoothing/verify_higher_dim_obstructions.py": {
+      "bytes": 43124,
+      "sha256": "8d0ce5849f565ef3dcff646e62dfa9c34cf72571fb77e9a7685ef8212a8d9976",
+      "git_blob_sha1": "de7783d6d005f48656320ed33a989ab18a3e97a2"
+    },
+    "papers/hodge-conjecture/split-weil-eightfold-smoothing/verify_order2_and_spin.py": {
+      "bytes": 52774,
+      "sha256": "16b8d97e5f7b2437697a23f436106d2bb2d8b135337010d82af33aeb5e46ff49",
+      "git_blob_sha1": "90d2489e9d32753392b7f5edd6212226d4d36a82"
+    },
+    "tests/test_w8_exact_qi.py": {
+      "bytes": 34541,
+      "sha256": "66f6265eafbaf521dfe857d07f1313a4107d037cbb1205276e9163b33451d538",
+      "git_blob_sha1": "e5086d330419bc0a97984d86c4b9b6f104ec2add"
+    },
+    "w8-exact-qi.patch": {
+      "bytes": 181975,
+      "sha256": "be36d055048483c8085c30033bd84812ca8ceb56f10d7cc6ba3ab39f23b98f7f",
+      "git_blob_sha1": "340361e54a13ed7c01386fcead6bfcbf56da1f7e"
+    }
+  },
+  "runs": [
+    {
+      "env": "python-3.12.10-zero-pkg-venv",
+      "script": "verify_eightfold_lci.py",
+      "returncode": 0,
+      "wall_seconds": 1.8963,
+      "stdout": "[PASS] Cohomology class [W_8^LCI] = 64*H + 64*R verified exactly over Z[i] (err = 0, Delta = 73728)\n[PASS] Found all 3264 codim-1 (3-fold) LCI edges over Q(i): {(0, 1): 768, (1, 1): 2112, (1, 2): 384}\n[PASS] Exact weights (1,4,64), all 4 diag E_{p,p}: ob_1 == 0 identically (0 nonzero residues)\n[PASS] Exact weights (1,4,64), off-diag b01=1 (and all 12 off-diag E_{p,q}): exact residual = 0, rank = 2592, minimal-norm rho in Z[i] with |rho|^2 in {1, 16}\n[PASS] Exact weights (1,4,64), universal 16-basis SU(4,4) span M_4(C): exact residual = 0 across all 16 E_{p,q} (universal 24/24 tier-cokernel rank locks 1:4:64)\n[PASS] Control wrong weights (1,2,16): all 12 off-diag E_{p,q} obstructed (exact cokernel rank = 12/12; every non-diagonal B fails)\n[PASS] Ablation drop 11_same_pq (2688 edges, rank = 2304): 16/16 E_{p,q} solvable (exact residual = 0)\n[PASS] Ablation drop 11_same_p  (2496 edges, rank = 2016): obstructed across all 12 off-diag E_{p,q} (cokernel rank = 12/12)\n[PASS] Ablation drop 11_same_q  (2496 edges, rank = 2016): obstructed across all 12 off-diag E_{p,q} (cokernel rank = 12/12)\nAll 8-fold exact Q(i) LCI checks passed in 1.765s.\n"
+    },
+    {
+      "env": "python-3.12.10-zero-pkg-venv",
+      "script": "verify_order2_and_spin.py",
+      "returncode": 0,
+      "wall_seconds": 1.8987,
+      "stdout": "[PASS] Universal order-t^2 bulk cancellation verified over Q(i) & Z[B,wp,t]/(t^4) (S_I err = 0, all 4224 active H^(2) pole incidences x 16 E_{p,q} err = 0)\n[PASS] 4D unique odd-spin double-cover pair verified over Q(i) across all 16 spin roots (nulldim = 1, c = 0)\n[PASS] Global 2-Theta ideal dim = 2 on E_i^4 (even under z -> -z; separated by wp' product) & 8D quartic cone on all 262 W_8^LCI components verified over Q(i)\n[PASS] Universal GCD-48 law proved symbolically in Z[i][a,b] over ALL (a,b) in Z^2 (sharp GCD = 48, uniquely minimized at (2,1): 1152 & 336)\nAll exact order-t^2, odd-spin, and all-Z^2 GCD-48 checks passed in 1.771s.\n"
+    },
+    {
+      "env": "python-3.12.10-zero-pkg-venv",
+      "script": "verify_higher_dim_obstructions.py",
+      "returncode": 0,
+      "wall_seconds": 0.2444,
+      "stdout": "[PASS] AM-GM Cayley-Bacharach eqs/DOF floor: n=2: 1/2 (0.50), n=3: 7/6 (1.17), n=4: 29/12 (2.42), n=5: 601/120 (5.01)\n[PASS] Rank-0 semiregularity ceilings (h^(1,3)+h^(2,4)): {'X_4': 21, 'A_4': 22, 'K3xK3': 42, 'X_6': 426} (m_min={'X_4': 5, 'A_4': 5, 'K3xK3': 7, 'X_6': 21})\n[PASS] Universal symbolic Cayley-Hamilton lock 2*Tr(M^4) - (Tr M^2)^2 == 0 in Z[M]/(Tr M) verified for all r = 2, 3 (locks 2r*ch_4/ch_2^2 >= 1/3 at r=2, >= 1/2 at r=3)\n[PASS] sp(2) spinor instanton at r = 4: ch_2^2 = +3/40 (+0.075), 2r*ch_4 = -1/20 (-0.050), chi = +1/40 (+0.025)\n[PASS] sp(2) spinor instanton at r = 6: ch_2^2 = +3/40 (+0.075), 2r*ch_4 = -3/40 (-0.075), chi = 0 (+0.000)\n[PASS] sp(2) spinor instanton at r = 8: ch_2^2 = +3/40 (+0.075), 2r*ch_4 = -1/10 (-0.100), chi = -1/40 (-0.025)\n[PASS] Exact Lambda^4(R^8) Hodge/Weil projection of sp(2) ch_2: <ch_2, Re Omega_(4,0)> = 0, <ch_2, Re Omega_Weil> = 4 != 0 (aligned diag(i,i,-i,-i): 4 != 0)\nAll exact higher-dimensional obstruction and Sp(2) threshold checks passed in 0.121s.\n"
+    },
+    {
+      "env": "python-3.12.10-zero-pkg-venv",
+      "script": "test_w8_exact_qi.py",
+      "returncode": 0,
+      "wall_seconds": 5.7035,
+      "stdout": "",
+      "stderr": "..................\n----------------------------------------------------------------------\nRan 18 tests in 5.466s\n\nOK\n"
+    },
+    {
+      "env": "python-3.15.3-no-numpy",
+      "script": "verify_eightfold_lci.py",
+      "returncode": 0,
+      "wall_seconds": 1.4408,
+      "stdout": "[PASS] Cohomology class [W_8^LCI] = 64*H + 64*R verified exactly over Z[i] (err = 0, Delta = 73728)\n[PASS] Found all 3264 codim-1 (3-fold) LCI edges over Q(i): {(0, 1): 768, (1, 1): 2112, (1, 2): 384}\n[PASS] Exact weights (1,4,64), all 4 diag E_{p,p}: ob_1 == 0 identically (0 nonzero residues)\n[PASS] Exact weights (1,4,64), off-diag b01=1 (and all 12 off-diag E_{p,q}): exact residual = 0, rank = 2592, minimal-norm rho in Z[i] with |rho|^2 in {1, 16}\n[PASS] Exact weights (1,4,64), universal 16-basis SU(4,4) span M_4(C): exact residual = 0 across all 16 E_{p,q} (universal 24/24 tier-cokernel rank locks 1:4:64)\n[PASS] Control wrong weights (1,2,16): all 12 off-diag E_{p,q} obstructed (exact cokernel rank = 12/12; every non-diagonal B fails)\n[PASS] Ablation drop 11_same_pq (2688 edges, rank = 2304): 16/16 E_{p,q} solvable (exact residual = 0)\n[PASS] Ablation drop 11_same_p  (2496 edges, rank = 2016): obstructed across all 12 off-diag E_{p,q} (cokernel rank = 12/12)\n[PASS] Ablation drop 11_same_q  (2496 edges, rank = 2016): obstructed across all 12 off-diag E_{p,q} (cokernel rank = 12/12)\nAll 8-fold exact Q(i) LCI checks passed in 1.331s.\n"
+    },
+    {
+      "env": "python-3.15.3-no-numpy",
+      "script": "verify_order2_and_spin.py",
+      "returncode": 0,
+      "wall_seconds": 1.413,
+      "stdout": "[PASS] Universal order-t^2 bulk cancellation verified over Q(i) & Z[B,wp,t]/(t^4) (S_I err = 0, all 4224 active H^(2) pole incidences x 16 E_{p,q} err = 0)\n[PASS] 4D unique odd-spin double-cover pair verified over Q(i) across all 16 spin roots (nulldim = 1, c = 0)\n[PASS] Global 2-Theta ideal dim = 2 on E_i^4 (even under z -> -z; separated by wp' product) & 8D quartic cone on all 262 W_8^LCI components verified over Q(i)\n[PASS] Universal GCD-48 law proved symbolically in Z[i][a,b] over ALL (a,b) in Z^2 (sharp GCD = 48, uniquely minimized at (2,1): 1152 & 336)\nAll exact order-t^2, odd-spin, and all-Z^2 GCD-48 checks passed in 1.326s.\n"
+    },
+    {
+      "env": "python-3.15.3-no-numpy",
+      "script": "verify_higher_dim_obstructions.py",
+      "returncode": 0,
+      "wall_seconds": 0.1597,
+      "stdout": "[PASS] AM-GM Cayley-Bacharach eqs/DOF floor: n=2: 1/2 (0.50), n=3: 7/6 (1.17), n=4: 29/12 (2.42), n=5: 601/120 (5.01)\n[PASS] Rank-0 semiregularity ceilings (h^(1,3)+h^(2,4)): {'X_4': 21, 'A_4': 22, 'K3xK3': 42, 'X_6': 426} (m_min={'X_4': 5, 'A_4': 5, 'K3xK3': 7, 'X_6': 21})\n[PASS] Universal symbolic Cayley-Hamilton lock 2*Tr(M^4) - (Tr M^2)^2 == 0 in Z[M]/(Tr M) verified for all r = 2, 3 (locks 2r*ch_4/ch_2^2 >= 1/3 at r=2, >= 1/2 at r=3)\n[PASS] sp(2) spinor instanton at r = 4: ch_2^2 = +3/40 (+0.075), 2r*ch_4 = -1/20 (-0.050), chi = +1/40 (+0.025)\n[PASS] sp(2) spinor instanton at r = 6: ch_2^2 = +3/40 (+0.075), 2r*ch_4 = -3/40 (-0.075), chi = 0 (+0.000)\n[PASS] sp(2) spinor instanton at r = 8: ch_2^2 = +3/40 (+0.075), 2r*ch_4 = -1/10 (-0.100), chi = -1/40 (-0.025)\n[PASS] Exact Lambda^4(R^8) Hodge/Weil projection of sp(2) ch_2: <ch_2, Re Omega_(4,0)> = 0, <ch_2, Re Omega_Weil> = 4 != 0 (aligned diag(i,i,-i,-i): 4 != 0)\nAll exact higher-dimensional obstruction and Sp(2) threshold checks passed in 0.079s.\n"
+    },
+    {
+      "env": "python-3.15.3-no-numpy",
+      "script": "test_w8_exact_qi.py",
+      "returncode": 0,
+      "wall_seconds": 4.3256,
+      "stdout": "",
+      "stderr": "..................\n----------------------------------------------------------------------\nRan 18 tests in 4.051s\n\nOK\n"
+    }
+  ]
+}

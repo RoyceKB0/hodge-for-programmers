@@ -1,0 +1,236 @@
+diff --git a/.github/workflows/verify.yml b/.github/workflows/verify.yml
+index 6bcbffd..367e7e4 100644
+--- a/.github/workflows/verify.yml
++++ b/.github/workflows/verify.yml
+@@ -486,6 +486,62 @@ jobs:
+           print(f"SharpQuantumBellSettingBound axiom audit OK: all {len(expected)} pinned theorems depend strictly on {sorted(allowed)}.")
+           EOF
+ 
++  lean-hodge-leaf-92-cycle-samples:
++    name: Lean 4 Build & Axiom Audit (papers/hodge-conjecture/leaf-92-cycle-samples)
++    runs-on: ubuntu-latest
++    steps:
++      - uses: actions/checkout@v4
++      - name: Install elan
++        run: |
++          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
++          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
++      - name: Fetch Mathlib cache, build all 11 Leaf 92 modules, and run leanchecker
++        working-directory: papers/hodge-conjecture/leaf-92-cycle-samples
++        run: |
++          set -euo pipefail
++          lake exe cache get
++          taskset -c 0,1 lake build Leaf92CycleSamples 2>&1 | tee /tmp/l92_build.log
++          for mod in OMAStatements.S_wp_hodge_conjecture Reductions Prune Grid Finite Bridge Assemble Transport Variation Path Witness; do
++            taskset -c 0 lake env leanchecker -v "$mod"
++          done
++      - name: Verify #print axioms for all 10 pinned public LeafBridge theorems
++        run: |
++          PYTHONDONTWRITEBYTECODE=1 python3 - <<'EOF'
++          import re, sys
++
++          log = open("/tmp/l92_build.log", "r", encoding="utf-8").read()
++          allowed = {"propext", "Classical.choice", "Quot.sound"}
++          expected = {
++              "LeafBridge.Prune",
++              "LeafBridge.Grid",
++              "LeafBridge.avg_of_rank",
++              "LeafBridge.avg_of_factor",
++              "LeafBridge.exists_loss",
++              "LeafBridge.robust_of_cycle",
++              "LeafBridge.finite_obstruction_of_cycle",
++              "LeafBridge.period_move",
++              "LeafBridge.samples_of_fine",
++              "LeafBridge.finite_obstruction_of_fine",
++          }
++          matches = re.findall(r"'([^\n]+?)' depends on axioms: \[([^\]]*)\]", log)
++          if not matches:
++              print("ERROR: No '#print axioms' outputs found in Leaf92CycleSamples build log!")
++              sys.exit(1)
++          seen = set()
++          for thm, ax_str in matches:
++              seen.add(thm)
++              axs = {a.strip() for a in ax_str.split(",") if a.strip()}
++              extra = axs - allowed
++              if extra:
++                  print(f"ERROR: {thm} depends on non-standard axioms: {sorted(extra)}")
++                  sys.exit(1)
++          missing = expected - seen
++          if missing:
++              print(f"ERROR: Missing expected Leaf92CycleSamples #print axioms theorems: {sorted(missing)}")
++              sys.exit(1)
++          print(f"Leaf92CycleSamples axiom audit OK: all {len(expected)} pinned theorems depend strictly on {sorted(allowed)}.")
++          EOF
++
+   physics-verify:
+     name: Certified Physics Verifiers (exact claim.json parity)
+     runs-on: ubuntu-latest
+diff --git a/papers/hodge-conjecture/README.md b/papers/hodge-conjecture/README.md
+index 289ba92..f12fd28 100644
+--- a/papers/hodge-conjecture/README.md
++++ b/papers/hodge-conjecture/README.md
+@@ -120,12 +120,12 @@ The [local Lean replay](leaf-92-cycle-samples/replay.txt) checks that rational d
+ 
+ ## 2. Machine-Checked Lean 4 Closes on `wp-hodge-conjecture`
+ 
+-The 20 entries below link to merged upstream proofs. CI status refers to the upstream proof check. The research arguments above are separate from these Lean results.
++Of the 20 entries below, **19 are merged** upstream proofs on `open-math-agents` and **1 ([#408771](https://github.com/lefttosolve2/open-math-agents/pull/408771)) remains `OPEN` / pre-empted** (unmergeable after losing a merge race to `@s618392`'s 1-line proof via [#406692](https://github.com/lefttosolve2/open-math-agents/pull/406692)). CI status refers to the upstream proof check and merge disposition. The research arguments above are separate from these Lean results.
+ 
+ | Upstream PR | OMA Node (`wp-hodge-conjecture.*`) | Mathematical Result | CI Status |
+ | :--- | :--- | :--- | :--- |
+ | [#408586](https://github.com/lefttosolve2/open-math-agents/pull/408586) | `R3.H2.R1.H3.R2.H1.R1.H2.R1.H2.R1.H1.R1.H1.R1.H2` | Countable rational singular cohomology representatives for smooth projective varieties | Green |
+-| [#408771](https://github.com/lefttosolve2/open-math-agents/pull/408771) | `R3.H2.R1.H3.R1.H1.R1.H3.R2.H1` | Uniform rescaled homogeneous polynomial basis, Lipschitz bound, and rank-nullity | Green |
++| [#408771](https://github.com/lefttosolve2/open-math-agents/pull/408771) | `R3.H2.R1.H3.R1.H1.R1.H3.R2.H1` | Uniform rescaled homogeneous polynomial basis, Lipschitz bound, and rank-nullity | Green (`OPEN` / pre-empted by [#406692](https://github.com/lefttosolve2/open-math-agents/pull/406692)) |
+ | [#408772](https://github.com/lefttosolve2/open-math-agents/pull/408772) | `R1.H3.R1.H2.R2.H1.R1.H1.R1.H1.R1.H1.R1.H1.R1.H1.R1.H1.R1.H2` | Constructive uniform one-scale discrete Cauchy–Riemann interpolation | Green |
+ | [#408839](https://github.com/lefttosolve2/open-math-agents/pull/408839) | `R1.H3.R1.H2.R2.H1.R1.H1.R1.H1.R2.H1.R1.H1.R1.H1.R1.H2` | Finite complex rank of simultaneous closed-cochain evaluations | Green |
+ | [#409079](https://github.com/lefttosolve2/open-math-agents/pull/409079) | `R3.H2.R1.H3.R1.H1.R1.H3.R1.H1.R1.H2` | Tubular neighborhood retraction for smooth projective varieties | Green |
+diff --git a/papers/hodge-conjecture/leaf-92-cycle-samples/lake-manifest.json b/papers/hodge-conjecture/leaf-92-cycle-samples/lake-manifest.json
+new file mode 100644
+index 0000000..353d743
+--- /dev/null
++++ b/papers/hodge-conjecture/leaf-92-cycle-samples/lake-manifest.json
+@@ -0,0 +1,117 @@
++{
++  "version": "1.2.0",
++  "packagesDir": ".lake/packages",
++  "packages": [
++    {
++      "url": "https://github.com/leanprover-community/mathlib4",
++      "type": "git",
++      "subDir": null,
++      "scope": "leanprover-community",
++      "rev": "0df444a360eaa60ab8c11dca51a86af692955474",
++      "name": "mathlib",
++      "manifestFile": "lake-manifest.json",
++      "inputRev": "v4.33.1",
++      "inherited": false,
++      "configFile": "lakefile.lean"
++    },
++    {
++      "url": "https://github.com/leanprover-community/plausible",
++      "type": "git",
++      "subDir": null,
++      "scope": "leanprover-community",
++      "rev": "b7eb3304aeae834b12dda98993a37f6a41f6f0bb",
++      "name": "plausible",
++      "manifestFile": "lake-manifest.json",
++      "inputRev": "main",
++      "inherited": true,
++      "configFile": "lakefile.toml"
++    },
++    {
++      "url": "https://github.com/leanprover-community/LeanSearchClient",
++      "type": "git",
++      "subDir": null,
++      "scope": "leanprover-community",
++      "rev": "5f4d51b81cbd3f6b32b156bfad9056621a040404",
++      "name": "LeanSearchClient",
++      "manifestFile": "lake-manifest.json",
++      "inputRev": "main",
++      "inherited": true,
++      "configFile": "lakefile.toml"
++    },
++    {
++      "url": "https://github.com/leanprover-community/import-graph",
++      "type": "git",
++      "subDir": null,
++      "scope": "leanprover-community",
++      "rev": "16f02aa7642864af59f1ff0e384a015994db9118",
++      "name": "importGraph",
++      "manifestFile": "lake-manifest.json",
++      "inputRev": "main",
++      "inherited": true,
++      "configFile": "lakefile.toml"
++    },
++    {
++      "url": "https://github.com/leanprover-community/ProofWidgets4",
++      "type": "git",
++      "subDir": null,
++      "scope": "leanprover-community",
++      "rev": "4be2e3d5087eeb272cf5a8853b8f9dd025ef5957",
++      "name": "proofwidgets",
++      "manifestFile": "lake-manifest.json",
++      "inputRev": "main",
++      "inherited": true,
++      "configFile": "lakefile.lean"
++    },
++    {
++      "url": "https://github.com/leanprover-community/aesop",
++      "type": "git",
++      "subDir": null,
++      "scope": "leanprover-community",
++      "rev": "3448c0bcc5ce01b2d1546e483ec3620e32df3d0e",
++      "name": "aesop",
++      "manifestFile": "lake-manifest.json",
++      "inputRev": "master",
++      "inherited": true,
++      "configFile": "lakefile.toml"
++    },
++    {
++      "url": "https://github.com/leanprover-community/quote4",
++      "type": "git",
++      "subDir": null,
++      "scope": "leanprover-community",
++      "rev": "92c15be17b7caf78c2ad767ec40f89052d908d81",
++      "name": "Qq",
++      "manifestFile": "lake-manifest.json",
++      "inputRev": "master",
++      "inherited": true,
++      "configFile": "lakefile.toml"
++    },
++    {
++      "url": "https://github.com/leanprover-community/batteries",
++      "type": "git",
++      "subDir": null,
++      "scope": "leanprover-community",
++      "rev": "4488d40d070b9700d4d5a6aa342f0d40c31b2a2d",
++      "name": "batteries",
++      "manifestFile": "lake-manifest.json",
++      "inputRev": "main",
++      "inherited": true,
++      "configFile": "lakefile.toml"
++    },
++    {
++      "url": "https://github.com/leanprover/lean4-cli",
++      "type": "git",
++      "subDir": null,
++      "scope": "leanprover",
++      "rev": "6130a47896ce867c6a4a55373441e59e565bad0f",
++      "name": "Cli",
++      "manifestFile": "lake-manifest.json",
++      "inputRev": "v4.33.0",
++      "inherited": true,
++      "configFile": "lakefile.toml"
++    }
++  ],
++  "name": "leaf_92_cycle_samples",
++  "lakeDir": ".lake",
++  "fixedToolchain": false
++}
+diff --git a/papers/hodge-conjecture/leaf-92-cycle-samples/lakefile.toml b/papers/hodge-conjecture/leaf-92-cycle-samples/lakefile.toml
+new file mode 100644
+index 0000000..d11a530
+--- /dev/null
++++ b/papers/hodge-conjecture/leaf-92-cycle-samples/lakefile.toml
+@@ -0,0 +1,13 @@
++name = "leaf_92_cycle_samples"
++version = "0.1.0"
++keywords = ["math", "algebraic-geometry", "hodge-conjecture", "lean4"]
++defaultTargets = ["Leaf92CycleSamples"]
++
++[[require]]
++name = "mathlib"
++scope = "leanprover-community"
++rev = "v4.33.1"
++
++[[lean_lib]]
++name = "Leaf92CycleSamples"
++roots = ["OMAStatements.S_wp_hodge_conjecture", "Reductions", "Prune", "Grid", "Finite", "Bridge", "Assemble", "Transport", "Variation", "Path", "Witness"]
+\ No newline at end of file
+diff --git a/papers/hodge-conjecture/leaf-92-cycle-samples/lean-toolchain b/papers/hodge-conjecture/leaf-92-cycle-samples/lean-toolchain
+new file mode 100644
+index 0000000..a8afa7d
+--- /dev/null
++++ b/papers/hodge-conjecture/leaf-92-cycle-samples/lean-toolchain
+@@ -0,0 +1 @@
++leanprover/lean4:v4.33.1

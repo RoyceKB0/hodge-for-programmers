@@ -1,0 +1,98 @@
+{
+  "upstream_repo": "https://github.com/theblobinc/Witness-State-Theory",
+  "upstream_head": "c0e57ce410926aeec45815b906e72b9db64d8865",
+  "upstream_blobs": {
+    "labs/wst-hodge-lab/lean/HodgeRankData.lean": {
+      "bytes": 24532,
+      "sha256": "3e4158a017a3a684e4289d9bdd4246d645476bcce4cd13c59c001e2c0d8d7c27",
+      "git_blob_sha1": "011925d4f6d9e02458aa2a179d839927bf1a5a35"
+    },
+    "labs/wst-hodge-lab/tools/run_geometry.py": {
+      "bytes": 6227,
+      "sha256": "fadf33271f6ffaa1e9fd1165e6c1786a25a4e3c00ee33f72acfeaf2129489c9a",
+      "git_blob_sha1": "8c1493369583bfe1557fc17410c7d363bd9f0ef1"
+    }
+  },
+  "files": {
+    "labs/wst-hodge-lab/lean/HodgeRankData.lean": {
+      "bytes": 35460,
+      "sha256": "5ec3702d148c3ca122b21471e07eef2503f2120691c37c9c1b01f405fb35eba9",
+      "git_blob_sha1": "9d2ef63d598494f157a60a721c3fe733c4c8bd14"
+    },
+    "labs/wst-hodge-lab/tools/run_geometry.py": {
+      "bytes": 14714,
+      "sha256": "19e5a341ef799aaf6b9d8b847e65f469babceec1e2c2d8fda8c53e6edcb70569",
+      "git_blob_sha1": "4d39b6a4ccbf8017e22d5a5ce3552d8c991d5aee"
+    },
+    "tests/HodgeRankDataCompatTest.lean": {
+      "bytes": 25801,
+      "sha256": "679cdf960539b83150129e1c16257e055aaa4ee198fa2412b5441bcee05d9444",
+      "git_blob_sha1": "4bdba8f9a9f8ab67167e60f28ba7e3ad26cdfdb7"
+    },
+    "tests/test_hodge_rankdata.py": {
+      "bytes": 27215,
+      "sha256": "17bef5af1cad5737bcae65398d2ea833325e8e4946620ca30b0712c93d3ccfee",
+      "git_blob_sha1": "76ffc004ba96482f53c8d1f3da1cb41bfb346433"
+    },
+    "wst-hodge-rankdata.patch": {
+      "bytes": 33016,
+      "sha256": "0c339d8e97d5677e90f6e2ab94a11da0e49062e05c479ec75abe71f7f86aef09",
+      "git_blob_sha1": "f5b0dc073717ba21d2f69a443e6247b16a4496b0"
+    },
+    "HodgeRankData-only.patch": {
+      "bytes": 16443,
+      "sha256": "815c0de727cf78befff24e98086a9faf8703d2d35b570ca63fea6b8b9400acb4",
+      "git_blob_sha1": "b98cd29df88c98eb3422c315b10b37863b884efd"
+    }
+  },
+  "runs": [
+    {
+      "toolchain": "Lean (version 4.35.0, x86_64-w64-windows-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
+      "command": "lean HodgeRankData.lean",
+      "returncode": 0,
+      "wall_seconds": 2.7254,
+      "stdout": "'WST.Hodge.RankData.blocksNonzero' does not depend on any axioms\n'WST.Hodge.RankData.blockRankTotal' does not depend on any axioms\n'WST.Hodge.RankData.blockCount' does not depend on any axioms\n",
+      "stderr": ""
+    },
+    {
+      "toolchain": "Lean (version 4.35.0, x86_64-w64-windows-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
+      "command": "lean -o HodgeRankData.olean HodgeRankData.lean ; lean -o HodgeRankDataCompatTest.olean HodgeRankDataCompatTest.lean",
+      "returncode": 0,
+      "wall_seconds": 5.3531,
+      "stdout": "'WST.Hodge.RankDataCompatTest.checkBlocksNonzeroSig' does not depend on any axioms\n'WST.Hodge.RankDataCompatTest.checkBlockRankTotalSig' does not depend on any axioms\n'WST.Hodge.RankDataCompatTest.checkBlockCountSig' does not depend on any axioms\n'WST.Hodge.RankDataCompatTest.blocks_eq_upstreamFlatBlocks' does not depend on any axioms\n'WST.Hodge.RankDataCompatTest.valid_eq_upstreamValid' depends on axioms: [propext, Classical.choice, Quot.sound]\n",
+      "stderr": ""
+    },
+    {
+      "toolchain": "Lean (version 4.33.1, x86_64-w64-windows-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)",
+      "command": "lean HodgeRankData.lean",
+      "returncode": 0,
+      "wall_seconds": 24.0247,
+      "stdout": "'WST.Hodge.RankData.blocksNonzero' does not depend on any axioms\n'WST.Hodge.RankData.blockRankTotal' does not depend on any axioms\n'WST.Hodge.RankData.blockCount' does not depend on any axioms\n",
+      "stderr": ""
+    },
+    {
+      "toolchain": "Lean (version 4.33.1, x86_64-w64-windows-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)",
+      "command": "lean -o HodgeRankData.olean HodgeRankData.lean ; lean -o HodgeRankDataCompatTest.olean HodgeRankDataCompatTest.lean",
+      "returncode": 0,
+      "wall_seconds": 6.5561,
+      "stdout": "'WST.Hodge.RankDataCompatTest.checkBlocksNonzeroSig' does not depend on any axioms\n'WST.Hodge.RankDataCompatTest.checkBlockRankTotalSig' does not depend on any axioms\n'WST.Hodge.RankDataCompatTest.checkBlockCountSig' does not depend on any axioms\n'WST.Hodge.RankDataCompatTest.blocks_eq_upstreamFlatBlocks' does not depend on any axioms\n'WST.Hodge.RankDataCompatTest.valid_eq_upstreamValid' depends on axioms: [propext, Quot.sound]\n",
+      "stderr": ""
+    },
+    {
+      "toolchain": "python-3.15.3 + lean-4.35.0 + lean-4.33.1",
+      "command": "python -B -m unittest discover -s tests -p test_*.py",
+      "returncode": 0,
+      "wall_seconds": 80.287,
+      "stdout": "",
+      "stderr": "..........\n----------------------------------------------------------------------\nRan 10 tests in 79.926s\n\nOK\n"
+    },
+    {
+      "toolchain": "python-3.12.10 + lean-4.35.0 + lean-4.33.1",
+      "command": "python -B -m unittest discover -s tests -p test_*.py",
+      "returncode": 0,
+      "wall_seconds": 72.8644,
+      "stdout": "",
+      "stderr": "..........\n----------------------------------------------------------------------\nRan 10 tests in 72.379s\n\nOK\n"
+    }
+  ]
+}

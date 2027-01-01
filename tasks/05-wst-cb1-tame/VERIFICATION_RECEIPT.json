@@ -1,0 +1,157 @@
+{
+  "schema": "wst-cb1-tame-verification/v1",
+  "timestamp_utc": "2027-01-01T05:37:27Z",
+  "upstream_repo": "https://github.com/theblobinc/Witness-State-Theory",
+  "upstream_head": "23d3a0bb99ee813f5627317a08b75a0515e431ed",
+  "mathlib_repo": "https://github.com/leanprover-community/mathlib4",
+  "mathlib_commit": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+  "lean_toolchain": "Lean (version 4.35.0, x86_64-w64-windows-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
+  "upstream_blobs": {
+    "labs/wst-hodge-lab/docs/CHOW-TO-BETTI-OBLIGATION-20261231.md": {
+      "bytes": 22309,
+      "sha256": "daf0223f961c64d5c92fb334e00db4fbb76bd0fb84963601e6ac4fc1be5b8240",
+      "git_blob_sha1": "99e915550b72a0b76f80f1c72e707cdc80d68be1"
+    },
+    "labs/wst-hodge-lab/lean/drafts/HodgeChowBettiSexticSkeleton.lean": {
+      "bytes": 9185,
+      "sha256": "8814f7b6a12937d63716cd48c696dc3803635bf21c258ae900f59a05b84566be",
+      "git_blob_sha1": "02331f14971c2b42c8317e73ce26ddd60fe90c68"
+    },
+    "labs/wst-hodge-lab/src/qualify_tame_blocks.py": {
+      "bytes": 4261,
+      "sha256": "def7e2ae03aae8da4703406ed66cc49c3fe9d4d24feba4cdd30425bc14fce27e",
+      "git_blob_sha1": "85ded38e3ff8d243de2b1f4faaf066c66ea4c0c7"
+    },
+    "labs/wst-hodge-lab/lean/HodgePackedAtom.lean": {
+      "bytes": 1143,
+      "sha256": "237f6f2095e900c54cb45d0c7bb9694e603800320260f6769ac4b97527dcd311",
+      "git_blob_sha1": "3cea3775c35c9c3377ac07dff0aa42e1b4a46860"
+    },
+    "labs/wst-hodge-lab/lean/HodgePackedRowTrace.lean": {
+      "bytes": 2011,
+      "sha256": "684272bb8421b37358248747456ca4fb154a1bd377f09ce7f10301e49e010d7b",
+      "git_blob_sha1": "42b8bdde0dba909ff0be55f44a8d2da0a1ba61d6"
+    },
+    "labs/wst-hodge-lab/lean/HodgeTameManifestSelectors.lean": {
+      "bytes": 39832,
+      "sha256": "426695495c59a1fecdd5bad3643ad4ae263c015e6ed92aa19f7dacb0b44f27f6",
+      "git_blob_sha1": "2ebdc7db2f915595675ae3bfb1dc4854724e2420"
+    },
+    "labs/wst-hodge-lab/lean/HodgeTameSourceDescriptorRegistry.lean": {
+      "bytes": 40202,
+      "sha256": "52faaddf6a5d926f00c8fe31ffe7fab11b2e3c5ca1a422701e7abb2062c62c16",
+      "git_blob_sha1": "77dbeebeb09f474170757832663aea030cb5d5a1"
+    },
+    "labs/wst-hodge-lab/witnesses/tame-block-lean-manifest.json": {
+      "bytes": 106350,
+      "sha256": "ab6d502032644f0c3c083bedd5ea4b0886106ed91fe2b317065bb695de9d4544",
+      "git_blob_sha1": "9e16580a19ed76f26c524fdf7a1679e32c0f0e2c"
+    },
+    "labs/wst-hodge-lab/witnesses/lean-packed-list-qualification.json": {
+      "bytes": 76463,
+      "sha256": "2c743c4baa99c01aa85a24cc0257e08c763154b920a0aa07b8c377481d9b01dd",
+      "git_blob_sha1": "aa774c58081d7173b48b89beb963b55e4e2498cf"
+    }
+  },
+  "files": {
+    "labs/wst-hodge-lab/lean/drafts/HodgeChowBettiSexticSkeleton.lean": {
+      "bytes": 20907,
+      "sha256": "58b08c3490c037bfbbd9856e2393a39222bf782b54da3b79a31b2c290a9d4c2f",
+      "git_blob_sha1": "95952dd62a53d2533f40ff7a4df5b49ea5406139"
+    },
+    "labs/wst-hodge-lab/src/qualify_tame_blocks.py": {
+      "bytes": 4489,
+      "sha256": "f2ef91e551c424eb49fc798c26d1d78e334424bd4b474a1d732f5c7f7dafb0d1",
+      "git_blob_sha1": "9a8b75498a326055be2f9964c2fde67096ba66e0"
+    },
+    "labs/wst-hodge-lab/witnesses/tame-blocks-154-qualification.json": {
+      "bytes": 228237,
+      "sha256": "86fe33725b280259eb9c5023e3c1d1f85d7ea23c77634d50f027defafe081367",
+      "git_blob_sha1": "66ac3fae810cdea8628bb76e0cd6f4b6e355793c"
+    },
+    "labs/wst-hodge-lab/witnesses/tame-blocks-p2-receipt.json": {
+      "bytes": 111825,
+      "sha256": "cacfec67fac428a62682ca83b19386cfc7c07131740a7cdb8432f86e87c270d6",
+      "git_blob_sha1": "fc2eb27221855d1dbd8395dc49029f02025d3e49"
+    },
+    "labs/wst-hodge-lab/witnesses/tame-blocks-p3-receipt.json": {
+      "bytes": 31394,
+      "sha256": "cab164892911f635bec2e71cabbb6c668f97fddfe02afebba617a56290057cef",
+      "git_blob_sha1": "af47118713b295c53712b8f65043ea6cbacf18db"
+    },
+    "tests/HodgeCB1TameTest.lean": {
+      "bytes": 9058,
+      "sha256": "2c03800ba12ae4f3a88be50d0495921c6b0721516c82af1b2f10311ec5f5ec13",
+      "git_blob_sha1": "33eee8b8bb5a1147c76df9194cdfbf051431fbf5"
+    },
+    "tests/test_cb1_tame.py": {
+      "bytes": 19909,
+      "sha256": "aacb47063ff4fcf0c3f8511061d4eaafc39e7c4497d62a43d9c633def516ee4b",
+      "git_blob_sha1": "7d1b91c76ee828ff80e23e86babe8cc8c4af3b00"
+    },
+    "wst-cb1-tame.patch": {
+      "bytes": 18898,
+      "sha256": "d4079e787cfb4c33a0af42df5d19232d803fbce44e7c4e121e872584fd41f824",
+      "git_blob_sha1": "944cc72534f7484c6945f2bcc92f1b3c020cc708"
+    }
+  },
+  "cb1_finite_carrier_audit": {
+    "carrier_type": "Fin 2293 ->_0 Int (NamedCycleCarrier)",
+    "proved_declarations_audited": 17,
+    "registry_test_declarations_audited": 10,
+    "sorryAx_in_proved_sections": false,
+    "explicit_classical_S1_S4_placeholders_preserved": 4,
+    "native_decide_present": false,
+    "single_line_r1_parser_compatible": true
+  },
+  "tame_blocks_154_qualification": {
+    "total_blocks": 154,
+    "prime2_blocks_qualified": 122,
+    "prime3_blocks_qualified": 32,
+    "core_dependencies_qualified": [
+      "HodgePackedAtom.lean",
+      "HodgePackedRowTrace.lean"
+    ],
+    "all_rc_zero": true,
+    "all_leanchecker_rc_zero": true,
+    "sorryAx_count": 0,
+    "native_decide_count": 0,
+    "permitted_axioms_only": true
+  },
+  "runs": [
+    {
+      "command": "qualify_tame_blocks.py --prime 2 --jobs 4 (0..122)",
+      "returncode": 0,
+      "wall_seconds": 76.0,
+      "qualified_shard": true
+    },
+    {
+      "command": "qualify_tame_blocks.py --prime 3 --jobs 4 (0..32)",
+      "returncode": 0,
+      "wall_seconds": 276.0,
+      "qualified_shard": true
+    },
+    {
+      "command": "leanchecker -v on all 154 tame block .oleans + HodgePackedAtom + HodgePackedRowTrace",
+      "returncode": 0,
+      "modules_replayed": 156
+    },
+    {
+      "command": "lean -o HodgeChowBettiSexticSkeleton.olean HodgeChowBettiSexticSkeleton.lean",
+      "returncode": 0,
+      "audits_checked": 17
+    },
+    {
+      "command": "lean -o HodgeCB1TameTest.olean HodgeCB1TameTest.lean + leanchecker -v",
+      "returncode": 0,
+      "audits_checked": 10
+    },
+    {
+      "command": "python -B -m unittest discover -s tests -p test_*.py -v",
+      "returncode": 0,
+      "wall_seconds": 366.117,
+      "tests_run": 6,
+      "tests_passed": 6
+    }
+  ]
+}

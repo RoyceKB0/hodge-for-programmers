@@ -1,0 +1,226 @@
+{
+  "schema": "r2-l92-ci-verification/v1",
+  "timestamp_utc": "2027-01-01T05:43:17Z",
+  "upstream_repo": "https://github.com/PhantasticUniverse/formal-research",
+  "upstream_head": "6f3578b1eebb5bf9484e6d9d0bed19cc2e2e8fbb",
+  "mathlib_repo": "https://github.com/leanprover-community/mathlib4",
+  "mathlib_commit": "0df444a360eaa60ab8c11dca51a86af692955474",
+  "lean_toolchain": "Lean (version 4.33.1, x86_64-w64-windows-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)",
+  "lake_version": "Lake version 5.0.0-src+819816b (Lean version 4.33.1)",
+  "staging_directory": "V:\\hodge-work\\r2-l92-build",
+  "upstream_blobs": {
+    ".github/workflows/verify.yml": {
+      "bytes": 25799,
+      "sha256": "4fdca5eaf8d06a382638e9f492b9f20e8997506d9018417912cd1a2f0be1c922",
+      "git_blob_sha1": "6bcbffd742feda977e0b2f6e1c50b8a41be62828"
+    },
+    "papers/hodge-conjecture/README.md": {
+      "bytes": 31915,
+      "sha256": "6c296262c05938acea9824dd8be69eeeb7a8da833f140d3ddd60134a9529b599",
+      "git_blob_sha1": "289ba926f01f5971e1d8eedbe80ceacc93193043"
+    },
+    "papers/hodge-conjecture/leaf-92-cycle-samples/README.md": {
+      "bytes": 8340,
+      "sha256": "c6e9de5e6b95fdfc7566c0aafae93f906fee5ee9bd02e9686f86023612b5491e",
+      "git_blob_sha1": "bbe647bf881ee0e9f206ca2294a857a155926918"
+    },
+    "papers/hodge-conjecture/leaf-92-cycle-samples/replay.txt": {
+      "bytes": 1141,
+      "sha256": "c91946c634fb34ddac66c1367b995f15b06e668b68a660319d921920a397272c",
+      "git_blob_sha1": "e388ff2cec25066d02749b8c49492227575d543f"
+    },
+    "papers/hodge-conjecture/leaf-92-cycle-samples/verify.py": {
+      "bytes": 1994,
+      "sha256": "406714abeecbe1650e74b2e1bafd03b85f2bfeeae2bb5b255074c05567d8f45d",
+      "git_blob_sha1": "b0ab8b4a23bbaccccf1e0453ce3790a6358e10a8"
+    },
+    "papers/hodge-conjecture/leaf-92-cycle-samples/OMAStatements/S_wp_hodge_conjecture.lean": {
+      "bytes": 7549,
+      "sha256": "c41cee8137f6763e4b3816b0ad2c175c5389dab06fa3480b5539ba402b6326b7",
+      "git_blob_sha1": "b3cf0334da868f21d9921db1cd8521b812d45f2d"
+    },
+    "papers/hodge-conjecture/leaf-92-cycle-samples/Reductions.lean": {
+      "bytes": 17561,
+      "sha256": "fc61379a671a2e97a2c4500351ca7ba526276bdbf2ce9f0ccb95f2584be6b702",
+      "git_blob_sha1": "ded30391469bfdb5e4e26adb90e905f49cd702d6"
+    },
+    "papers/hodge-conjecture/leaf-92-cycle-samples/Prune.lean": {
+      "bytes": 10685,
+      "sha256": "afeda16870f0ff9351e4a0f84ff7f9da0299c4c7b78561838e43790241f6e670",
+      "git_blob_sha1": "9317f02703c5996a3c23c3097ff11f6cf580bf0c"
+    },
+    "papers/hodge-conjecture/leaf-92-cycle-samples/Grid.lean": {
+      "bytes": 19378,
+      "sha256": "dbc87ace1262931689fe72be6a8860ee5465fd3c5c6811fc976ec17a2411f79e",
+      "git_blob_sha1": "e0a9c62353d11dca2520f296e2cfa95a8e33ce23"
+    },
+    "papers/hodge-conjecture/leaf-92-cycle-samples/Finite.lean": {
+      "bytes": 2859,
+      "sha256": "acb7ea737f840abd75e1491579871403f4b1ea95acf08709c2b24584ed51940e",
+      "git_blob_sha1": "c06e3ec99bd3029b932a8f91369099918590791b"
+    },
+    "papers/hodge-conjecture/leaf-92-cycle-samples/Bridge.lean": {
+      "bytes": 4300,
+      "sha256": "843e42e21631eb87f0e2f9f74bfca04743a5073c61d0621b17c12b35d6df7605",
+      "git_blob_sha1": "d0679cda98212987ddc88b608dbf49a2141283fb"
+    },
+    "papers/hodge-conjecture/leaf-92-cycle-samples/Assemble.lean": {
+      "bytes": 637,
+      "sha256": "4259c872dd968081a2b11ab2cfff817b65927cee1259372db7cead0795cb381b",
+      "git_blob_sha1": "2a9fdb2b30280ed24546cd56712f546389656d12"
+    },
+    "papers/hodge-conjecture/leaf-92-cycle-samples/Transport.lean": {
+      "bytes": 3433,
+      "sha256": "8ec086b4cefd8b5367ec5f66878f4658def3e7692c436f08bc11aee2dbc38997",
+      "git_blob_sha1": "106a5f863156fd09de9c73b2cbf374e13d4b56f8"
+    },
+    "papers/hodge-conjecture/leaf-92-cycle-samples/Variation.lean": {
+      "bytes": 5640,
+      "sha256": "3d7d1099fcffbff00b74713ca2f07a8b138a43a53677190b821b27df2b93aa86",
+      "git_blob_sha1": "de3257773fdd6862bd71464274d491c43edb1da7"
+    },
+    "papers/hodge-conjecture/leaf-92-cycle-samples/Path.lean": {
+      "bytes": 6436,
+      "sha256": "c1b13056787762b81cd70571820e4e6ee8fde7c53a3ab5bf9a8e4a4afe394df0",
+      "git_blob_sha1": "0882af3602a8d2413db3fccd89e7872bd5bc360c"
+    },
+    "papers/hodge-conjecture/leaf-92-cycle-samples/Witness.lean": {
+      "bytes": 6966,
+      "sha256": "0afcc87109b91c381f42fa36577b73af10e608ecff0faa334cc7ce53f89b0beb",
+      "git_blob_sha1": "f74898e17d5e49f2071c1f996a918d21a79a6f04"
+    }
+  },
+  "files": {
+    ".github/workflows/verify.yml": {
+      "bytes": 28425,
+      "sha256": "f878a9942a555333f2cd514c56343d286d0d7e30dea03669cc380dd6d148d5f2",
+      "git_blob_sha1": "367e7e4c7864aecfa695b50f80101be61df7c2ab"
+    },
+    "papers/hodge-conjecture/README.md": {
+      "bytes": 32320,
+      "sha256": "4853096be9f77f48216558ad0936fe84949a1ce4f56ace3d84b5d4a1e0a223ba",
+      "git_blob_sha1": "f12fd289b3288b73f4a5a037bab9a5efb32c112f"
+    },
+    "papers/hodge-conjecture/leaf-92-cycle-samples/lean-toolchain": {
+      "bytes": 25,
+      "sha256": "3aac669c7a910ec2389f4e4f921b605adf6ebf2d1e0c9b9cd0be4d33f3f5db71",
+      "git_blob_sha1": "a8afa7d1b02d96f0671eba854a8dc4b416beb473"
+    },
+    "papers/hodge-conjecture/leaf-92-cycle-samples/lakefile.toml": {
+      "bytes": 434,
+      "sha256": "dc4b4174ad64c9ad1dcc5d2b5d07ac1f4aae58f1da40d8cb33d51f4345f01489",
+      "git_blob_sha1": "d11a530e8736cf2cdfd05ca10fccb72dd7e4d372"
+    },
+    "papers/hodge-conjecture/leaf-92-cycle-samples/lake-manifest.json": {
+      "bytes": 3538,
+      "sha256": "ddb81be195948f01b86a61ee43d4d58a07cfbeebee578dc1321029af7f1a8e6c",
+      "git_blob_sha1": "353d74349678bf67250092589647112adb095754"
+    },
+    "tests/test_r2_l92_ci.py": {
+      "bytes": 15912,
+      "sha256": "bb1daff78aea2f2141ea141de24c7d7b9f74bdaf99dfee8fb6a6010e0fb45b4c",
+      "git_blob_sha1": "d445dcf1da71f344a4b7591d3b9bad14cce0550a"
+    },
+    "r2-l92-ci.patch": {
+      "bytes": 10625,
+      "sha256": "6ff56d72c8e594fe5faff3541bd9f9e55bbe63b13ce5a17890fd1f39616ce0a7",
+      "git_blob_sha1": "19f5a20a669c7c3247c7595a5e54b981ae62ef6e"
+    }
+  },
+  "l92_modules_compiled_and_replayed": [
+    "OMAStatements.S_wp_hodge_conjecture",
+    "Reductions",
+    "Prune",
+    "Grid",
+    "Finite",
+    "Bridge",
+    "Assemble",
+    "Transport",
+    "Variation",
+    "Path",
+    "Witness"
+  ],
+  "pinned_axiom_audits": {
+    "LeafBridge.Prune": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "LeafBridge.Grid": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "LeafBridge.avg_of_rank": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "LeafBridge.avg_of_factor": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "LeafBridge.exists_loss": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "LeafBridge.robust_of_cycle": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "LeafBridge.finite_obstruction_of_cycle": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "LeafBridge.period_move": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "LeafBridge.samples_of_fine": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "LeafBridge.finite_obstruction_of_fine": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  "oma_pr_408771_live_verification": {
+    "repo": "lefttosolve2/open-math-agents",
+    "pr_number": 408771,
+    "state": "OPEN",
+    "mergedAt": null,
+    "preempted_by_pr": 406692
+  },
+  "runs": [
+    {
+      "command": "lake exe cache get && lake build Leaf92CycleSamples (3420 jobs)",
+      "returncode": 0,
+      "modules_built": 11
+    },
+    {
+      "command": "lake env leanchecker -v on all 11 Leaf92CycleSamples modules",
+      "returncode": 0,
+      "modules_replayed": 11
+    },
+    {
+      "command": "python -IB geometry/plane_control.py && python -IB geometry/uniform_control.py",
+      "returncode": 0,
+      "exact_output_match": true
+    },
+    {
+      "command": "python -B -m unittest discover -s tests -p test_*.py -v",
+      "returncode": 0,
+      "wall_seconds": 316.988,
+      "tests_run": 6,
+      "tests_passed": 6
+    }
+  ]
+}
