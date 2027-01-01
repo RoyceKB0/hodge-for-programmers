@@ -197,7 +197,25 @@ class TestVisualizerIntegrity(unittest.TestCase):
         co = disk_bundle["k22_curvature_window"]["cross_return_polar_trace_obstruction"]
         self.assertEqual(co["naturality_16dir_kernel"]["s_1_H1_2"]["polar_kernel_dim"], 8)
         self.assertEqual(co["naturality_16dir_kernel"]["s_2_H1_3"]["polar_kernel_dim"], 28)
-        self.assertEqual(co["b554509e_one_swap_overlap"]["swap_arrows_sign_filter_4096"]["compensated_unequal_hits"], 0)
+        ov = co["b554509e_one_swap_overlap"]
+        self.assertEqual(ov["swap_arrows_sign_filter_4096"]["compensated_unequal_hits"], 0)
+        ch4 = ov["ch4_zw_off_block_obstruction"]
+        self.assertEqual(ch4["bilinear_coupling_formula"], "P_{a,j} Q_{i,b} + Q_{a,j} P_{i,b}")
+        self.assertEqual(ch4["diagonal_unit_probe_factor"], 2)
+        self.assertEqual(ch4["tau_results"]["tau_0"]["restricted_union_input_joint_ranks"], {"S1_S2": 8, "S2_S3": 8})
+        self.assertEqual(ch4["tau_results"]["tau_0"]["full_16dir_adjacent_pair_ranks"], {"S1_S2": 12, "S2_S3": 12})
+        self.assertEqual(ch4["tau_results"]["tau_0"]["full_16dir_chain_endpoints_S1_S3_rank"], 16)
+        sw2304 = ov["swap_arrows_10_vs_8_positive_control_2304"]
+        self.assertEqual(sw2304["weights_S1_S2"], [10, 8])
+        self.assertEqual(sw2304["uncompensated_primitive_balance"]["exact_total_char"], "18432 + 256 T_tau")
+        self.assertEqual(sw2304["candidate_packets"], 96)
+        self.assertEqual(sw2304["packet_matrix_qi_rank"], 39)
+        self.assertEqual(sw2304["active_packets"], 36)
+        self.assertEqual(sw2304["disjoint_line_pair_incidences"], 2304)
+        self.assertEqual(sw2304["tau_results"]["tau_0"]["full_exp_residual_len_support_per_corner"], {"6": 4, "8": 4})
+        self.assertEqual(sw2304["tau_results"]["tau_0"]["S1_corners_residual_qnorm2"], 6553600)
+        self.assertEqual(ov["upstream_mutation_suite_b554509e"]["baselines"], 10)
+        self.assertEqual(ov["upstream_mutation_suite_b554509e"]["mutations_detected"], 50)
         self.assertEqual(disk_bundle["shioda_prime_symmetry"]["composite_m33_shells"]["unit_only_rank"], 9)
         self.assertEqual(
             disk_bundle["shioda_prime_symmetry"]["composite_m33_shells"]["conductor_11_shell_d3"]["augmented_cols_rank"],
@@ -232,7 +250,18 @@ class TestVisualizerIntegrity(unittest.TestCase):
         viz_txt = viz_path.read_text(encoding="utf-8")
         for tab_id in ("tab-artin", "tab-k22", "tab-pf", "tab-fourier", "tab-gorenstein"):
             self.assertIn(f'id="{tab_id}"', viz_txt, f"Missing tab panel {tab_id}")
-        for marker in ("agLog10MPlus1", "evalExactCone", "zeroSeriesFail", "solveExactEigenspaceWeights", "renderGorensteinTab"):
+        for marker in (
+            "agLog10MPlus1",
+            "evalExactCone",
+            "zeroSeriesFail",
+            "solveExactEigenspaceWeights",
+            "renderGorensteinTab",
+            "ch4_zw_off_block_obstruction",
+            "swap_arrows_10_vs_8_positive_control_2304",
+            "b554509e-detail-table",
+            "data-kernel-mode=\"ctrl2304\"",
+            "77d5486a / b554509e",
+        ):
             self.assertIn(marker, viz_txt, f"Missing expected visualizer helper {marker}")
 
         m_json = re.search(

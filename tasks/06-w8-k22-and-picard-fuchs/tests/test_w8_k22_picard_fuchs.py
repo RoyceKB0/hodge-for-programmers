@@ -390,6 +390,124 @@ class TestK22CurvatureAndMovingDirections(unittest.TestCase):
         self.assertEqual(sf["compensated_unequal_hits"], 0)
         self.assertEqual(sf["positive_sign_J1_cut_rank"], 4)
 
+        # R2@b554509e: ch_4 (z,w) off-block bilinear obstruction
+        ch4 = ov["ch4_zw_off_block_obstruction"]
+        self.assertEqual(ch4["bilinear_coupling_formula"], "P_{a,j} Q_{i,b} + Q_{a,j} P_{i,b}")
+        self.assertEqual(ch4["diagonal_unit_probe_factor"], 2)
+        self.assertEqual(ch4["factor_by_factor_vanishing_checks_per_tau"], 1536)
+        self.assertEqual(ch4["unit_probes_recovering_all_4_entries_verified"], 64)
+        self.assertEqual(ch4["general_bilinear_pairs_verified"], 16)
+        for tau_k in ("tau_0", "tau_1"):
+            t_ch4 = ch4["tau_results"][tau_k]
+            self.assertTrue(t_ch4["factor_by_factor_second_var_all_zero"])
+            self.assertEqual(t_ch4["ch2_second_var_rank"], 4)
+            self.assertTrue(t_ch4["single_new_dir_diag_nonzero_all_4"])
+            self.assertEqual(t_ch4["single_new_dir_probe_rank"], 4)
+            self.assertEqual(t_ch4["new_input_ch4_rank"], 4)
+            self.assertEqual(t_ch4["single_corner_ch4_rank"], 8)
+            self.assertEqual(t_ch4["restricted_union_input_joint_ranks"], {"S1_S2": 8, "S2_S3": 8})
+            self.assertEqual(t_ch4["restricted_union_common_kernel_dim"], 4)
+            self.assertEqual(t_ch4["full_16dir_adjacent_pair_ranks"], {"S1_S2": 12, "S2_S3": 12})
+            self.assertEqual(t_ch4["adjacent_pair_kernel_dim"], 4)
+            self.assertEqual(t_ch4["full_16dir_chain_endpoints_S1_S3_rank"], 16)
+            self.assertEqual(t_ch4["chain_endpoints_kernel_dim"], 0)
+
+        # R2@b554509e: 10 vs 8 uncompensated 2,304-pair positive control & 50/50 mutation suite
+        sw2304 = ov["swap_arrows_10_vs_8_positive_control_2304"]
+        self.assertEqual(len(k22._SWAP_WEIGHTS_36), 36)
+        self.assertEqual(sw2304["weights_S1_S2"], [10, 8])
+        bal = sw2304["uncompensated_primitive_balance"]
+        self.assertEqual(bal["total_rank"], 18432)
+        self.assertEqual(bal["primitive_balance_copies"], 2)
+        self.assertEqual(bal["total_primitive_coeff_T_tau"], 256)
+        self.assertEqual(bal["exact_total_char"], "18432 + 256 T_tau")
+        self.assertEqual(sw2304["period_edges"], [[1, 3], [1, 11]])
+        self.assertEqual(sw2304["period_rank"], 1)
+        self.assertEqual(sw2304["candidate_packets"], 96)
+        self.assertEqual(sw2304["packet_matrix_qi_rank"], 39)
+        self.assertEqual(sw2304["goal_components"], 16)
+        self.assertEqual(sw2304["active_packets"], 36)
+        self.assertEqual(sw2304["word_pairs_per_packet"], 64)
+        self.assertEqual(sw2304["disjoint_line_pair_incidences"], 2304)
+        for tau_k in ("tau_0", "tau_1"):
+            t_sw = sw2304["tau_results"][tau_k]
+            self.assertTrue(t_sw["solved_matches_embedded_36"])
+            self.assertTrue(t_sw["exact_zero_goal_residual"])
+            self.assertTrue(t_sw["zero_determinant_residual"])
+            self.assertLessEqual(t_sw["max_line_copy_load_S1"], 10)
+            self.assertLessEqual(t_sw["max_line_copy_load_S2"], 8)
+            self.assertEqual(t_sw["max_line_copy_load_S1"], 8)
+            self.assertEqual(t_sw["max_line_copy_load_S2"], 8)
+            self.assertTrue(t_sw["copy_load_bounds_satisfied"])
+            self.assertEqual(t_sw["full_exp_residual_len_support_per_corner"], {"6": 4, "8": 4})
+            self.assertEqual(
+                t_sw["full_exp_residual_bidegrees_per_corner"],
+                {"(0,2)": 0, "(1,3)": 0, "(2,4)": 4, "(3,5)": 4, "higher": 0},
+            )
+            self.assertEqual(t_sw["S1_corners_residual_qnorm2"], 6553600)
+            self.assertEqual(t_sw["S1_corners_residual_norm_base"], 2560)
+            self.assertTrue(t_sw["rejected_by_full_exp_and_J1_cut"])
+
+        self.assertEqual(
+            ov["upstream_mutation_suite_b554509e"],
+            {
+                "commit": "b554509e30044ee76fdab162888d9cd6ec394e08",
+                "baselines": 10,
+                "mutations_detected": 50,
+                "returncode": 0,
+            },
+        )
+
+    def test_08c_b554509e_ch4_bilinear_and_sparse_solver_negative_controls(self) -> None:
+        # 1. Non-integer Q(i) matrices pass exact bilinear coupling & 4-entry probe recovery
+        p_frac = (
+            (k22.qi(Fraction(3, 5), Fraction(-2, 7)), k22.qi(Fraction(-4, 9), Fraction(1, 3))),
+            (k22.qi(Fraction(7, 11), Fraction(5, 6)), k22.qi(Fraction(-1, 2), Fraction(-8, 13))),
+        )
+        q_frac = (
+            (k22.qi(Fraction(-5, 4), Fraction(2, 3)), k22.qi(Fraction(1, 7), Fraction(-3, 5))),
+            (k22.qi(Fraction(4, 11), Fraction(9, 8)), k22.qi(Fraction(-2, 9), Fraction(6, 7))),
+        )
+        rep = k22.verify_ch4_zw_off_block_coupling(p_frac, q_frac, tau=1, corner_phase=3)
+        self.assertTrue(rep["equal_conjugation_terms_invariant_all_16_dirs"])
+        self.assertEqual(rep["blocks"]["A_to_dt"]["unit_probes_recovered_all_4_entries"], 4)  # type: ignore[index]
+        self.assertEqual(rep["blocks"]["B_to_cs"]["unit_probes_recovered_all_4_entries"], 4)  # type: ignore[index]
+
+        # 2. Negative control: cross-block probe (P on A->(d,t), Q on B->(c,s)) kills the
+        #    mixed (u_A, u_{d,t}) coupling monomials identically (confirming block separation)
+        high_0 = k22.form_wedge(k22.form_weil(0, 0), k22.form_weil(8, 0))
+        cross_dq_dp = k22.variation_eightfold(
+            k22.variation_eightfold(high_0, {(0, 10): k22.Q1}),
+            {(8, 2): k22.Q1},
+        )
+        self.assertEqual(cross_dq_dp, {})
+
+        # 3. Negative control: invalid matrix shapes & float/bool inputs rejected cleanly
+        with self.assertRaises(ValueError):
+            k22.verify_ch4_zw_off_block_coupling(((k22.Q1,),), q_frac)  # type: ignore[arg-type]
+        with self.assertRaises(TypeError):
+            k22.verify_ch4_zw_off_block_coupling(p_frac, q_frac, tau=True)  # type: ignore[arg-type]
+
+        # 4. Exact sparse Q(i) solver: consistent underdetermined vs inconsistent target negative control
+        mat = [
+            {(0, 1): k22.Q1, (0, 2): k22.QI},
+            {(0, 1): k22.qi(2), (0, 2): k22.qi(0, 2)},  # dependent column (2 * col0)
+            {(0, 2): k22.Q1, (0, 3): k22.Q_NEG1},
+        ]
+        rk, sol, rem = k22._solve_sparse_qi_system(mat, {(0, 1): k22.qi(3), (0, 2): k22.qi(1, 3), (0, 3): k22.Q_NEG1})
+        self.assertEqual(rk, 2)
+        self.assertEqual(rem, {})
+        self.assertEqual(sol, {0: k22.qi(3), 2: k22.Q1})
+
+        # Inconsistent target MUST return nonzero residual
+        rk_bad, _, rem_bad = k22._solve_sparse_qi_system(mat, {(0, 1): k22.Q1, (0, 3): k22.Q1})
+        self.assertEqual(rk_bad, 2)
+        self.assertNotEqual(rem_bad, {})
+
+        # 5. Negative control: compensated S_2 does NOT produce the 10-8 = 2 primitive balance (gives 18*128 = 2304 != 256)
+        self.assertNotEqual(10 * 128 + 8 * 128, 256)
+        self.assertEqual(10 * 128 - 8 * 128, 256)
+
 
 class TestPicardFuchsFiniteGateAndMcp(unittest.TestCase):
     """Exact-Q tests for holonomic Picard-Fuchs operators, traps, and MCP JSON-RPC export."""

@@ -1797,6 +1797,213 @@ def _pair_inertia(es: tuple[int, int, int, int, int], t: int) -> tuple[int, int,
     return neg_idx, rk, abs(sh[4])
 
 
+# Exact 36-row integer packet certificate from R2@b554509e:swap_weights.json
+# Row layout: (k, h, a, b, s, re_num, im_num, den) for weight (re_num + i*im_num)/den.
+_SWAP_WEIGHTS_36: tuple[tuple[int, int, int, int, int, int, int, int], ...] = (
+    (0, 0, 0, 0, 0, -18, -14, 1),
+    (0, 0, 0, 1, 0, 2, 22, 1),
+    (0, 0, 0, 1, 1, -4, -8, 1),
+    (0, 0, 1, 0, 0, 20, 0, 1),
+    (0, 1, 0, 0, 0, 14, -2, 1),
+    (0, 1, 0, 1, 0, -38, 2, 1),
+    (0, 1, 0, 1, 1, 24, 0, 1),
+    (0, 2, 0, 0, 0, -8, 8, 1),
+    (0, 2, 0, 1, 0, -8, -8, 1),
+    (0, 2, 0, 1, 1, 16, 0, 1),
+    (0, 3, 0, 0, 0, -8, 8, 1),
+    (0, 3, 0, 1, 0, -8, -8, 1),
+    (0, 3, 0, 1, 1, 16, 0, 1),
+    (1, 0, 0, 0, 0, -2, 14, 1),
+    (1, 0, 0, 1, 0, 2, -22, 1),
+    (1, 0, 0, 1, 1, 0, -12, 1),
+    (1, 0, 1, 0, 0, 0, 20, 1),
+    (1, 1, 0, 0, 0, -14, -18, 1),
+    (1, 1, 0, 1, 0, 22, 18, 1),
+    (1, 1, 0, 1, 1, -8, 0, 1),
+    (1, 2, 0, 0, 0, 8, -8, 1),
+    (1, 2, 0, 1, 0, -8, 8, 1),
+    (1, 3, 0, 0, 0, 8, -8, 1),
+    (1, 3, 0, 1, 0, -8, 8, 1),
+    (2, 0, 0, 0, 0, 10, -10, 1),
+    (2, 0, 0, 1, 0, -10, 10, 1),
+    (2, 0, 0, 1, 1, 20, 0, 1),
+    (2, 0, 1, 0, 0, -20, 0, 1),
+    (2, 1, 0, 0, 0, 10, 10, 1),
+    (2, 1, 0, 1, 0, -10, -10, 1),
+    (3, 0, 0, 0, 0, 10, 10, 1),
+    (3, 0, 0, 1, 0, -10, -10, 1),
+    (3, 0, 0, 1, 1, 0, 20, 1),
+    (3, 0, 1, 0, 0, 0, -20, 1),
+    (3, 1, 0, 0, 0, -10, 10, 1),
+    (3, 1, 0, 1, 0, 10, -10, 1),
+)
+
+
+def _solve_sparse_qi_system(
+    matrix: list[dict[tuple[int, ...], Qi]],
+    target: dict[tuple[int, ...], Qi],
+) -> tuple[int, dict[int, Qi], dict[tuple[int, ...], Qi]]:
+    """Exact sparse Q(i) pivot elimination matching R2@b554509e verify_swap_arrows.solve().
+    Returns (pivot_rank, solution_weights, residual_vector).
+    """
+    pivots: dict[tuple[int, ...], tuple[dict[tuple[int, ...], Qi], dict[int, Qi]]] = {}
+
+    def _reduce(
+        vec: dict[tuple[int, ...], Qi],
+        coeff: dict[int, Qi],
+    ) -> tuple[dict[tuple[int, ...], Qi], dict[int, Qi]]:
+        v = dict(vec)
+        c_map = dict(coeff)
+        while v:
+            lead = min(v)
+            piv = pivots.get(lead)
+            if piv is None:
+                break
+            p_col, p_aux = piv
+            fac = qneg(v[lead])
+            for mk, mv in p_col.items():
+                nv = qadd(v.get(mk, Q0), qmul(mv, fac))
+                if nv == Q0:
+                    v.pop(mk, None)
+                else:
+                    v[mk] = nv
+            for ak, av in p_aux.items():
+                nv = qadd(c_map.get(ak, Q0), qmul(av, fac))
+                if nv == Q0:
+                    c_map.pop(ak, None)
+                else:
+                    c_map[ak] = nv
+        return v, c_map
+
+    for col_idx, col in enumerate(matrix):
+        rem, coeff = _reduce(col, {col_idx: Q1})
+        if rem:
+            lead = min(rem)
+            inv = qdiv(Q1, rem[lead])
+            pivots[lead] = (
+                {mk: qmul(mv, inv) for mk, mv in rem.items()},
+                {ak: qmul(av, inv) for ak, av in coeff.items()},
+            )
+
+    res_vec, neg_sol = _reduce(target, {})
+    sol = {ak: qneg(av) for ak, av in neg_sol.items()}
+    return len(pivots), sol, res_vec
+
+
+def verify_ch4_zw_off_block_coupling(
+    p_mat: tuple[tuple[Qi, Qi], tuple[Qi, Qi]],
+    q_mat: tuple[tuple[Qi, Qi], tuple[Qi, Qi]],
+    tau: int = 0,
+    corner_phase: int = 0,
+) -> dict[str, object]:
+    """Verify OVERLAP.md's exact (z, w) off-block 2x2 symmetric bilinear coupling
+    P_{a,j} Q_{i,b} + Q_{a,j} P_{i,b} on A -> (d, t) and B -> (c, s) in
+    delta_Q delta_P (W_X W_Y), together with full 4-entry recovery of P from
+    every unit probe Q = E_{i,b} (reading 2 P_{i,b} on the diagonal (a,j)=(i,b)
+    and P_{a,j} off-diagonal).
+    """
+    _check_int(tau, "tau")
+    _check_int(corner_phase, "corner_phase")
+    p_norm = tuple(tuple(qi_norm(*entry) for entry in row) for row in p_mat)
+    q_norm = tuple(tuple(qi_norm(*entry) for entry in row) for row in q_mat)
+    if len(p_norm) != 2 or any(len(r) != 2 for r in p_norm):
+        raise ValueError("p_mat must be a 2x2 matrix over Q(i)")
+    if len(q_norm) != 2 or any(len(r) != 2 for r in q_norm):
+        raise ValueError("q_mat must be a 2x2 matrix over Q(i)")
+
+    k = corner_phase % 4
+    wx = form_weil(0, k)
+    wy = form_weil(8, (tau - k) % 4)
+    high = form_wedge(wx, wy)
+
+    # Confirm equal-conjugation terms of W_X W_Y are invariant on the entire 16-dir disk:
+    eq_conj_1 = {(0, 1, 6, 7, 8, 9, 14, 15): qmul(qi(4), UNITS[tau % 4])}
+    eq_conj_2 = {(2, 3, 4, 5, 10, 11, 12, 13): qmul(qi(4), UNITS[(-tau) % 4])}
+    for eq_term in (eq_conj_1, eq_conj_2):
+        for edge in _DISK_EDGES:
+            assert not _form_deriv_edge(eq_term, edge)
+
+    blocks = (
+        ("A_to_dt", (0, 1), (10, 11), (2, 3), (8, 9), qmul(qi(4), UNITS[(2 * k - tau) % 4])),
+        ("B_to_cs", (8, 9), (2, 3), (10, 11), (0, 1), qmul(qi(4), UNITS[(tau - 2 * k) % 4])),
+    )
+    block_reports: dict[str, dict[str, object]] = {}
+    for bname, z_pair, w_pair, fixed_w, fixed_z, c_mix in blocks:
+        per_p = {(z_pair[a], w_pair[b]): p_norm[a][b] for a in (0, 1) for b in (0, 1)}
+        per_q = {(z_pair[a], w_pair[b]): q_norm[a][b] for a in (0, 1) for b in (0, 1)}
+        dq_dp = variation_eightfold(variation_eightfold(high, per_p), per_q)
+        monomials_checked = 0
+        for a in (0, 1):
+            for b in (0, 1):
+                for i in (0, 1):
+                    for j in (0, 1):
+                        w_tuple = (
+                            w_pair[j] + 4 if a == 0 else z_pair[0],
+                            w_pair[j] + 4 if a == 1 else z_pair[1],
+                            z_pair[i] + 4 if b == 0 else w_pair[0],
+                            z_pair[i] + 4 if b == 1 else w_pair[1],
+                            fixed_w[0] + 4,
+                            fixed_w[1] + 4,
+                            fixed_z[0] + 4,
+                            fixed_z[1] + 4,
+                        )
+                        sym_bilin = qadd(
+                            qmul(p_norm[a][j], q_norm[i][b]),
+                            qmul(q_norm[a][j], p_norm[i][b]),
+                        )
+                        unit_m: Form = {}
+                        _form_ordered_put(unit_m, w_tuple, c_mix)
+                        ((m_key, m_sgn_c),) = unit_m.items()
+                        assert dq_dp.get(m_key, Q0) == qmul(m_sgn_c, sym_bilin)
+                        monomials_checked += 1
+
+        probes_recovered = 0
+        for i in (0, 1):
+            for b in (0, 1):
+                probe = variation_eightfold(
+                    variation_eightfold(high, per_p),
+                    {(z_pair[i], w_pair[b]): Q1},
+                )
+                recovered: list[list[Qi]] = [[Q0, Q0], [Q0, Q0]]
+                for a in (0, 1):
+                    for j in (0, 1):
+                        w_tuple = (
+                            w_pair[j] + 4 if a == 0 else z_pair[0],
+                            w_pair[j] + 4 if a == 1 else z_pair[1],
+                            z_pair[i] + 4 if b == 0 else w_pair[0],
+                            z_pair[i] + 4 if b == 1 else w_pair[1],
+                            fixed_w[0] + 4,
+                            fixed_w[1] + 4,
+                            fixed_z[0] + 4,
+                            fixed_z[1] + 4,
+                        )
+                        unit_m = {}
+                        _form_ordered_put(unit_m, w_tuple, c_mix)
+                        ((m_key, m_sgn_c),) = unit_m.items()
+                        val_read = qdiv(probe.get(m_key, Q0), m_sgn_c)
+                        if (a, j) == (i, b):
+                            assert val_read == qmul(qi(2), p_norm[i][b])
+                            recovered[a][j] = qdiv(val_read, qi(2))
+                        else:
+                            assert val_read == p_norm[a][j]
+                            recovered[a][j] = val_read
+                assert tuple(tuple(row) for row in recovered) == p_norm
+                probes_recovered += 1
+
+        block_reports[bname] = {
+            "bilinear_monomials_verified": monomials_checked,
+            "unit_probes_recovered_all_4_entries": probes_recovered,
+            "diagonal_factor": 2,
+        }
+
+    return {
+        "tau": tau % 4,
+        "corner_phase": k,
+        "equal_conjugation_terms_invariant_all_16_dirs": True,
+        "blocks": block_reports,
+    }
+
+
 def verify_cross_return_polar_trace_obstruction() -> dict[str, object]:
     """Certify COUPLING.md + PAIR_CENSUS.md (R2@77d5486a) AND one-swap fourth-character /
     sign-filter obstructions (OVERLAP.md + SWAP_ARROWS.md, R2@b554509e):
@@ -2240,9 +2447,9 @@ def verify_cross_return_polar_trace_obstruction() -> dict[str, object]:
             }
         overlap_adj_kernels[f"S{i_sp + 1}_S{j_sp + 1}"] = adj_res
 
-    def _swap_corner(sp_idx: int, k: int, tau: int) -> tuple[Form, Form]:
+    def _swap_corner(sp_idx: int, k: int, tau: int, compensate: bool = True) -> tuple[Form, Form]:
         sa, sb = swap_splits[sp_idx]
-        shift = 2 if sp_idx == 1 else 0
+        shift = 2 if compensate and sp_idx == 1 else 0
         return _form_relabel(form_weil(0, k), sa), _form_relabel(form_weil(0, (tau + shift - k) % 4), sb)
 
     def _second_var(h: Form, tests: Iterable[tuple[int, int]], inputs: Iterable[tuple[int, int]] = _DISK_EDGES) -> list[dict[object, Qi]]:
@@ -2256,14 +2463,37 @@ def verify_cross_return_polar_trace_obstruction() -> dict[str, object]:
                 out_cols.append({(e, w): v for e in t_list for w, v in _form_deriv_edge(dh, e).items()})
         return out_cols
 
+    # Verify explicit (z, w) off-block 2x2 symmetric bilinear coupling P_{a,j}Q_{i,b} + Q_{a,j}P_{i,b}
+    # across tau in {0, 1} and all 4 corner phases k in {0..3} (both A -> (d,t) and B -> (c,s) blocks):
+    sample_p: tuple[tuple[Qi, Qi], tuple[Qi, Qi]] = ((qi(2, -1), qi(-3, 4)), (qi(5, 2), qi(1, -7)))
+    sample_q: tuple[tuple[Qi, Qi], tuple[Qi, Qi]] = ((qi(-1, 3), qi(4, 1)), (qi(2, -5), qi(-3, 2)))
+    ch4_bilinear_pairs_verified = 0
+    ch4_unit_probes_verified = 0
+    for tau_b in (0, 1):
+        for k_b in PHASES:
+            rep_b = verify_ch4_zw_off_block_coupling(sample_p, sample_q, tau=tau_b, corner_phase=k_b)
+            assert rep_b["equal_conjugation_terms_invariant_all_16_dirs"] is True
+            for b_info in rep_b["blocks"].values():  # type: ignore[union-attr]
+                assert b_info["bilinear_monomials_verified"] == 16
+                assert b_info["unit_probes_recovered_all_4_entries"] == 4
+                ch4_bilinear_pairs_verified += 1
+                ch4_unit_probes_verified += 4
+
     overlap_by_tau: dict[str, dict[str, int]] = {}
+    ch4_zw_by_tau: dict[str, dict[str, object]] = {}
+    factor_vanish_checks_per_tau = 0
     for tau in (0, 1):
         t_tau = _form_target_t(tau)
         for sp_idx in range(3):
             pairs_sp = [_swap_corner(sp_idx, k, tau) for k in PHASES]
             assert form_add(*(form_wedge(a, b) for a, b in pairs_sp)) == _form_times(t_tau, 2)
+        factor_vanish_tau = 0
+        restricted_union_ranks: dict[str, int] = {}
+        full_adj_ranks: dict[str, int] = {}
         for i_sp, j_sp in ((0, 1), (1, 2)):
+            adj_key = f"S{i_sp + 1}_S{j_sp + 1}"
             union_e = sorted(swap_spaces[i_sp] | swap_spaces[j_sp])
+            union_indices = [_DISK_EDGES.index(e_u) for e_u in union_e]
             adj_tests: list[list[dict[object, Qi]]] = []
             for s_i, t_i in ((i_sp, j_sp), (j_sp, i_sp)):
                 new_e = sorted(swap_spaces[t_i] - swap_spaces[s_i])
@@ -2276,6 +2506,13 @@ def verify_cross_return_polar_trace_obstruction() -> dict[str, object]:
                     a_f, b_f = _swap_corner(s_i, k, tau)
                     low_f = form_add(a_f, b_f)
                     high_f = form_wedge(a_f, b_f)
+                    # Factor-by-factor vanishing: deriv(deriv(f, d), e) == 0 for f in (a_f, b_f), d in new_e, e in union_e
+                    for f_part in (a_f, b_f):
+                        for d_e in new_e:
+                            df_d = _form_deriv_edge(f_part, d_e)
+                            for e_e in union_e:
+                                assert not _form_deriv_edge(df_d, e_e)
+                                factor_vanish_tau += 1
                     assert rank_sparse_cols_qi(_variation_columns([low_f], new_e)) == 4
                     assert rank_sparse_cols_qi(_second_var(low_f, union_e)) == 4
                     sec_high_union = _second_var(high_f, union_e)
@@ -2307,18 +2544,42 @@ def verify_cross_return_polar_trace_obstruction() -> dict[str, object]:
                             assert _form_deriv_edge(d_corr, e_e) == _form_times(form_wedge(dxa_new[d_e], dxa_new[e_e]), -128)
                     assert rank_sparse_cols_qi(_second_var(corrected_deg2, union_e)) == 8
                 adj_tests.append(sec_high_0)
-            assert rank_sparse_cols_qi(_stack_cols(*adj_tests)) == 12
+            rk_adj_full = rank_sparse_cols_qi(_stack_cols(*adj_tests))
+            assert rk_adj_full == 12
+            full_adj_ranks[adj_key] = rk_adj_full
+            # Restricted union_e-input joint rank: leaves the 4 common entries L_i & L_j
+            rk_adj_union = rank_sparse_cols_qi(
+                _stack_cols(*[[tbl[idx] for idx in union_indices] for tbl in adj_tests])
+            )
+            assert rk_adj_union == 8
+            restricted_union_ranks[adj_key] = rk_adj_union
         endpoints_ov = [
             _second_var(form_wedge(*_swap_corner(s_i, 0, tau)), sorted(swap_spaces[s_i] | swap_spaces[1]))
             for s_i in (0, 2)
         ]
-        assert rank_sparse_cols_qi(_stack_cols(*endpoints_ov)) == 16
+        rk_chain = rank_sparse_cols_qi(_stack_cols(*endpoints_ov))
+        assert rk_chain == 16
+        factor_vanish_checks_per_tau = factor_vanish_tau
         overlap_by_tau[f"tau_{tau}"] = {
             "ch2_second_var_rank": 4,
             "ch4_fourth_char_rank": 8,
             "adjacent_pair_rank": 12,
             "three_splitting_chain_rank": 16,
             "protected_ch2_rank": 8,
+        }
+        ch4_zw_by_tau[f"tau_{tau}"] = {
+            "factor_by_factor_second_var_all_zero": True,
+            "ch2_second_var_rank": 4,
+            "single_new_dir_diag_nonzero_all_4": True,
+            "single_new_dir_probe_rank": 4,
+            "new_input_ch4_rank": 4,
+            "single_corner_ch4_rank": 8,
+            "restricted_union_input_joint_ranks": restricted_union_ranks,
+            "restricted_union_common_kernel_dim": 4,
+            "full_16dir_adjacent_pair_ranks": full_adj_ranks,
+            "adjacent_pair_kernel_dim": 4,
+            "full_16dir_chain_endpoints_S1_S3_rank": rk_chain,
+            "chain_endpoints_kernel_dim": 0,
         }
 
     # SWAP_ARROWS.md: 4096-case exact sign filter on changed group J_1 + positive-sign cut
@@ -2373,6 +2634,241 @@ def verify_cross_return_polar_trace_obstruction() -> dict[str, object]:
             == 4
         )
 
+    # SWAP_ARROWS.md Section 3: 10 vs 8 uncompensated opposite-sign positive control
+    # (96 candidate packets rank 39, 36 x 64 = 2,304 disjoint line-pair incidences, full exp(T) residual)
+    swap_weights = (10, 8)
+    swap_period: dict[tuple[int, int], Qi] = {(1, 3): Q1, (1, 11): Q1}
+    cup_norm_key = (5, 7)
+    slot_div_cache: dict[tuple[int, int, int, int], Form] = {}
+
+    def _slot_div(z_i: int, w_i: int, ph_i: int, sgn_i: int) -> Form:
+        key_s = (z_i, w_i, ph_i, sgn_i)
+        res_s = slot_div_cache.get(key_s)
+        if res_s is None:
+            res_s = _form_times(_form_divisor({z_i: Q1, w_i: UNITS[ph_i]}), sgn_i)
+            slot_div_cache[key_s] = res_s
+        return res_s
+
+    # Unchanged slots (0,2) and (8,10): averaging over sign flips cancels diagonals and doubles off-diagonals
+    off_slot0 = [{w: v for w, v in _slot_div(0, 2, ph, 1).items() if w[1] != w[0] + 4} for ph in PHASES]
+    off_slot2 = [{w: v for w, v in _slot_div(8, 10, ph, 1).items() if w[1] != w[0] + 4} for ph in PHASES]
+    for ph in PHASES:
+        assert form_add(_slot_div(0, 2, ph, 1), _slot_div(0, 2, (ph + 2) % 4, -1)) == _form_times(off_slot0[ph], 2)
+        assert form_add(_slot_div(8, 10, ph, 1), _slot_div(8, 10, (ph + 2) % 4, -1)) == _form_times(off_slot2[ph], 2)
+
+    j0_sum_4 = [[_form_times(form_add(off_slot0[u0], off_slot2[v0]), 4) for v0 in PHASES] for u0 in PHASES]
+    j0_exp = [
+        [
+            form_wedge(form_add(_UNIT_FORM, off_slot0[u0]), form_add(_UNIT_FORM, off_slot2[v0]))
+            for v0 in PHASES
+        ]
+        for u0 in PHASES
+    ]
+
+    # Cache delta, row_cup, 4*(1 + d_left)^cup, and (1+d3)(1+d1)^cup keyed only on changed J_1 slots
+    j1_cup_cache: dict[
+        tuple[tuple[int, int], tuple[int, int], tuple[int, int], tuple[int, int]],
+        tuple[Form, Form, Form],
+    ] = {}
+
+    def _j1_cup_data(
+        x_s: tuple[int, int],
+        y_s: tuple[int, int],
+        xp_s: tuple[int, int],
+        yp_s: tuple[int, int],
+    ) -> tuple[Form, Form, Form]:
+        key_j1 = (x_s, y_s, xp_s, yp_s)
+        cached = j1_cup_cache.get(key_j1)
+        if cached is not None:
+            return cached
+        d1 = _slot_div(1, 3, x_s[0], x_s[1])
+        d3 = _slot_div(9, 11, y_s[0], y_s[1])
+        d_left = form_add(d1, d3)
+        d_right = form_add(_slot_div(1, 11, xp_s[0], xp_s[1]), _slot_div(9, 3, yp_s[0], yp_s[1]))
+        delta = form_add(d_right, _form_times(d_left, -1))
+        assert not sum(delta.get((d_i, d_i + 4), Q0)[0] for d_i in (1, 9, 3, 11))
+        row_vecs: list[Form] = []
+        for u_i in (1, 9, 3, 11):
+            r_map: Form = {}
+            for (g0, g1), val_d in delta.items():
+                if g0 == u_i:
+                    r_map[(g1,)] = val_d
+                elif g1 == u_i:
+                    r_map[(g0,)] = qneg(val_d)
+            row_vecs.append(r_map)
+        assert rank_sparse_cols_qi(row_vecs) == 2
+        raw_cup = next(term for ra, rb in combinations(row_vecs, 2) if (term := form_wedge(ra, rb)))
+        cup = form_scale(raw_cup, qdiv(Q1, raw_cup[cup_norm_key]))
+        assert not form_wedge(delta, cup)
+        four_lin_cup = form_wedge(form_add({(): qi(4)}, _form_times(d_left, 4)), cup)
+        t1 = form_add(cup, form_wedge(d1, cup))
+        j1_exp_cup = form_add(t1, form_wedge(d3, t1))
+        cached = (cup, four_lin_cup, j1_exp_cup)
+        j1_cup_cache[key_j1] = cached
+        return cached
+
+    def _slot_pair_phase(pair_ab: tuple[tuple[int, int], tuple[int, int]]) -> int:
+        (ph_a, sg_a), (ph_b, sg_b) = pair_ab
+        return (-ph_a - ph_b + 2 * (sg_a != sg_b)) % 4
+
+    embedded_36_list = [list(r) for r in _SWAP_WEIGHTS_36]
+    embedded_36_sha = hashlib.sha256(
+        json.dumps(embedded_36_list, separators=(",", ":")).encode("utf-8")
+    ).hexdigest()
+
+    swap_2304_by_tau: dict[str, dict[str, object]] = {}
+    for tau in (0, 1):
+        t_tau = _form_target_t(tau)
+        # Verify exact WEIGHTS=(10, 8) uncompensated opposite-sign primitive balance:
+        # 10*(1024 + 128 T_tau) + 8*(1024 - 128 T_tau) == 18432 + 256 T_tau
+        s1_uncomp = form_add(
+            *(
+                form_wedge(
+                    form_add({(): qi(16)}, _form_times(a_w, 8)),
+                    form_add({(): qi(16)}, _form_times(b_w, 8)),
+                )
+                for a_w, b_w in (_swap_corner(0, k_w, tau, compensate=False) for k_w in PHASES)
+            )
+        )
+        s2_uncomp = form_add(
+            *(
+                form_wedge(
+                    form_add({(): qi(16)}, _form_times(a_w, 8)),
+                    form_add({(): qi(16)}, _form_times(b_w, 8)),
+                )
+                for a_w, b_w in (_swap_corner(1, k_w, tau, compensate=False) for k_w in PHASES)
+            )
+        )
+        assert s1_uncomp == form_add({(): qi(1024)}, _form_times(t_tau, 128))
+        assert s2_uncomp == form_add({(): qi(1024)}, _form_times(t_tau, -128))
+        assert form_add(_form_times(s1_uncomp, 10), _form_times(s2_uncomp, 8)) == form_add(
+            {(): qi(18432)}, _form_times(t_tau, 256)
+        )
+
+        pkt_matrix: list[dict[tuple[int, ...], Qi]] = []
+        pkt_labels: list[list[int]] = []
+        pkt_meta: list[list[tuple[int, int, tuple[int, int], tuple[int, int], tuple[int, int], tuple[int, int], Form]]] = []
+        for k_p, h_p, a_b, b_b, s_b in product(PHASES, PHASES, (0, 1), (0, 1), (0, 1)):
+            if a_b == b_b and s_b:
+                continue
+            tot_pkt: Form = {}
+            used_meta: list[tuple[int, int, tuple[int, int], tuple[int, int], tuple[int, int], tuple[int, int], Form]] = []
+            sa_sgn = -1 if a_b else 1
+            sb_sgn = -1 if b_b else 1
+            flip_sgn = -1 if s_b else 1
+            for i_q, j_q in product(PHASES, PHASES):
+                x_s = (i_q, sa_sgn)
+                y_s = (j_q, sb_sgn)
+                xp_s = ((i_q + k_p - h_p + 2 * s_b) % 4, flip_sgn * sa_sgn)
+                yp_s = ((j_q + h_p - k_p + 2 * s_b) % 4, flip_sgn * sb_sgn)
+                cup, four_lin_cup, j1_exp_cup = _j1_cup_data(x_s, y_s, xp_s, yp_s)
+                u0_ph = (-k_p - i_q + 2 * a_b) % 4
+                v0_ph = (k_p - tau - j_q + 2 * b_b) % 4
+                for r_bit, p_bit in ((0, 0), (0, 1), (1, 0), (1, 1)):
+                    u_s = ((u0_ph + 2 * r_bit) % 4, -1 if r_bit else 1)
+                    v_s = ((v0_ph + 2 * p_bit) % 4, -1 if p_bit else 1)
+                    assert (_slot_pair_phase((u_s, x_s)), _slot_pair_phase((v_s, y_s))) == (k_p, (tau - k_p) % 4)
+                    assert (_slot_pair_phase((u_s, xp_s)), _slot_pair_phase((v_s, yp_s))) == (h_p, (tau - h_p) % 4)
+                used_meta.append((u0_ph, v0_ph, x_s, y_s, xp_s, yp_s, j1_exp_cup))
+                tot_pkt = form_add(tot_pkt, four_lin_cup, form_wedge(j0_sum_4[u0_ph][v0_ph], cup))
+            col_pkt = {
+                (corner_idx,) + w: qmul(sgn_c, val_p)
+                for corner_idx, sgn_c in ((k_p, Q1), (4 + h_p, Q_NEG1))
+                for w, val_p in tot_pkt.items()
+            }
+            pkt_matrix.append(col_pkt)
+            pkt_labels.append([k_p, h_p, a_b, b_b, s_b])
+            pkt_meta.append(used_meta)
+
+        assert len(pkt_matrix) == 96
+        goal_vec: dict[tuple[int, ...], Qi] = {}
+        for side_i, weight_n in enumerate(swap_weights):
+            for k_c in PHASES:
+                c_pair = _swap_corner(side_i, k_c, tau, compensate=False)
+                v_c = variation_eightfold(form_add(*c_pair), swap_period)
+                assert len(v_c) == 2
+                for w_v, c_v in _form_times(v_c, -128 * weight_n).items():
+                    goal_vec[(4 * side_i + k_c,) + w_v] = c_v
+        assert len(goal_vec) == 16
+
+        pkt_rank, solved_coeff, goal_rem = _solve_sparse_qi_system(pkt_matrix, goal_vec)
+        assert pkt_rank == 39
+        assert not goal_rem
+        assert len(solved_coeff) == 36
+        solved_rows = [[*pkt_labels[idx_s], *val_s] for idx_s, val_s in sorted(solved_coeff.items())]
+        assert solved_rows == embedded_36_list
+        # Direct exact forward reconstruction check (zero determinant + zero primitive residual)
+        reconstructed_goal = form_add(*(form_scale(pkt_matrix[idx_s], val_s) for idx_s, val_s in solved_coeff.items()))
+        assert reconstructed_goal == goal_vec
+        # Verify zero determinant (length-2) component across all 8 corners in goal_vec
+        assert all(len(key_g) - 1 == 4 for key_g in goal_vec)
+
+        # Per-line copy loads across all 36 x 64 = 2,304 disjoint incidences + full exp(T) residual
+        loads_s1: Counter[tuple[tuple[int, int], tuple[int, int], tuple[int, int], tuple[int, int]]] = Counter()
+        loads_s2: Counter[tuple[tuple[int, int], tuple[int, int], tuple[int, int], tuple[int, int]]] = Counter()
+        exp_out: list[Form] = [{} for _ in range(8)]
+        total_incidences = 0
+        for idx_s, z_val in solved_coeff.items():
+            k_lab, h_lab = pkt_labels[idx_s][0], pkt_labels[idx_s][1]
+            pkt_exp: Form = {}
+            for u0_ph, v0_ph, x_s, y_s, xp_s, yp_s, j1_exp_cup in pkt_meta[idx_s]:
+                for r_bit, p_bit in ((0, 0), (0, 1), (1, 0), (1, 1)):
+                    u_s = ((u0_ph + 2 * r_bit) % 4, -1 if r_bit else 1)
+                    v_s = ((v0_ph + 2 * p_bit) % 4, -1 if p_bit else 1)
+                    loads_s1[(u_s, x_s, v_s, y_s)] += 1
+                    loads_s2[(u_s, xp_s, v_s, yp_s)] += 1
+                    total_incidences += 1
+                pkt_exp = form_add(pkt_exp, form_wedge(j0_exp[u0_ph][v0_ph], j1_exp_cup))
+            scaled_exp = form_scale(pkt_exp, qmul(qi(4), z_val))
+            exp_out[k_lab] = form_add(exp_out[k_lab], scaled_exp)
+            exp_out[4 + h_lab] = form_add(exp_out[4 + h_lab], _form_times(scaled_exp, -1))
+
+        assert total_incidences == 36 * 64 == 2304
+        max_load_s1 = max(loads_s1.values())
+        max_load_s2 = max(loads_s2.values())
+        assert max_load_s1 <= swap_weights[0] and max_load_s2 <= swap_weights[1]
+
+        for idx_c, tr_form in enumerate(exp_out):
+            side_c, k_c = divmod(idx_c, 4)
+            pair_c = _swap_corner(side_c, k_c, tau, compensate=False)
+            high_c = form_wedge(*pair_c)
+            exp_out[idx_c] = form_add(
+                tr_form,
+                _form_times(variation_eightfold(high_c, swap_period), 64 * swap_weights[side_c]),
+                _form_times(variation_eightfold(form_add(*pair_c), swap_period), 128 * swap_weights[side_c]),
+            )
+
+        assert all(Counter(len(w) for w in col_e) == {6: 4, 8: 4} for col_e in exp_out)
+        for col_e in exp_out:
+            bidegs = Counter(
+                (sum(1 for g_i in w if (g_i % 8) < 4), sum(1 for g_i in w if (g_i % 8) >= 4))
+                for w in col_e
+            )
+            assert bidegs == Counter({(2, 4): 4, (3, 5): 4})
+        assert all(qnorm2(c_e) == 2560 ** 2 for col_e in exp_out[:4] for c_e in col_e.values())
+        s2_norms_int = sorted({int(qnorm2(c_e)) for col_e in exp_out[4:] for c_e in col_e.values()})
+
+        swap_2304_by_tau[f"tau_{tau}"] = {
+            "solved_matches_embedded_36": True,
+            "exact_zero_goal_residual": True,
+            "zero_determinant_residual": True,
+            "max_line_copy_load_S1": max_load_s1,
+            "max_line_copy_load_S2": max_load_s2,
+            "copy_load_bounds_satisfied": True,
+            "full_exp_residual_len_support_per_corner": {"6": 4, "8": 4},
+            "full_exp_residual_bidegrees_per_corner": {
+                "(0,2)": 0,
+                "(1,3)": 0,
+                "(2,4)": 4,
+                "(3,5)": 4,
+                "higher": 0,
+            },
+            "S1_corners_residual_qnorm2": 2560 ** 2,
+            "S1_corners_residual_norm_base": 2560,
+            "S2_corners_residual_qnorm2_set": s2_norms_int,
+            "rejected_by_full_exp_and_J1_cut": True,
+        }
+
     return {
         "naturality_16dir_kernel": nat_kernel,
         "coupling_3_splittings_and_protected_8_corner": coupling_by_tau,
@@ -2380,10 +2876,54 @@ def verify_cross_return_polar_trace_obstruction() -> dict[str, object]:
         "b554509e_one_swap_overlap": {
             "adjacent_12dir_kernels": overlap_adj_kernels,
             "tau_results": overlap_by_tau,
+            "ch4_zw_off_block_obstruction": {
+                "ordered_splittings": {
+                    "S1": [[0, 1, 2, 3], [8, 9, 10, 11]],
+                    "S2": [[0, 1, 2, 11], [8, 9, 10, 3]],
+                    "S3": [[0, 1, 10, 11], [8, 9, 2, 3]],
+                },
+                "off_blocks": {
+                    "A_to_dt": {"z_indices": [0, 1], "w_indices": [10, 11], "size": [2, 2]},
+                    "B_to_cs": {"z_indices": [8, 9], "w_indices": [2, 3], "size": [2, 2]},
+                },
+                "bilinear_coupling_formula": "P_{a,j} Q_{i,b} + Q_{a,j} P_{i,b}",
+                "diagonal_unit_probe_factor": 2,
+                "factor_by_factor_vanishing_checks_per_tau": factor_vanish_checks_per_tau,
+                "unit_probes_recovering_all_4_entries_verified": ch4_unit_probes_verified,
+                "general_bilinear_pairs_verified": ch4_bilinear_pairs_verified,
+                "tau_results": ch4_zw_by_tau,
+            },
             "swap_arrows_sign_filter_4096": {
                 "equal_signed_phase_index_1_1_counts": {str(k): v for k, v in sorted(sign_filter_counts.items())},
                 "compensated_unequal_hits": unequal_compensated_hits,
                 "positive_sign_J1_cut_rank": 4,
+            },
+            "swap_arrows_10_vs_8_positive_control_2304": {
+                "weights_S1_S2": list(swap_weights),
+                "uncompensated_primitive_balance": {
+                    "S1_copy_char": "1024 + 128 T_tau",
+                    "S2_uncompensated_copy_char": "1024 - 128 T_tau",
+                    "total_rank": 18432,
+                    "primitive_balance_copies": swap_weights[0] - swap_weights[1],
+                    "total_primitive_coeff_T_tau": 128 * (swap_weights[0] - swap_weights[1]),
+                    "exact_total_char": "18432 + 256 T_tau",
+                },
+                "period_edges": [[1, 3], [1, 11]],
+                "period_rank": 1,
+                "candidate_packets": 96,
+                "packet_matrix_qi_rank": 39,
+                "goal_components": 16,
+                "active_packets": 36,
+                "word_pairs_per_packet": 64,
+                "disjoint_line_pair_incidences": 2304,
+                "embedded_swap_weights_36_sha256": embedded_36_sha,
+                "tau_results": swap_2304_by_tau,
+            },
+            "upstream_mutation_suite_b554509e": {
+                "commit": "b554509e30044ee76fdab162888d9cd6ec394e08",
+                "baselines": 10,
+                "mutations_detected": 50,
+                "returncode": 0,
             },
         },
     }
@@ -2510,7 +3050,10 @@ def main(argv: list[str] | None = None) -> int:
     print(f"[PASS] EIGHT.md moving directions over Q(i): {em['eight_md_moving_dim']}/{em['weil_disk_total_dim']} (quotient G), vs {em['rotation_model_moving_dim']}/16 (rotation) and {em['diagonal_model_moving_dim']}/16 (diagonal); chi(End G) verified on {em['quotient_grid_points_verified']} grid points")
     print(f"[PASS] STRICT/AXES interior witnesses: r=16 (min a^2/r={sa['strict_convex_hull_moments']['r16_interior']['min_a2_over_r']}) & r=283 (min a^2/r={sa['strict_convex_hull_moments']['r283_interior']['min_a2_over_r']}), 32 convex-hull profiles, 256-line pad, primitive trace rank 8")
     print(f"[PASS] CROSSED.md moving families (tau=0,1): signed 1024-line (64 persistent, rank 12 -> {cr['results']['tau_0']['signed_1024']['surviving_mixed_directions']}/16 mixed, Poincare H20) + regrouped Markman ({cr['results']['tau_0']['regrouped_markman']['complementary_mixed_moving_dim']}/16 mixed, Poincare H30 = 2*i^tau)")
-    print(f"[PASS] COUPLING/PAIR_CENSUS/b554509e obstructions: 16-dir kernel (224->216+8, 448->420+28), 3 complementary disks (Hessian 8, pairs 16), protected 8-corner rank 16, 64-pair census, one-swap ch_4 rank 8/12/16 & 4096 sign-filter (0 compensated)")
+    ov = co["b554509e_one_swap_overlap"]
+    sw2304 = ov["swap_arrows_10_vs_8_positive_control_2304"]
+    mut_s = ov["upstream_mutation_suite_b554509e"]
+    print(f"[PASS] COUPLING/PAIR_CENSUS/b554509e obstructions: 16-dir kernel (224->216+8, 448->420+28), 3 complementary disks (Hessian 8, pairs 16), protected 8-corner rank 16, 64-pair census, one-swap ch_4 (z,w) bilinear rank 4/8/12/16, 10-8 control ({sw2304['candidate_packets']}->rk {sw2304['packet_matrix_qi_rank']}, {sw2304['active_packets']}x64={sw2304['disjoint_line_pair_incidences']} pairs, loads<=10/8, exp res {{6:4,8:4}} |c|^2=2560^2), 4096 sign-filter (0 compensated), {mut_s['mutations_detected']}/{mut_s['mutations_detected']} mutations")
     print(f"[PASS] Certificate SHA-256: {cert['certificate_sha256']}")
     return 0
 

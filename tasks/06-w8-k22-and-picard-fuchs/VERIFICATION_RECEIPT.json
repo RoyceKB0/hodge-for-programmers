@@ -3,18 +3,23 @@
   "upstream_r2_repo": "https://github.com/PhantasticUniverse/formal-research",
   "upstream_r2_head": "b554509e30044ee76fdab162888d9cd6ec394e08",
   "upstream_r2_77d5486a_ancestor": "77d5486afe586c2e8ae2c6b0e7e0e16774521920",
+  "upstream_mutation_suite_b554509e": {
+    "baselines": 10,
+    "mutations_detected": 50,
+    "returncode": 0
+  },
   "python_version": "3.15.3",
   "stdlib_only_zero_float": true,
   "files": {
     "README.md": {
-      "bytes": 8593,
-      "sha256": "a8ea4f46d4c501cd8de1e3afafb84f526da0053160841408541a7848bd7329ad",
-      "git_blob_sha1": "3f7c1d6f02c9dd7d379fc23ca39ccbe0bdabf1c2"
+      "bytes": 10264,
+      "sha256": "d6011274bf36cf7d89a49152e168a86bdca161801246b6876885265a3ad9c713",
+      "git_blob_sha1": "5b6153891d66983b696820fdb04439db29622de2"
     },
     "verify_k22_curvature_window.py": {
-      "bytes": 109694,
-      "sha256": "52dfc35478722baf45d3aa10c38fd299eeec4dea077e1ddbddcae240c2eb3e0d",
-      "git_blob_sha1": "99bfaac0622b567503069094fb95fc8859dc4d18"
+      "bytes": 135662,
+      "sha256": "8ab28a8d48fea63eb3d4f61acaa6c47a1587878208353425cf00979447b22beb",
+      "git_blob_sha1": "05588454ea868d893c1574f30eac5a88a256a2fc"
     },
     "verify_picard_fuchs_finite_gate.py": {
       "bytes": 46066,
@@ -27,22 +32,22 @@
       "git_blob_sha1": "ff65c1dc899c906d86ea4080d41fd8ee9455c082"
     },
     "tests/test_w8_k22_picard_fuchs.py": {
-      "bytes": 35896,
-      "sha256": "178d3360fe4e385f6e089cd9fb929fbf4a30146281d4de389e74e882c7fdcac2",
-      "git_blob_sha1": "b07fe2d294e5c06510e3c573017ebc3e1767081f"
+      "bytes": 42726,
+      "sha256": "3f43e67f0dc9b400d42337520309606ba0733a05ec7783def49e8b8e4ebf282d",
+      "git_blob_sha1": "9ef56a83f73c05debd1a898cefc60172318ebd5f"
     }
   },
   "runs": [
     {
       "script": "verify_k22_curvature_window.py",
       "returncode": 0,
-      "wall_seconds": 1.1021,
-      "stdout": "[PASS] Hermitian-Einstein cone: 136 quadratic + 880 cubic polarizations over Q(i); r=16 b_0=4 centered ch_3*theta = 2 != 0\n[PASS] SU(4,4) hyperplane + unequal-rank scan (r=80): 6602 splits, 20665 rank-feasible tuples, 0 semistable integral completions\n[PASS] K_{2,2} Atiyah cut & trace cancellation (r=80 & r=16, tau=0,1): single-corner=2d, adjacent-pair=4d, sum(p_e q_e) >= 8d verified for d in {1,2,4}; sum Z_i == 0\n[PASS] EIGHT.md moving directions over Q(i): 8/16 (quotient G), vs 4/16 (rotation) and 0/16 (diagonal); chi(End G) verified on 135 grid points\n[PASS] STRICT/AXES interior witnesses: r=16 (min a^2/r=9/4) & r=283 (min a^2/r=324/283), 32 convex-hull profiles, 256-line pad, primitive trace rank 8\n[PASS] CROSSED.md moving families (tau=0,1): signed 1024-line (64 persistent, rank 12 -> 4/16 mixed, Poincare H20) + regrouped Markman (8/16 mixed, Poincare H30 = 2*i^tau)\n[PASS] COUPLING/PAIR_CENSUS/b554509e obstructions: 16-dir kernel (224->216+8, 448->420+28), 3 complementary disks (Hessian 8, pairs 16), protected 8-corner rank 16, 64-pair census, one-swap ch_4 rank 8/12/16 & 4096 sign-filter (0 compensated)\n[PASS] Certificate SHA-256: 91d694f00f28797b06a8ddee756760355eba328f332f60d11aef78e533c032fa\n"
+      "wall_seconds": 1.6087,
+      "stdout": "[PASS] Hermitian-Einstein cone: 136 quadratic + 880 cubic polarizations over Q(i); r=16 b_0=4 centered ch_3*theta = 2 != 0\n[PASS] SU(4,4) hyperplane + unequal-rank scan (r=80): 6602 splits, 20665 rank-feasible tuples, 0 semistable integral completions\n[PASS] K_{2,2} Atiyah cut & trace cancellation (r=80 & r=16, tau=0,1): single-corner=2d, adjacent-pair=4d, sum(p_e q_e) >= 8d verified for d in {1,2,4}; sum Z_i == 0\n[PASS] EIGHT.md moving directions over Q(i): 8/16 (quotient G), vs 4/16 (rotation) and 0/16 (diagonal); chi(End G) verified on 135 grid points\n[PASS] STRICT/AXES interior witnesses: r=16 (min a^2/r=9/4) & r=283 (min a^2/r=324/283), 32 convex-hull profiles, 256-line pad, primitive trace rank 8\n[PASS] CROSSED.md moving families (tau=0,1): signed 1024-line (64 persistent, rank 12 -> 4/16 mixed, Poincare H20) + regrouped Markman (8/16 mixed, Poincare H30 = 2*i^tau)\n[PASS] COUPLING/PAIR_CENSUS/b554509e obstructions: 16-dir kernel (224->216+8, 448->420+28), 3 complementary disks (Hessian 8, pairs 16), protected 8-corner rank 16, 64-pair census, one-swap ch_4 (z,w) bilinear rank 4/8/12/16, 10-8 control (96->rk 39, 36x64=2304 pairs, loads<=10/8, exp res {6:4,8:4} |c|^2=2560^2), 4096 sign-filter (0 compensated), 50/50 mutations\n[PASS] Certificate SHA-256: bfac0b5f452e2ff8285dfe20a1b4f69a8937d0a4463ec5e68c12d3cbea31ed7f\n"
     },
     {
       "script": "verify_picard_fuchs_finite_gate.py",
       "returncode": 0,
-      "wall_seconds": 0.2777,
+      "wall_seconds": 0.2305,
       "stdout": "[PASS] Legendre / Split-Weil Elliptic (ord 2, M=24, M_min=0): exact residual = 0\n[PASS] Kummer K3 Clausen (ord 3, M=24) & Clausen square identity y_K3 == (2F1(1/4,1/4;1;t))^2: exact residual = 0\n[PASS] Dwork Quartic K3 (ord 3, M=20) & Fermat Sextic X_6 (ord 5, M=16): exact residual = 0\n[PASS] Shifted indicial sharpness control (roots {0,3}, M_min=3): M=2 rejected as insufficient, M=3 catches t^3 solution\n[PASS] Exact 10^-15 rational trap REJECTED at order n=1 (max_abs_res=27/8000000000000000; 10^-12 float gate would falsely accept)\n[PASS] External receipt auditor: REJECTED_VACUOUS_EMPTY_TEST_SET_TE_RES_NONE & REJECTED_FLOAT_RESIDUAL_NOT_EXACT_Q\n[PASS] Prepared 6 JSON-RPC 2.0 MCP tools/call payloads (glove_symbolic_gradient)\n[PASS] Certificate SHA-256: 2b853623d72d170ab10a9ecb7bd0e7fd20add156bf77195cf31ae6c533023de9\n"
     }
   ]
