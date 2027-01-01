@@ -1,21 +1,44 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="doom" data-crt="on">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hodge for Programmers — Verified Proof Engineering &amp; 5-Tab Exact-Q Visualizers</title>
 <style>
-:root {
+:root,
+:root[data-theme="doom"] {
+  --bg: #0b0707;
+  --panel: #1b1412;
+  --panel-alt: #251b18;
+  --border: #523b33;
+  --border-hi: #806052;
+  --border-lo: #060303;
+  --text: #f0e4d0;
+  --muted: #b59e87;
+  --accent: #ff9e2c;
+  --accent-2: #ff6b2b;
+  --cyan: #4cc9f0;
+  --green: #39ff14;
+  --amber: #ffd046;
+  --red: #ff2e2e;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  --sans: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+}
+:root[data-theme="clean"] {
   --bg: #0b0f17;
   --panel: #111827;
   --panel-alt: #162033;
   --border: #24324a;
+  --border-hi: #38bdf8;
+  --border-lo: #090d14;
   --text: #e5edf8;
   --muted: #8fa3bf;
   --accent: #38bdf8;
   --accent-2: #a78bfa;
+  --cyan: #38bdf8;
   --green: #34d399;
   --amber: #fbbf24;
+  --red: #f87171;
   --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
@@ -27,28 +50,61 @@ body {
   font-family: var(--sans);
   line-height: 1.55;
 }
+.pixel-art {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
 .wrap {
-  max-width: 1100px;
+  max-width: 1180px;
   margin: 0 auto;
-  padding: 36px 24px 64px;
+  padding: 28px 24px 60px;
 }
 .hero {
   background: linear-gradient(135deg, #0d1424 0%, #111c33 65%, #161d36 100%);
   border: 1px solid var(--border);
   border-radius: 14px;
-  padding: 28px 30px;
-  margin-bottom: 22px;
+  padding: 24px 28px;
+  margin-bottom: 16px;
 }
-.hero h1 { margin: 0 0 10px; font-size: 1.85rem; }
-.hero p { margin: 0 0 18px; color: var(--muted); }
+.hero-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+.hero h1 { margin: 0; font-size: 1.80rem; line-height: 1.2; }
+.hero p { margin: 0 0 18px; color: var(--muted); font-size: 0.90rem; }
+.hero-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+button.retro-toggle {
+  appearance: none;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--panel-alt);
+  color: var(--accent);
+  cursor: pointer;
+  letter-spacing: 0.03em;
+}
+button.retro-toggle:hover { border-color: var(--amber); color: var(--text); }
+
 .cta-row { display: flex; flex-wrap: wrap; gap: 10px; }
 a.cta {
   display: inline-block;
   text-decoration: none;
-  padding: 10px 16px;
+  padding: 9px 15px;
   border-radius: 8px;
-  font-weight: 600;
-  font-size: 0.9rem;
+  font-weight: 700;
+  font-size: 0.86rem;
   border: 1px solid var(--border);
   color: var(--text);
   background: var(--panel-alt);
@@ -59,37 +115,139 @@ a.cta.primary {
   color: #fff;
 }
 a.cta:hover { border-color: var(--accent); }
+
+/* DOOM 1993 Compartmentalized Status Bar */
+.doom-hud-bar {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(235px, 1.45fr) repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  align-items: stretch;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 9px 11px;
+  margin-bottom: 18px;
+}
+.hud-cell {
+  background: var(--panel-alt);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+}
+.hud-label {
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hud-val {
+  font-family: var(--mono);
+  font-size: 1.00rem;
+  font-weight: 800;
+  margin-top: 2px;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+.k-ok { color: var(--green); }
+.k-warn { color: var(--amber); }
+.k-bad { color: var(--red); }
+.hud-center {
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 5px 10px;
+}
+.hud-crest {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  display: block;
+  border: 2px solid var(--border-hi);
+  background: #090505;
+}
+.hud-center-meta {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.hud-brand {
+  font-family: var(--mono);
+  font-size: 0.83rem;
+  font-weight: 800;
+  color: var(--amber);
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+.hud-sub {
+  font-family: var(--mono);
+  font-size: 0.64rem;
+  color: var(--muted);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-top: 2px;
+}
+@media (max-width: 980px) {
+  .doom-hud-bar { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 620px) {
+  .doom-hud-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
 .note {
   background: rgba(251, 191, 36, 0.08);
   border: 1px solid rgba(251, 191, 36, 0.35);
   border-radius: 10px;
   padding: 12px 16px;
-  font-size: 0.88rem;
+  font-size: 0.84rem;
   color: #fde68a;
-  margin-bottom: 24px;
+  margin-bottom: 22px;
 }
 h2.sec-title {
-  margin: 26px 0 12px;
-  font-size: 1.12rem;
+  margin: 24px 0 12px;
+  font-size: 1.08rem;
   color: var(--text);
-  letter-spacing: -0.01em;
+  letter-spacing: 0.02em;
 }
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
   gap: 14px;
 }
 .card {
   background: var(--panel);
   border: 1px solid var(--border);
   border-radius: 10px;
-  padding: 17px 18px;
+  padding: 16px 18px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
 }
-.card h3 { margin: 0 0 8px; font-size: 1rem; color: var(--accent); }
-.card p { margin: 0; font-size: 0.86rem; color: var(--muted); }
+.card h3 {
+  margin: 0 0 8px;
+  font-size: 0.96rem;
+  color: var(--accent);
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.card-ico {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  display: inline-block;
+  margin-top: 3px;
+}
+.card p { margin: 0; font-size: 0.82rem; color: var(--muted); }
 .card-foot {
   margin-top: 12px;
   display: flex;
@@ -118,17 +276,19 @@ a.open-link {
   font-size: 0.78rem;
   color: var(--accent);
   text-decoration: none;
-  font-weight: 600;
+  font-weight: 700;
 }
 a.open-link:hover { text-decoration: underline; }
+.table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
 table.pkg-table {
   width: 100%;
   border-collapse: collapse;
   background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  overflow: hidden;
-  font-size: 0.84rem;
+  font-size: 0.80rem;
 }
 table.pkg-table th, table.pkg-table td {
   padding: 9px 12px;
@@ -140,20 +300,203 @@ table.pkg-table th {
   background: var(--panel-alt);
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 0.76rem;
+  font-size: 0.74rem;
   text-transform: uppercase;
 }
 table.pkg-table code {
   font-family: var(--mono);
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   color: #cfe4ff;
+}
+
+/* ============================================================================
+   1993 DOOM / UAC HELL-TECH DOS HUD + SUPER-PYXELATE 8-BIT RETRO CRT THEME
+   ============================================================================ */
+:root[data-theme="doom"] * {
+  border-radius: 0 !important;
+}
+:root[data-theme="doom"] body {
+  background-color: var(--bg);
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 158, 44, 0.018) 0px,
+      rgba(255, 158, 44, 0.018) 2px,
+      transparent 2px,
+      transparent 4px
+    ),
+    radial-gradient(ellipse at top, rgba(179, 18, 23, 0.14) 0%, rgba(11, 7, 7, 0) 58%);
+}
+:root[data-theme="doom"] .hero,
+:root[data-theme="doom"] .doom-hud-bar,
+:root[data-theme="doom"] .card,
+:root[data-theme="doom"] .note {
+  border: 2px solid var(--border);
+  box-shadow:
+    inset 2px 2px 0 rgba(255, 205, 160, 0.14),
+    inset -2px -2px 0 rgba(0, 0, 0, 0.78),
+    0 4px 0 #050303;
+  clip-path: polygon(
+    0 4px, 4px 4px, 4px 0,
+    calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px,
+    100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%,
+    4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px)
+  );
+}
+:root[data-theme="doom"] .hero {
+  background-color: #140c0b;
+  background-image:
+    linear-gradient(180deg, rgba(11, 6, 6, 0.80) 0%, rgba(18, 11, 10, 0.72) 55%, rgba(28, 10, 9, 0.86) 100%),
+    url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAAgBAMAAABQs2O3AAAAMFBMVEVNODEJBQUzJCBuUkZuCw4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABwFctrAAABbklEQVR42p2STY7UMBCFv3JYd2xxAGr6BN2YJYfnAExPEHuwsiepllgyLhbp/EpoJErK4pPj53pVj5xZqsmB/DHsmGZluAoNexYNjgFIpCg/zuA2HYspxuGKsqvrWVDB0BKqShnCyVSYFRhCyxulApCUnqre/fO/hETSW2r7duerknlR/B7H5CLRb9m7D1OTEiW+1MOgIO9dP4lCr2B4qr0yxMDPOB23vZYqT3cDBSrBDU93W4blBpJcVklpjQO/GxvXogA11FJj/O6LQi1VBaTFBHAA8ceUJwQBaC6/eM/zOpDL4FuGq8h+qSHMLAlSUSrIJhfuYc0FwEX3EyOyVbAhnEwRm7YqZTgPpoht937MwaKwW92ai1APN8J/50IScmrizTM3lZFocy646dpkPqYf8mW12fZaC7MtibXXwWaeXERpxcZtiFvu46yQ4esn/nzLvHbTt/LD3qt0CB3Nw8KW5SGZefbfn78sTyz8FxbHm5v0BUnnAAAAAElFTkSuQmCC");
+  background-size: auto, 128px 64px;
+  background-repeat: no-repeat, repeat;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  border-color: var(--border-hi);
+}
+:root[data-theme="doom"] .hero h1 {
+  color: var(--amber);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  text-shadow: 2px 2px 0 #060303, 0 0 14px rgba(255, 158, 44, 0.28);
+}
+:root[data-theme="doom"] .hero p {
+  color: #e4d5c0;
+  text-shadow: 1px 1px 0 #060303;
+}
+:root[data-theme="doom"] code {
+  color: var(--amber);
+  background: rgba(9, 5, 5, 0.58);
+  padding: 0 3px;
+}
+:root[data-theme="doom"] button.retro-toggle {
+  border: 2px solid var(--accent);
+  background: #2a1812;
+  color: var(--amber);
+  box-shadow: inset 1px 1px 0 rgba(255, 205, 160, 0.14), inset -2px -2px 0 rgba(0, 0, 0, 0.72);
+  text-transform: uppercase;
+}
+:root[data-theme="doom"] button.retro-toggle.toggle-off {
+  border-color: var(--border);
+  background: #1a1311;
+  color: var(--muted);
+}
+:root[data-theme="doom"] a.cta {
+  border: 2px solid var(--border-hi);
+  background: #231815;
+  color: var(--text);
+  box-shadow: inset 1px 1px 0 rgba(255, 205, 160, 0.14), inset -2px -2px 0 rgba(0, 0, 0, 0.75);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+:root[data-theme="doom"] a.cta.primary {
+  background: linear-gradient(180deg, #7c1417 0%, #4d0d0f 100%);
+  border-color: var(--amber);
+  color: #fff6e6;
+}
+:root[data-theme="doom"] a.cta:hover {
+  border-color: var(--amber);
+  background: #35221c;
+}
+:root[data-theme="doom"] a.cta.primary:hover {
+  background: linear-gradient(180deg, #a61a1e 0%, #661013 100%);
+}
+:root[data-theme="doom"] .doom-hud-bar {
+  background: linear-gradient(180deg, #2a1e1a 0%, #1d1412 52%, #150e0c 100%);
+  border-color: var(--border-hi);
+}
+:root[data-theme="doom"] .hud-cell {
+  background: #110a09;
+  border: 2px solid #45312a;
+  box-shadow: inset 2px 2px 0 #050202, inset -1px -1px 0 rgba(255, 205, 160, 0.12);
+}
+:root[data-theme="doom"] .hud-center {
+  background: linear-gradient(180deg, #211512 0%, #120a09 100%);
+  border-color: var(--accent);
+}
+:root[data-theme="doom"] .note {
+  background: #22140c;
+  border-color: var(--accent);
+  color: #f4d9a6;
+}
+:root[data-theme="doom"] h2.sec-title {
+  color: var(--amber);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border-left: 4px solid #ea1d24;
+  padding-left: 10px;
+}
+:root[data-theme="doom"] .card h3 {
+  color: var(--amber);
+  border-bottom: 1px solid #3a2923;
+  padding-bottom: 7px;
+}
+:root[data-theme="doom"] .tag {
+  border: 2px solid #29a81e;
+  background: #0d1f0b;
+  color: var(--green);
+}
+:root[data-theme="doom"] .tag.merged {
+  border-color: var(--accent);
+  background: #2b180c;
+  color: var(--amber);
+}
+:root[data-theme="doom"] .table-wrap {
+  border: 2px solid var(--border-hi);
+  box-shadow: 0 4px 0 #050303;
+}
+:root[data-theme="doom"] table.pkg-table {
+  font-family: var(--mono);
+}
+:root[data-theme="doom"] table.pkg-table th {
+  background: #281c18;
+  color: var(--amber);
+  border-bottom: 2px solid var(--border-hi);
+}
+:root[data-theme="doom"] table.pkg-table tbody tr:hover {
+  background: rgba(255, 158, 44, 0.09);
+}
+:root[data-theme="doom"] table.pkg-table code {
+  color: var(--amber);
+}
+
+:root[data-theme="doom"] ::-webkit-scrollbar { width: 10px; height: 10px; }
+:root[data-theme="doom"] ::-webkit-scrollbar-track { background: #100909; border-left: 2px solid #332420; }
+:root[data-theme="doom"] ::-webkit-scrollbar-thumb { background: #523b33; border: 2px solid #100909; }
+:root[data-theme="doom"] ::-webkit-scrollbar-thumb:hover { background: #ff9e2c; }
+
+:root[data-theme="doom"][data-crt="on"]::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 99999;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(0, 0, 0, 0) 0px,
+      rgba(0, 0, 0, 0) 2px,
+      rgba(6, 2, 2, 0.22) 2px,
+      rgba(6, 2, 2, 0.22) 3px
+    ),
+    radial-gradient(
+      ellipse at center,
+      rgba(255, 158, 44, 0) 64%,
+      rgba(5, 2, 2, 0.40) 100%
+    );
 }
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="hero">
-    <h1>Hodge for Programmers</h1>
+    <div class="hero-top">
+      <h1>Hodge for Programmers</h1>
+      <div class="hero-toggles">
+        <button type="button" class="retro-toggle" id="crt-toggle-btn">CRT SCANLINES: ON</button>
+        <button type="button" class="retro-toggle" id="theme-toggle-btn">THEME: DOOM 8-BIT</button>
+      </div>
+    </div>
     <p>
       Exact-arithmetic verifiers, kernel-checked Lean 4 proof-engineering packages (<code>01</code>&ndash;<code>08</code>),
       and a zero-CDN 5-tab interactive visualizer auditing <code>Witness-State-Theory</code> (R1),
@@ -163,6 +506,36 @@ table.pkg-table code {
       <a class="cta primary" href="./visualizers/">Open 5-Tab Interactive Visualizers &rarr;</a>
       <a class="cta" href="https://github.com/RoyceKB0/hodge-for-programmers" target="_blank" rel="noopener">GitHub Repository</a>
       <a class="cta" href="https://github.com/RoyceKB0/hodge-for-programmers/blob/main/docs/hodge-for-programmers-right-now.md" target="_blank" rel="noopener">Technical Audit Briefing</a>
+    </div>
+  </div>
+
+  <div class="doom-hud-bar" id="doom-hud-bar" aria-label="UAC Hodge Verification Telemetry">
+    <div class="hud-cell">
+      <span class="hud-label">ARMOR / EXACT-Q</span>
+      <span class="hud-val k-ok">100%</span>
+    </div>
+    <div class="hud-cell">
+      <span class="hud-label">FLOAT TOLERANCE</span>
+      <span class="hud-val k-warn">0.0%</span>
+    </div>
+    <div class="hud-cell hud-center">
+      <img class="pixel-art hud-crest" width="44" height="44" alt="UAC Hodge Hell-Gate Crest" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgBAMAAACBVGfHAAAAMFBMVEUJBQWce2lNODEhFxX/niz/0EYzJCCzEhfqHSQ5/xRuCw7v488AAAAAAAAAAAAAAAAKrusiAAAB0UlEQVR42l2RP2gTUQCHf++9pLk0hHulMX1KwRCtraByrUWKaJsKRjq1o2MLDu7ODkXaSUFcnBR1VggOgi1UwUKhQ+9aEaxojYjmLuTMXf/l7pK752Ai6Lf84OO3fejCP8ySG06rBKoCUMuIFwjbOtosS5l0EsRE7oqyx6I8zyYX0gfX7MXico+3QhAr8Gh8HoDXn5Ott0yr5P3DpanTdirlDnkbTQpZ/sqdVd2+JMmvyAETyYLcVnYqjTpN7O5Jn4nq58OdeuzktLpW55dNlwkUN/sa81H13Oi6+qHhU9RLqBI3R1X+GM06mPimxB/OeN09fmRnPiYCCiC4tWnbup4efAKACUtE9/z16tm+5sbotgyYsBC+Sg9cXyufemAoCCjAs/vP+bNjZHlijgAUmKxl7+y76sTY3JsMQLStxJDDZrGKwCC3739nonJ35PXN3dagU2upL2qUaEYc/fLHtJt6ycdRYtDAZ3p7TwAjw8NxAsaE6X854hUvnF/qsq6aHmXC5MrUJ2uldlyEPy1QJkzPOxjLXoxZ+QHdA6UApMPfueoZIh0AFADsp5NAplsHgBgAhEgzGIHxVyB8H0J79CcmazdtN9agtX1nO48OGv7nN1VVubUboX+uAAAAAElFTkSuQmCC">
+      <div class="hud-center-meta">
+        <span class="hud-brand">UAC // HODGE-DOOM v2</span>
+        <span class="hud-sub">ZERO-CDN EXACT ARSENAL</span>
+      </div>
+    </div>
+    <div class="hud-cell">
+      <span class="hud-label">KERNEL AXIOMS</span>
+      <span class="hud-val k-ok">0 SORRY</span>
+    </div>
+    <div class="hud-cell">
+      <span class="hud-label">R2 WALL</span>
+      <span class="hud-val k-bad">b554509e</span>
+    </div>
+    <div class="hud-cell">
+      <span class="hud-label">PACKAGES</span>
+      <span class="hud-val k-warn">9 / 9</span>
     </div>
   </div>
 
@@ -176,7 +549,7 @@ table.pkg-table code {
   <div class="grid">
     <div class="card">
       <div>
-        <h3>1. Artin–Greenberg Quantifier Race</h3>
+        <h3><img class="pixel-art card-ico" width="16" height="16" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAuUlEQVR42mNgoBAwwhicrKz/SdH4/fdvRgYGBgYWZMHJZSkMDAwMDJeu38Wq6f6z1wwMDAwMe85ewe8CF2MdrAYga4S5AAVwsrL+zwty+y/Cw/3//wU3FCzCw/3f18LwP7pXmXB6sv0OA8O5ZxBMCkB2xStZlf//w5Vw2k6UIf/DlfBqZiJomjsX+V6ABSbRXsDQPE8HbgDJsfDaWxzCOPeM4fURa9KSMikJiaSk7MKgQ1xSJiUzUQwAfbp3gHr9OscAAAAASUVORK5CYII=">1. Artin–Greenberg Quantifier Race</h3>
         <p>Log-log exploration of ansatz complexity <code>m(n)</code> vs. <code>n &gt; exp(C(m+1)<sup>d</sup>)</code> algebraization lock-in and super-critical degree escape.</p>
       </div>
       <div class="card-foot">
@@ -187,7 +560,7 @@ table.pkg-table code {
 
     <div class="card">
       <div>
-        <h3>2. Split Weil K₂,₂ &amp; 77d5486a / b554509e Wall</h3>
+        <h3><img class="pixel-art card-ico" width="16" height="16" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABL0lEQVR42mNgoBAwwhicrKz/kSW+//7NiMzHJc8Ek5xclsLw7bQjw7fTjgwuxjoMnKys/5Gxi7EOXH5yWQrcQCaYicmhdxk+CHeiOO+hhDzDQwl5FLEPwp0MyaF3Ub0AswEG9py9wvBQQp6h5d0rBgYGBoYaITEG+RcPGdDVoHgT2bmvZFX+/w9XgvP/hyv9fyWrguIlrCHKycr6f7OQOFzxnOrM/3lBbnBDNwuJY2hmwhdFl67fZbj/7DXeaGSiNB3gNeD+s9cMz968J84kcgORBVs0yp+9wvDwmDxDKhsnAwMDA8PrY0zYovE/PBo5WVn//7/g9v/94/P//19w++9rYQh3CcxmXwtDFDUYKXHuamUGgbflKN6Sf/GQQf7FQxQxgbflDHNXK1MvM1EMAHqUs5bkUfPtAAAAAElFTkSuQmCC">2. Split Weil K₂,₂ &amp; 77d5486a / b554509e Wall</h3>
         <p>Exact ℚ / ℚ(i) Hermitian–Einstein cone <code>a² &ge; r|W|</code>, <code>K₂,₂</code> cuts <code>∑p_eq_e &ge; 8d</code>, <code>77d5486a</code> 16D polar-trace collapse (3 complementary <code>8/16</code> disks hitting rank-16 Hessian wall, <code>224&rarr;216+8</code>, <code>448&rarr;420+28</code>), and <code>b554509e</code> 12D survival, <code>10&minus;8</code> <code>2,304</code>-pair control (<code>18432 + 256 T_τ</code>, <code>exp(T)</code> residual <code>{6:4,8:4}</code>), <code>ch₄</code> <code>(z,w)</code> rank-<code>12/16</code> kill, and <code>50/50</code> mutation suite.</p>
       </div>
       <div class="card-foot">
@@ -198,7 +571,7 @@ table.pkg-table code {
 
     <div class="card">
       <div>
-        <h3>3. Picard–Fuchs Gate, Traps &amp; MCP</h3>
+        <h3><img class="pixel-art card-ico" width="16" height="16" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAA6UlEQVR42mNgoBAwYhPkZGX9j038++/fGOpZcJk8uSyF4dL1uwwMDAwM95+9Zthz9gppTuNkZf2fF+T239fC8D8uFzEwMDAwMdACcLKy/p9TnflfhIf7vwgPN0FX4NQsWyX2X7ZKjHhD0DVb/hf5b/lfhDhDsGl+//g8QUNQAhEWbTDgJeNK0MtMMNtTfR0Zlu06ysCZx41VoUzrPwbOPG6G41duMbgY68ATGxMuxdue7CYq0OEp8f6z13DBJ9VMDHoM7jiTybM37zHzAicr638XYx2CNj57857h2sOn8HzBSEwmIiZTkQ0ADHd2JnOg/J4AAAAASUVORK5CYII=">3. Picard–Fuchs Gate, Traps &amp; MCP</h3>
         <p>Exact-ℚ Fuchsian recurrence verifier (Legendre, Kummer K3 Clausen, Dwork K3, Fermat X₆), <code>10⁻¹⁴</code>/<code>10⁻¹⁵</code> float-trap contrast, rejected vacuous <code>te_res is None</code> empty-test-set flags, and copyable JSON-RPC 2.0 MCP payloads.</p>
       </div>
       <div class="card-foot">
@@ -209,7 +582,7 @@ table.pkg-table code {
 
     <div class="card">
       <div>
-        <h3>4. Prime-Factor Fourier &amp; Shioda Symmetry</h3>
+        <h3><img class="pixel-art card-ico" width="16" height="16" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAuUlEQVR42mNgoBAwElLAycr6H5n//fdvRqJN52Rl/f/+8fn//y+4/f9/we0/umEMDAwMTPg0P7t3ikHgbTlE4NwzrOqYiNa88xtxBuDSzLXuMVb/MxKrGVdAMhHj529BsgzfTjsyfDvtyPDs3imUmGFBNllKyQzDj99mqqP4X0rJDMUFLPjiF1u0kZQG/s/T+f8/XOn//wtu/1/Jqvwn2sCB0ww3IFzp/ytZlf+bhcQJamakauYhBwAAYEyGylU7QYQAAAAASUVORK5CYII=">4. Prime-Factor Fourier &amp; Shioda Symmetry</h3>
         <p>Exact rational damped flow vs. sharp <code>ω(m)</code>-step spectral sweep <code>&prod;(I&minus;L_m/k) = E_m</code> for <code>m &isin; {6, 30, 33, 114}</code>, Shioda odd-prime cyclotomic table (<code>p = 3..43</code>, 133/133 odd characters inverted), and <code>m = 33</code> conductor-shell rank restoration (<code>9 &rarr; 10</code>).</p>
       </div>
       <div class="card-foot">
@@ -220,7 +593,7 @@ table.pkg-table code {
 
     <div class="card">
       <div>
-        <h3>5. Degree-d Gorenstein Δ_d &amp; GL₂(ℤ) LLL</h3>
+        <h3><img class="pixel-art card-ico" width="16" height="16" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABBElEQVR42mNgoBAwwhicrKz/sSn4/vs3I1EmcbKy/p9Tnfn//ePz/98/Pv///wW3/7gMxemCVF9HhvvPXjMwMDAw7Dl7hSiXMOEyeXJZCsOze6cYnt07xfDttCNOL6K4wMVYh+HZm/cMDAwMDNZ6akS5homY8MHnGhQXaMlLM7z7/JWBgYGBQUdRBq9rYK5gIjXeRUoFcQfiu89fGT5//cbw+es3hmdv3jO8+/yV4d3nrwz3n71mePbmPcMFp6cMMq3/iIsFdPAq7BuDTOs/hm1PdqOIsyBzPn/9huEaBgYGuM3bnuxm8JJxJc0FnHnccGfrTXdnuMD2ESUaCeYFsvMG3QAAifSJG6y2mpcAAAAASUVORK5CYII=">5. Degree-d Gorenstein Δ_d &amp; GL₂(ℤ) LLL</h3>
         <p>Interactive 2D <code>(deg, Δ_d)</code> horizontal CI trapping vs. vertical non-CI Gorenstein drops across <code>d &isin; {4, 6, 33, 50, 114}</code>, strict <code>Φ(Δ_d, deg)</code> descent, exact <code>GL₂(ℤ)</code> LLL (<code>det U = &plusmn;1</code>), and <code>B_d(r, Π_d z₀) &ne; 0</code> detection.</p>
       </div>
       <div class="card-foot">
@@ -231,67 +604,112 @@ table.pkg-table code {
   </div>
 
   <h2 class="sec-title">All 9 Verified Engineering Packages (Tasks 01&ndash;08)</h2>
-  <table class="pkg-table">
-    <thead>
-      <tr><th>Package</th><th>Target</th><th>Toolchain</th><th>Key Verified Result</th></tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td><code>01-wst-kalmar-primegrid</code></td>
-        <td>R1 (WST)</td>
-        <td>Lean 4.35.0</td>
-        <td>Proved <code>signedEvalPrimeGridTarget</code> with 0 <code>sorryAx</code> &amp; full <code>leanchecker -v</code> replay.</td>
-      </tr>
-      <tr>
-        <td><code>02-wst-hodge-rankdata</code></td>
-        <td>R1 (WST)</td>
-        <td>Core Lean 4.35.0/4.33.1</td>
-        <td>Purged <code>native_decide</code> / <code>ofReduceBool</code> across 876 Fermat sextic blocks (<strong>zero axioms <code>[]</code></strong>).</td>
-      </tr>
-      <tr>
-        <td><code>03-w8-exact-qi</code></td>
-        <td>R2 <span class="tag merged">MERGED @ b3cf79d</span></td>
-        <td>Python 3.12 stdlib</td>
-        <td>Exact ℚ(i) port of all 3 Split Weil Eightfold verifiers (<code>&lt; 2s</code>, zero NumPy/floats).</td>
-      </tr>
-      <tr>
-        <td><code>04a-wst-spanning-assembly</code></td>
-        <td>R1 (WST)</td>
-        <td>Lean 4.35.0</td>
-        <td>Discharged spanning/descent/closure mod-109 rank fields as kernel-checked theorems.</td>
-      </tr>
-      <tr>
-        <td><code>04b-r2-l92-ci</code></td>
-        <td>R2 <span class="tag merged">MERGED @ 58991b4</span></td>
-        <td>Lean 4.33.1 + Lake CI</td>
-        <td>Pinned Leaf 92 Lake build, CI <code>leanchecker -v</code> replay, and Markdown macro hygiene.</td>
-      </tr>
-      <tr>
-        <td><code>05-wst-cb1-tame</code></td>
-        <td>R1 (WST)</td>
-        <td>Lean 4.35.0 + Python</td>
-        <td>Instantiated <code>CB1-finite</code> carrier <code>Fin 2293 &rarr;₀ ℤ</code> &amp; kernel-qualified <strong>154/154</strong> tame DFT blocks.</td>
-      </tr>
-      <tr>
-        <td><code>06-w8-k22-and-picard-fuchs</code></td>
-        <td>R2@b554509e + MCP</td>
-        <td>Python 3.12 stdlib</td>
-        <td><code>K₂,₂</code> curvature window, <code>77d5486a</code> 16D polar-trace collapse, <code>b554509e</code> <code>ch₄</code> <code>(z,w)</code> rank-<code>12/16</code> kill, <code>10&minus;8</code> <code>2,304</code>-pair control, <code>50/50</code> mutations, Picard–Fuchs gate &amp; <code>te_res is None</code> rejection.</td>
-      </tr>
-      <tr>
-        <td><code>07-prime-fourier-galois-projector</code></td>
-        <td>R2 + OMA</td>
-        <td>Lean 4.33.1/4.35.0 + Python</td>
-        <td><code>PrimeFourierProjector.lean</code> <code>ω(m)</code>-step spectral sweep + <code>OMAStreamPrefixReduction.lean</code> + Shioda primes <code>3..43</code> &amp; <code>m=33</code> shell <code>9&rarr;10</code>.</td>
-      </tr>
-      <tr>
-        <td><code>08-gorenstein-liaison-delta-d-descent</code></td>
-        <td>R2 + Standalone</td>
-        <td>Lean 4.33.1/4.35.0 + Python</td>
-        <td><code>GorensteinDeltaDDescent.lean</code> (29/29 clean axioms) + exact <code>GL₂(ℤ)</code> LLL, 2D <code>Δ_d</code> descent &amp; <code>Π_d</code> residual coupling for <code>d &isin; {4,6,33,50,114}</code>.</td>
-      </tr>
-    </tbody>
-  </table>
+  <div class="table-wrap">
+    <table class="pkg-table">
+      <thead>
+        <tr><th>Package</th><th>Target</th><th>Toolchain</th><th>Key Verified Result</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>01-wst-kalmar-primegrid</code></td>
+          <td>R1 (WST)</td>
+          <td>Lean 4.35.0</td>
+          <td>Proved <code>signedEvalPrimeGridTarget</code> with 0 <code>sorryAx</code> &amp; full <code>leanchecker -v</code> replay.</td>
+        </tr>
+        <tr>
+          <td><code>02-wst-hodge-rankdata</code></td>
+          <td>R1 (WST)</td>
+          <td>Core Lean 4.35.0/4.33.1</td>
+          <td>Purged <code>native_decide</code> / <code>ofReduceBool</code> across 876 Fermat sextic blocks (<strong>zero axioms <code>[]</code></strong>).</td>
+        </tr>
+        <tr>
+          <td><code>03-w8-exact-qi</code></td>
+          <td>R2 <span class="tag merged">MERGED @ b3cf79d</span></td>
+          <td>Python 3.12 stdlib</td>
+          <td>Exact ℚ(i) port of all 3 Split Weil Eightfold verifiers (<code>&lt; 2s</code>, zero NumPy/floats).</td>
+        </tr>
+        <tr>
+          <td><code>04a-wst-spanning-assembly</code></td>
+          <td>R1 (WST)</td>
+          <td>Lean 4.35.0</td>
+          <td>Discharged spanning/descent/closure mod-109 rank fields as kernel-checked theorems.</td>
+        </tr>
+        <tr>
+          <td><code>04b-r2-l92-ci</code></td>
+          <td>R2 <span class="tag merged">MERGED @ 58991b4</span></td>
+          <td>Lean 4.33.1 + Lake CI</td>
+          <td>Pinned Leaf 92 Lake build, CI <code>leanchecker -v</code> replay, and Markdown macro hygiene.</td>
+        </tr>
+        <tr>
+          <td><code>05-wst-cb1-tame</code></td>
+          <td>R1 (WST)</td>
+          <td>Lean 4.35.0 + Python</td>
+          <td>Instantiated <code>CB1-finite</code> carrier <code>Fin 2293 &rarr;₀ ℤ</code> &amp; kernel-qualified <strong>154/154</strong> tame DFT blocks.</td>
+        </tr>
+        <tr>
+          <td><code>06-w8-k22-and-picard-fuchs</code></td>
+          <td>R2@b554509e + MCP</td>
+          <td>Python 3.12 stdlib</td>
+          <td><code>K₂,₂</code> curvature window, <code>77d5486a</code> 16D polar-trace collapse, <code>b554509e</code> <code>ch₄</code> <code>(z,w)</code> rank-<code>12/16</code> kill, <code>10&minus;8</code> <code>2,304</code>-pair control, <code>50/50</code> mutations, Picard–Fuchs gate &amp; <code>te_res is None</code> rejection.</td>
+        </tr>
+        <tr>
+          <td><code>07-prime-fourier-galois-projector</code></td>
+          <td>R2 + OMA</td>
+          <td>Lean 4.33.1/4.35.0 + Python</td>
+          <td><code>PrimeFourierProjector.lean</code> <code>ω(m)</code>-step spectral sweep + <code>OMAStreamPrefixReduction.lean</code> + Shioda primes <code>3..43</code> &amp; <code>m=33</code> shell <code>9&rarr;10</code>.</td>
+        </tr>
+        <tr>
+          <td><code>08-gorenstein-liaison-delta-d-descent</code></td>
+          <td>R2 + Standalone</td>
+          <td>Lean 4.33.1/4.35.0 + Python</td>
+          <td><code>GorensteinDeltaDDescent.lean</code> (29/29 clean axioms) + exact <code>GL₂(ℤ)</code> LLL, 2D <code>Δ_d</code> descent &amp; <code>Π_d</code> residual coupling for <code>d &isin; {4,6,33,50,114}</code>.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
 </div>
+<script>
+(function () {
+  "use strict";
+  const root = document.documentElement;
+  const crtBtn = document.getElementById("crt-toggle-btn");
+  const themeBtn = document.getElementById("theme-toggle-btn");
+  function sync() {
+    const doom = root.getAttribute("data-theme") !== "clean";
+    const crtOn = root.getAttribute("data-crt") === "on";
+    if (crtBtn) {
+      crtBtn.textContent = crtOn ? "CRT SCANLINES: ON" : "CRT SCANLINES: OFF";
+      crtBtn.classList.toggle("toggle-off", !crtOn);
+    }
+    if (themeBtn) {
+      themeBtn.textContent = doom ? "THEME: DOOM 8-BIT" : "THEME: CLEAN DARK";
+      themeBtn.classList.toggle("toggle-off", !doom);
+    }
+  }
+  try {
+    const t = window.localStorage.getItem("hodge_viz_theme");
+    if (t === "doom" || t === "clean") root.setAttribute("data-theme", t);
+    const c = window.localStorage.getItem("hodge_viz_crt");
+    if (c === "on" || c === "off") root.setAttribute("data-crt", c);
+  } catch (e) {}
+  sync();
+  if (crtBtn) {
+    crtBtn.addEventListener("click", function () {
+      const next = root.getAttribute("data-crt") === "on" ? "off" : "on";
+      root.setAttribute("data-crt", next);
+      try { window.localStorage.setItem("hodge_viz_crt", next); } catch (e) {}
+      sync();
+    });
+  }
+  if (themeBtn) {
+    themeBtn.addEventListener("click", function () {
+      const next = root.getAttribute("data-theme") !== "clean" ? "clean" : "doom";
+      root.setAttribute("data-theme", next);
+      try { window.localStorage.setItem("hodge_viz_theme", next); } catch (e) {}
+      sync();
+    });
+  }
+})();
+</script>
 </body>
 </html>

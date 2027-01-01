@@ -5,11 +5,13 @@ visualizer integrity verification suite (runs on both ubuntu-latest and windows-
 
 from __future__ import annotations
 
+import base64
 import hashlib
 import json
 import pathlib
 import re
 import shutil
+import struct
 import subprocess
 import sys
 import tempfile
@@ -291,6 +293,40 @@ class TestVisualizerIntegrity(unittest.TestCase):
                     check=False,
                 )
                 self.assertEqual(res.returncode, 0, f"node --check failed:\n{res.stderr}")
+
+    def test_07_doom_super_pyxelate_retro_theme_integrity(self) -> None:
+        targets = (VIZ_DIR / "index.html", DOCS_DIR / "index.html")
+        png_magic = b"\x89PNG\r\n\x1a\n"
+        for html_path in targets:
+            self.assertTrue(html_path.is_file(), f"Missing {html_path}")
+            raw = html_path.read_bytes()
+            self.assertNotIn(b"\r\n", raw, f"CRLF in {html_path.name}")
+            txt = raw.decode("utf-8")
+
+            m_html = re.search(r"<html\b[^>]*>", txt, re.I)
+            self.assertIsNotNone(m_html, f"Missing <html> tag in {html_path.name}")
+            assert m_html is not None
+            html_tag = m_html.group(0)
+            self.assertIn('data-theme="doom"', html_tag, f"Default doom theme missing in {html_path.name}")
+            self.assertIn('data-crt="on"', html_tag, f"Default CRT scanlines on missing in {html_path.name}")
+
+            for marker in ("crt-toggle-btn", "theme-toggle-btn", "doom-hud-bar"):
+                self.assertIn(marker, txt, f"Missing retro theme marker {marker!r} in {html_path.name}")
+
+            b64_uris = re.findall(r"data:image/png;base64,([A-Za-z0-9+/=]+)", txt)
+            self.assertGreaterEqual(
+                len(b64_uris),
+                7,
+                f"Expected at least 7 embedded PNG data URIs in {html_path.name}, found {len(b64_uris)}",
+            )
+            for idx, b64_payload in enumerate(b64_uris):
+                png_bytes = base64.b64decode(b64_payload, validate=True)
+                self.assertGreaterEqual(len(png_bytes), 24, f"Truncated PNG #{idx} in {html_path.name}")
+                self.assertEqual(png_bytes[:8], png_magic, f"Invalid PNG magic in #{idx} of {html_path.name}")
+                self.assertEqual(png_bytes[12:16], b"IHDR", f"Missing IHDR chunk in #{idx} of {html_path.name}")
+                width, height = struct.unpack(">II", png_bytes[16:24])
+                self.assertGreater(width, 0, f"Zero PNG width in #{idx} of {html_path.name}")
+                self.assertGreater(height, 0, f"Zero PNG height in #{idx} of {html_path.name}")
 
 
 if __name__ == "__main__":
