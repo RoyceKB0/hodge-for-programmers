@@ -12,7 +12,7 @@ This repository packages:
    - **`R1`** — `theblobinc/Witness-State-Theory` (`labs/wst-hodge-lab`, targeting Lean `4.35.0` + Mathlib `56a00585`),
    - **`R2`** — `PhantasticUniverse/formal-research` (`papers/hodge-conjecture`, targeting Lean `4.33.1` + Mathlib `0df444a3` and Python verifiers),
    - **`OMA`** — `lefttosolve2/open-math-agents` (`wp-hodge-conjecture.*` reduction/proof DAG on Lean `4.33.1`).
-2. **All 5 completed, end-to-end verified engineering packages** from Section 6 of the audit (`tasks/01-*` through `tasks/05-*`, with Task 4 split cleanly into its `R1` and `R2` halves). Every package includes:
+2. **All 7 completed, end-to-end verified engineering packages** (`tasks/01-*` through `tasks/06-*`, with Task 4 split cleanly into its `R1` and `R2` halves) plus a **zero-CDN interactive HTML5 visualizer** ([Live GitHub Pages Visualizer](https://roycekb0.github.io/hodge-for-programmers/visualizers/)). Every package includes:
    - Pristine upstream reference files (`upstream_orig/`) pinned by exact byte size, SHA-256, and Git blob SHA-1,
    - The verified Lean 4 / Python / CI implementation,
    - A clean, LF-normalized Git patch (`*.patch`) ready for `git apply`,
@@ -26,17 +26,40 @@ This repository packages:
 ```text
 hodge-for-programmers/
 ├── README.md
+├── .gitattributes
 ├── .gitignore
+├── .github/workflows/verify-all.yml              # Root CI (ubuntu-latest + windows-latest, Python 3.12)
 ├── docs/
-│   └── hodge-for-programmers-right-now.md        # Full cross-repo technical briefing & glossary
+│   ├── index.html                                # GitHub Pages landing index
+│   ├── hodge-for-programmers-right-now.md        # Full cross-repo technical briefing & glossary
+│   └── visualizers/
+│       ├── index.html                            # Zero-CDN interactive Artin-Greenberg / K2,2 / Picard-Fuchs dashboard
+│       └── exact_certificates.json               # Deterministic exact-Q / Q(i) witness bundle from Task 06
+├── tests/
+│   └── test_repo_hygiene_and_visualizer.py       # Cross-repo receipt, patch-apply, hygiene, & visualizer integrity suite
 └── tasks/
     ├── 01-wst-kalmar-primegrid/                  # Menu Task 1 (R1, Lean 4.35.0)
     ├── 02-wst-hodge-rankdata/                    # Menu Task 2 (R1, Core Lean 4.35.0 & 4.33.1)
-    ├── 03-w8-exact-qi/                           # Menu Task 3 + Full W8 Port (R2, Pure Python 3.12+)
+    ├── 03-w8-exact-qi/                           # Menu Task 3 + Full W8 Port (R2, MERGED upstream @ b3cf79d)
     ├── 04a-wst-spanning-assembly/                # Menu Task 4 — R1 Half (Lean 4.35.0)
-    ├── 04b-r2-l92-ci/                            # Menu Task 4 — R2 Half (Lean 4.33.1 Lake + GitHub Actions CI)
-    └── 05-wst-cb1-tame/                          # Menu Task 5 (R1, Lean 4.35.0 + 154/154 Tame DFT Blocks)
+    ├── 04b-r2-l92-ci/                            # Menu Task 4 — R2 Half (R2, MERGED upstream @ 58991b4)
+    ├── 05-wst-cb1-tame/                          # Menu Task 5 (R1, Lean 4.35.0 + 154/154 Tame DFT Blocks)
+    └── 06-w8-k22-and-picard-fuchs/               # Task 6 — Split Weil K_{2,2} Curvature/Rank Window & Picard-Fuchs Gate (Pure Python 3.12+)
 ```
+
+### Live Interactive Visualizers (GitHub Pages)
+
+- **Dashboard:** [`https://roycekb0.github.io/hodge-for-programmers/visualizers/`](https://roycekb0.github.io/hodge-for-programmers/visualizers/)
+- **Landing Page:** [`https://roycekb0.github.io/hodge-for-programmers/`](https://roycekb0.github.io/hodge-for-programmers/)
+- Three zero-CDN interactive tabs backed directly by exact `ℚ` / `ℚ(i)` certificates (`docs/visualizers/exact_certificates.json`):
+  1. **Artin–Greenberg Quantifier Race** (`m(n)` vs `n > exp(C (m + 1)^d)` lock-in vs degree escape),
+  2. **Split Weil `K_{2,2}` Curvature-vs-Rank Polytope** (`a^2 >= r|W|`, `ab + cd = 0`, `sum p_e q_e >= 8d`, `8/16` moving directions),
+  3. **Picard–Fuchs Finite-to-Infinite Gate** (exact-`ℚ` recurrence inspector vs `10^-14`/`10^-15` float-gradient traps + 1-click copyable JSON-RPC 2.0 MCP payloads).
+
+### Upstream Integration Status (`PhantasticUniverse/formal-research`)
+
+- **`03-w8-exact-qi` — MERGED UPSTREAM** in [`PhantasticUniverse/formal-research@b3cf79d`](https://github.com/PhantasticUniverse/formal-research/commit/b3cf79d) (*"Integrate RoyceKB0's exact Gaussian rational W8 verifiers"*), now used directly by `R2`'s new `bundles/` track (`CONNECTED.md`, `CURVATURE.md`, `SCALED.md`, `EIGHT.md`, `MATCHING.md`).
+- **`04b-r2-l92-ci` — MERGED UPSTREAM** in [`PhantasticUniverse/formal-research@58991b4`](https://github.com/PhantasticUniverse/formal-research/commit/58991b4) (*"Integrate RoyceKB0's pinned Leaf 92 Lake build and CI replay"*).
 
 ### Summary of Each Verified Package
 
@@ -48,20 +71,19 @@ hodge-for-programmers/
 | **[`tasks/04a-wst-spanning-assembly`](tasks/04a-wst-spanning-assembly)** | `R1` (`Witness-State-Theory`) | Lean `4.35.0` + Mathlib `56a00585` | Wired `HodgeSpanning` (`spanningRankTotal = 1751`, `blockDet2_ne_zero`, `blockDet1_ne_zero`), `HodgeDescent` (`lexSmallerCount = 875`, `fixedCount = 1`, `galoisOrbitCount = 876`), and `HodgeSpanningClosure` (`blockDet_product = 74 mod 109`, `saturationDisc`, `discRatio`) directly into `HodgeSpanningDescentAssembly.lean`, discharging `residue_finrank`, `period_finrank`, mod-`109` determinant nonvanishing, `residue_independent`, and `quot_prime_support` as proved theorems rather than assumed struct fields, with an explicit non-vacuity model witness and `leanchecker -v` replay (`6/6` Python tests pass). |
 | **[`tasks/04b-r2-l92-ci`](tasks/04b-r2-l92-ci)** | `R2` (`formal-research`) | Lean `4.33.1` + Lake + GitHub Actions YAML | Added `lean-toolchain` (`v4.33.1`), `lakefile.toml`, and `lake-manifest.json` (`mathlib` `0df444a3`) to `papers/hodge-conjecture/leaf-92-cycle-samples/`, added the `lean-hodge-leaf-92-cycle-samples` CI job to `.github/workflows/verify.yml` (building all 11 Leaf 92 modules, running `leanchecker -v`, auditing all 10 `LeafBridge` `#print axioms` reports, and checking finite geometry controls), purged CI-failing `\operatorname` macros from `leaf-92-cycle-samples/geometry/*.md`, and corrected `papers/hodge-conjecture/README.md` (`19` merged `OMA` PRs + `#408771` `OPEN`/pre-empted by `#406692`) (`6/6` Python tests pass). |
 | **[`tasks/05-wst-cb1-tame`](tasks/05-wst-cb1-tame)** | `R1` (`Witness-State-Theory`) | Lean `4.35.0` + Mathlib `56a00585` + Python | Instantiated the concrete `CB1-finite` named-family cycle carrier `NamedCycleCarrier := Fin 2293 →₀ ℤ` in `HodgeChowBettiSexticSkeleton.lean` (`0` `sorryAx` across all 18 proved descent, closure, 4-stratum partition/exhaustiveness, and `CB1-finite` carrier/bridge theorems; constructor-bound to `HodgeTameSourceDescriptorRegistry` in `HodgeCB1TameTest.lean`), hardened `src/qualify_tame_blocks.py` for manifest-less Git checkouts, LF/UTF-8 receipts, Win32 ASLR `.olean` resilience, and `Lean.ofReduceBool` rejection, and kernel-qualified + `leanchecker -v`-verified **all `154/154` tame DFT blocks** (`122` at `p=2`, `32` at `p=3`) into `tame-blocks-154-qualification.json` (`6/6` Python tests pass). |
+| **[`tasks/06-w8-k22-and-picard-fuchs`](tasks/06-w8-k22-and-picard-fuchs)** | `R2` (`formal-research@b398720`) + Standalone | Pure Python `3.12+` stdlib (zero `numpy`, zero floats) | Exact `ℚ` / `ℚ(i)` verifiers for `R2`'s `CURVATURE.md`/`SCALED.md`/`CONNECTED.md`/`EIGHT.md` Split Weil `K_{2,2}` window (136 quadratic + 880 cubic Hermitian–Einstein identities, `r=80` unequal-rank scan `6,602` splits / `20,665` feasible / `0` completions, `r=16` borderline `b_0=4` cubic obstruction `ch_3·θ = 2 ≠ 0`, `K_{2,2}` cut bounds `sum p_e q_e >= 8d` for `d ∈ {1,2,4}`, `8/16` moving directions) plus an exact-`ℚ` Fuchsian Picard–Fuchs finite-to-infinite multiplicity zero-gate (Legendre, Kummer K3 Clausen & Clausen-square identity, Dwork K3, Fermat Sextic `X_6`, shifted-indicial sharpness, `10^-15`/`10^-14` rational traps, and JSON-RPC 2.0 MCP `glove_symbolic_gradient` exporter) (`16/16` Python tests pass in `< 2s`). |
 
 ---
 
 ## How to Run the Verification Suites
 
-### 1. Pure-Python Exact Arithmetic & Schema Tests (No Lean Required)
+### 1. Pure-Python Exact Arithmetic, Hygiene & Visualizer Tests (No Lean Required)
 
-Package `03-w8-exact-qi` requires **only Python 3.12+ standard library** (`0` third-party packages):
+Packages `03-w8-exact-qi`, `06-w8-k22-and-picard-fuchs`, and the root hygiene/visualizer suite require **only Python 3.12+ standard library** (`0` third-party packages):
 
 ```bash
-cd tasks/03-w8-exact-qi
-python -B papers/hodge-conjecture/split-weil-eightfold-smoothing/verify_eightfold_lci.py
-python -B papers/hodge-conjecture/split-weil-eightfold-smoothing/verify_order2_and_spin.py
-python -B papers/hodge-conjecture/split-weil-eightfold-smoothing/verify_higher_dim_obstructions.py
+python -B -m unittest discover -s tasks/03-w8-exact-qi/tests -p "test_*.py" -v
+python -B -m unittest discover -s tasks/06-w8-k22-and-picard-fuchs/tests -p "test_*.py" -v
 python -B -m unittest discover -s tests -p "test_*.py" -v
 ```
 

@@ -1,0 +1,45 @@
+name: Verify All Exact-Q Suites, Receipts & Visualizers
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  verify-all:
+    name: Verify (${{ matrix.os }}, Python ${{ matrix.python-version }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python-version: ["3.12"]
+
+    steps:
+      - name: Enforce LF line endings before checkout
+        run: git config --global core.autocrlf false
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Verify Task 03 (W8 Exact Q(i) stdlib suite)
+        run: |
+          python -B tasks/03-w8-exact-qi/papers/hodge-conjecture/split-weil-eightfold-smoothing/verify_eightfold_lci.py
+          python -B tasks/03-w8-exact-qi/papers/hodge-conjecture/split-weil-eightfold-smoothing/verify_order2_and_spin.py
+          python -B tasks/03-w8-exact-qi/papers/hodge-conjecture/split-weil-eightfold-smoothing/verify_higher_dim_obstructions.py
+          python -B -m unittest discover -s tasks/03-w8-exact-qi/tests -p "test_*.py" -v
+
+      - name: Verify Task 06 (W8 K2,2 Curvature Window & Picard-Fuchs Exact-Q Gate)
+        run: |
+          python -B tasks/06-w8-k22-and-picard-fuchs/verify_k22_curvature_window.py
+          python -B tasks/06-w8-k22-and-picard-fuchs/verify_picard_fuchs_finite_gate.py
+          python -B -m unittest discover -s tasks/06-w8-k22-and-picard-fuchs/tests -p "test_*.py" -v
+
+      - name: Verify Non-Lean Receipts, Patch Hygiene (01/02/04a/04b/05) & Visualizer Integrity
+        run: python -B -m unittest discover -s tests -p "test_*.py" -v

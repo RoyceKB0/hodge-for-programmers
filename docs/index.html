@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hodge for Programmers — Verified Proof Engineering &amp; Exact-Q Visualizers</title>
+<style>
+:root {
+  --bg: #0b0f17;
+  --panel: #111827;
+  --border: #24324a;
+  --text: #e5edf8;
+  --muted: #8fa3bf;
+  --accent: #38bdf8;
+  --green: #34d399;
+  --amber: #fbbf24;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  line-height: 1.55;
+}
+.wrap {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 40px 24px 64px;
+}
+.hero {
+  background: linear-gradient(135deg, #0d1424 0%, #111c33 65%, #161d36 100%);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 28px 30px;
+  margin-bottom: 24px;
+}
+.hero h1 { margin: 0 0 10px; font-size: 1.8rem; }
+.hero p { margin: 0 0 18px; color: var(--muted); }
+.cta-row { display: flex; flex-wrap: wrap; gap: 12px; }
+a.cta {
+  display: inline-block;
+  text-decoration: none;
+  padding: 10px 18px;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 0.92rem;
+  border: 1px solid var(--border);
+  color: var(--text);
+  background: #162033;
+}
+a.cta.primary {
+  background: rgba(56, 189, 248, 0.16);
+  border-color: var(--accent);
+  color: #fff;
+}
+a.cta:hover { border-color: var(--accent); }
+.note {
+  background: rgba(251, 191, 36, 0.08);
+  border: 1px solid rgba(251, 191, 36, 0.35);
+  border-radius: 10px;
+  padding: 12px 16px;
+  font-size: 0.88rem;
+  color: #fde68a;
+  margin-bottom: 24px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+}
+.card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 18px;
+}
+.card h2 { margin: 0 0 8px; font-size: 1.02rem; color: var(--accent); }
+.card p { margin: 0; font-size: 0.88rem; color: var(--muted); }
+.tag {
+  display: inline-block;
+  margin-top: 10px;
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(52, 211, 153, 0.12);
+  color: var(--green);
+  border: 1px solid rgba(52, 211, 153, 0.35);
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <h1>Hodge for Programmers</h1>
+    <p>
+      Exact-arithmetic verifiers, kernel-checked Lean 4 proof-engineering packages, and zero-CDN interactive
+      visualizers auditing <code>Witness-State-Theory</code> (R1), <code>formal-research</code> (R2), and
+      <code>open-math-agents</code> (OMA).
+    </p>
+    <div class="cta-row">
+      <a class="cta primary" href="./visualizers/">Open Interactive Visualizers &rarr;</a>
+      <a class="cta" href="https://github.com/RoyceKB0/hodge-for-programmers" target="_blank" rel="noopener">GitHub Repository</a>
+      <a class="cta" href="https://github.com/RoyceKB0/hodge-for-programmers/blob/main/docs/hodge-for-programmers-right-now.md" target="_blank" rel="noopener">Technical Audit Briefing</a>
+    </div>
+  </div>
+
+  <div class="note">
+    <strong>Status Invariant:</strong> The general Rational Hodge Conjecture remains <strong>OPEN</strong>.
+    All certificates on this site verify finite algebraic, exact-Q / Q(i), and Lean 4 kernel-checked subgoals without
+    claiming an unconditional proof of the general Hodge Conjecture.
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>1. Artin–Greenberg Quantifier Race</h2>
+      <p>Interactive log-log exploration of ansatz complexity <code>m(n)</code> vs. <code>n &gt; exp(C(m+1)^d)</code> algebraization lock-in and degree escape.</p>
+      <span class="tag">Tab 1 &bull; visualizers/</span>
+    </div>
+    <div class="card">
+      <h2>2. Split Weil K₂,₂ Curvature Polytope</h2>
+      <p>Exact ℚ / ℚ(i) verification of the Hermitian–Einstein cone <code>a² &ge; r|W|</code>, <code>SU(4,4)</code> hyperplane <code>ab+cd=0</code>, Atiyah cuts <code>∑p_e q_e &ge; 8d</code>, and <code>8/16</code> moving directions.</p>
+      <span class="tag">Tab 2 &bull; R2@b398720</span>
+    </div>
+    <div class="card">
+      <h2>3. Picard–Fuchs Finite Gate &amp; MCP</h2>
+      <p>Term-by-term exact-ℚ Fuchsian recurrence verifier (Legendre, Kummer K3 Clausen, Dwork K3, Fermat X₆) contrasting certified zero against <code>10⁻¹⁴</code>/<code>10⁻¹⁵</code> float-gradient traps with copyable JSON-RPC 2.0 MCP payloads.</p>
+      <span class="tag">Tab 3 &bull; Zero Floats</span>
+    </div>
+  </div>
+</div>
+</body>
+</html>

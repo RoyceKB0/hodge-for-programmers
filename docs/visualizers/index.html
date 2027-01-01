@@ -1,0 +1,1564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hodge for Programmers — Exact-Q Interactive Visualizers</title>
+<style>
+:root {
+  --bg: #0b0f17;
+  --panel: #111827;
+  --panel-alt: #162033;
+  --border: #24324a;
+  --text: #e5edf8;
+  --muted: #8fa3bf;
+  --accent: #38bdf8;
+  --accent-2: #a78bfa;
+  --green: #34d399;
+  --amber: #fbbf24;
+  --red: #f87171;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  line-height: 1.5;
+}
+header {
+  background: linear-gradient(135deg, #0d1424 0%, #111c33 60%, #14192e 100%);
+  border-bottom: 1px solid var(--border);
+  padding: 18px 24px;
+}
+.header-inner {
+  max-width: 1320px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.title-group h1 {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.title-group p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.badge {
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: rgba(56, 189, 248, 0.08);
+  color: var(--accent);
+}
+.badge.ok { background: rgba(52, 211, 153, 0.12); border-color: rgba(52, 211, 153, 0.4); color: var(--green); }
+.badge.warn { background: rgba(251, 191, 36, 0.12); border-color: rgba(251, 191, 36, 0.4); color: var(--amber); }
+.badge.bad { background: rgba(248, 113, 113, 0.14); border-color: rgba(248, 113, 113, 0.45); color: var(--red); }
+
+nav.tabs {
+  max-width: 1320px;
+  margin: 16px auto 0;
+  padding: 0 24px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  border-bottom: 1px solid var(--border);
+}
+.tab-btn {
+  appearance: none;
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid transparent;
+  border-bottom: none;
+  border-radius: 8px 8px 0 0;
+  padding: 10px 18px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.15s, background 0.15s;
+}
+.tab-btn:hover { color: var(--text); background: rgba(255, 255, 255, 0.03); }
+.tab-btn.active {
+  color: var(--accent);
+  background: var(--panel);
+  border-color: var(--border);
+  margin-bottom: -1px;
+  border-bottom: 1px solid var(--panel);
+}
+
+main {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 20px 24px 48px;
+}
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(300px, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+.grid-equal {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  align-items: start;
+}
+@media (max-width: 980px) {
+  .grid-2, .grid-equal { grid-template-columns: 1fr; }
+}
+
+.card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px 18px;
+  margin-bottom: 18px;
+}
+.card h2 {
+  margin: 0 0 8px;
+  font-size: 1.04rem;
+  color: var(--text);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.card h3 {
+  margin: 14px 0 8px;
+  font-size: 0.92rem;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.sub {
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+
+.canvas-wrap {
+  position: relative;
+  width: 100%;
+  background: #090d14;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.tooltip {
+  position: absolute;
+  pointer-events: none;
+  background: rgba(11, 15, 23, 0.95);
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-family: var(--mono);
+  font-size: 0.76rem;
+  color: var(--text);
+  max-width: 310px;
+  z-index: 10;
+  display: none;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+.control-row {
+  margin-bottom: 12px;
+}
+.control-row label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.84rem;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+.control-row label strong {
+  color: var(--text);
+  font-family: var(--mono);
+}
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+}
+select, button.btn {
+  background: var(--panel-alt);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 7px 11px;
+  font-size: 0.84rem;
+  font-family: var(--sans);
+}
+select { width: 100%; }
+button.btn {
+  cursor: pointer;
+  font-weight: 600;
+  transition: border-color 0.15s, background 0.15s;
+}
+button.btn:hover { border-color: var(--accent); background: #1d2a42; }
+button.btn.primary { border-color: var(--accent); color: var(--accent); }
+button.btn.active-preset { background: rgba(56, 189, 248, 0.18); border-color: var(--accent); color: #fff; }
+.btn-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.kpi {
+  background: var(--panel-alt);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+.kpi .k-label {
+  font-size: 0.74rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.kpi .k-val {
+  font-family: var(--mono);
+  font-size: 1.02rem;
+  font-weight: 700;
+  margin-top: 3px;
+  word-break: break-word;
+}
+.k-ok { color: var(--green); }
+.k-warn { color: var(--amber); }
+.k-bad { color: var(--red); }
+.k-accent { color: var(--accent); }
+
+table.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+}
+table.data-table th, table.data-table td {
+  border-bottom: 1px solid var(--border);
+  padding: 6px 8px;
+  text-align: left;
+  vertical-align: top;
+}
+table.data-table th {
+  color: var(--muted);
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.02);
+  position: sticky;
+  top: 0;
+}
+table.data-table tr.hl-row { background: rgba(56, 189, 248, 0.14); }
+table.data-table tr.bad-row { background: rgba(248, 113, 113, 0.14); }
+.scroll-table {
+  max-height: 360px;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+pre.code-box {
+  background: #080c13;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  color: #cfe4ff;
+  overflow-x: auto;
+  max-height: 290px;
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.bar-track {
+  height: 18px;
+  background: #0a101b;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+  margin: 4px 0 10px;
+}
+.bar-fill {
+  height: 100%;
+  border-radius: 5px;
+  transition: width 0.25s;
+}
+.edge-inputs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.edge-box {
+  background: var(--panel-alt);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+}
+.edge-box input[type="number"] {
+  width: 52px;
+  background: #090d14;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 3px 6px;
+  font-family: var(--mono);
+}
+
+footer {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 0 24px 28px;
+  color: var(--muted);
+  font-size: 0.8rem;
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+footer a { color: var(--accent); text-decoration: none; }
+footer a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="title-group">
+      <h1>Hodge for Programmers — Exact-ℚ Interactive Visualizers</h1>
+      <p>Zero-CDN dashboard backed by exact ℚ / ℚ(i) certificates from <code>tasks/06-w8-k22-and-picard-fuchs</code> (zero floats, zero NumPy, zero tolerances)</p>
+    </div>
+    <div class="badges">
+      <span class="badge ok" id="cert-status-badge">EXACT CERTIFICATES LOADED</span>
+      <span class="badge" id="bundle-sha-badge">SHA-256: ...</span>
+      <a class="badge" href="../" style="text-decoration:none;">← Repository Index</a>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button class="tab-btn active" role="tab" data-tab="tab-artin">1. Artin–Greenberg Quantifier Race</button>
+  <button class="tab-btn" role="tab" data-tab="tab-k22">2. Split Weil K₂,₂ Curvature-vs-Rank Polytope</button>
+  <button class="tab-btn" role="tab" data-tab="tab-pf">3. Picard–Fuchs Finite-to-Infinite Gate &amp; MCP</button>
+</nav>
+
+<main>
+  <!-- ==================== TAB 1: ARTIN-GREENBERG ==================== -->
+  <section id="tab-artin" class="tab-panel active">
+    <div class="grid-2">
+      <div class="card">
+        <h2>
+          <span>Complexity m(n) vs. Artin–Greenberg Algebraization Boundary</span>
+          <span class="badge" id="ag-verdict-badge">LOCK-IN</span>
+        </h2>
+        <p class="sub">
+          Log-log plot comparing formal-lift order <code>n</code> against the effective Artin–Greenberg approximation threshold
+          <code>n &gt; exp(C · (m + 1)<sup>d</sup>)</code>, i.e., <code>ln(n) &gt; C · (m + 1)<sup>d</sup></code>.
+          Hover over the canvas to inspect exact crossover coordinates.
+        </p>
+        <div class="canvas-wrap">
+          <canvas id="ag-canvas" width="760" height="440"></canvas>
+          <div id="ag-tooltip" class="tooltip"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Quantifier Race Controls</h2>
+        <p class="sub">Toggle fixed-ansatz algebraization lock-in vs. critical and super-critical degree escape.</p>
+
+        <div class="control-row">
+          <label for="ag-regime">Growth Regime for Cycle / Bundle Complexity m(n)</label>
+          <select id="ag-regime">
+            <option value="fixed">Fixed Ansatz: m(n) = m₀ (Algebraization Lock-In)</option>
+            <option value="log_sub">Sub-Critical Log: m(n) = α · (ln n)^β, β &lt; 1/d (Eventual Lock-In)</option>
+            <option value="log_crit">Critical Boundary: m(n) = α · (ln n)^(1/d)</option>
+            <option value="poly_escape">Polynomial Degree Escape: m(n) = m₀ + α · n^p (Escapes Forever)</option>
+          </select>
+        </div>
+
+        <div class="control-row">
+          <label for="ag-dim">Ambient Dimension d <strong id="ag-dim-val">4</strong></label>
+          <input type="range" id="ag-dim" min="1" max="8" step="1" value="4">
+        </div>
+
+        <div class="control-row">
+          <label for="ag-c">Artin–Greenberg Constant C <strong id="ag-c-val">0.80</strong></label>
+          <input type="range" id="ag-c" min="0.2" max="2.5" step="0.05" value="0.8">
+        </div>
+
+        <div class="control-row">
+          <label for="ag-m0">Base Complexity m₀ / Scale α <strong id="ag-m0-val">3.0</strong></label>
+          <input type="range" id="ag-m0" min="0.5" max="10" step="0.25" value="3.0">
+        </div>
+
+        <div class="control-row" id="ag-beta-row">
+          <label for="ag-beta">Growth Exponent β (or p) <strong id="ag-beta-val">0.20</strong></label>
+          <input type="range" id="ag-beta" min="0.05" max="0.90" step="0.01" value="0.20">
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="k-label">Critical Exponent 1/d</div>
+            <div class="k-val k-accent" id="ag-crit-exp">1/4 (0.250)</div>
+          </div>
+          <div class="kpi">
+            <div class="k-label">Threshold ln(n*) at m₀</div>
+            <div class="k-val k-warn" id="ag-thresh-ln">—</div>
+          </div>
+          <div class="kpi">
+            <div class="k-label">Asymptotic Verdict</div>
+            <div class="k-val" id="ag-asymp-verdict">—</div>
+          </div>
+        </div>
+
+        <h3>Geometric Meaning (EIGHT.md &amp; Artin Lifts)</h3>
+        <p class="sub" style="margin-bottom:0;">
+          When bundle or cycle degree complexity <code>m(n)</code> stays bounded (fixed ansatz / fixed Chern character),
+          Artin–Greenberg approximation eventually overtakes <code>m(n)</code> once <code>ln(n) &gt; C(m+1)<sup>d</sup></code>,
+          forcing every high-order Artin lift to algebraize on the same finite-type moduli locus (as in <code>EIGHT.md</code>,
+          where quotient <code>G</code> shares exact Artin periods with <code>U</code>). Only complexity growing faster than
+          <code>(ln n / C)<sup>1/d</sup></code> escapes algebraization lock-in across all Artin orders.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2: K2,2 POLYTOPE ==================== -->
+  <section id="tab-k22" class="tab-panel">
+    <div class="kpi-grid" id="k22-top-kpis"></div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>
+          <span>Hermitian–Einstein Curvature Cone &amp; SU(4,4) Hyperplane Slice</span>
+          <span class="badge ok">136 Quad + 880 Cubic Q(i) Identities</span>
+        </h2>
+        <p class="sub">
+          Plots <code>a<sup>2</sup> &ge; r · |W|</code> on the <code>(a, r)</code> plane alongside the
+          <code>SU(4,4)</code> invariance ray <code>a = (6m, -2m), b = (m, 3m)</code> (satisfying <code>ab + cd = 0</code> identically).
+          Hover over any witness point to inspect exact <code>p/q</code> rationals from <code>exact_certificates.json</code>.
+        </p>
+        <div class="btn-group">
+          <button class="btn active-preset" data-wnorm="1">|W| = 1 (R2 Standard: u=1, v=0)</button>
+          <button class="btn" data-wnorm="sqrt2">|W| = √2 (u=1, v=1, a⁴ &ge; 2r²)</button>
+          <button class="btn" data-wnorm="2">|W| = 2 (u=2, v=0)</button>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="k22-canvas" width="760" height="430"></canvas>
+          <div id="k22-tooltip" class="tooltip"></div>
+        </div>
+        <h3>Verified R2 &amp; Probe Witnesses (Exact Fractions)</h3>
+        <div class="scroll-table" style="max-height:210px;">
+          <table class="data-table" id="k22-witness-table"></table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span>K₂,₂ Atiyah Cut Polytope (∑ p<sub>e</sub>q<sub>e</sub> &ge; 8d)</span>
+          <span class="badge" id="k22-cut-badge">VALID</span>
+        </h2>
+        <p class="sub">
+          Interactive bipartite graph <code>K₂,₂</code> (even <code>{0,2}</code> ↔ odd <code>{1,3}</code>).
+          Every cut <code>S</code> must satisfy <code>∑<sub>e crossing S</sub> p<sub>e</sub>q<sub>e</sub> &ge; rank<sub>X|Y</sub>(∑<sub>i∈S</sub> M<sub>i</sub>)</code>.
+          Disjoint cuts <code>{0,1}</code> and <code>{0,3}</code> each demand <code>4d</code>, forcing <code>∑ p<sub>e</sub>q<sub>e</sub> &ge; 8d</code>.
+        </p>
+
+        <div class="control-row">
+          <label for="k22-d-select">Mixed Period Rank d = rank(B₁₂) + rank(B₂₁)</label>
+          <select id="k22-d-select">
+            <option value="1">d = 1 (Single corner 2, Adjacent cut 4, Min ∑pq = 8)</option>
+            <option value="2">d = 2 (Single corner 4, Adjacent cut 8, Min ∑pq = 16)</option>
+            <option value="4">d = 4 (Single corner 8, Adjacent cut 16, Min ∑pq = 32)</option>
+          </select>
+        </div>
+
+        <div class="btn-group" id="k22-preset-btns">
+          <button class="btn primary" data-k22-preset="r2_d1">R2 d=1 Control (3,3)</button>
+          <button class="btn primary" data-k22-preset="r2_d2">R2 d=2 Control (5,6)</button>
+          <button class="btn primary" data-k22-preset="r2_d4">R2 d=4 Control (9,6)</button>
+          <button class="btn" data-k22-preset="trap_d1">Trap d=1 (1,1) FAIL</button>
+          <button class="btn" data-k22-preset="trap_d4">Trap d=4 (2,2) FAIL</button>
+          <button class="btn" data-k22-preset="trap_asym">Asym Cut Trap FAIL</button>
+        </div>
+
+        <svg id="k22-svg" viewBox="0 0 420 225" style="width:100%;height:auto;background:#090d14;border:1px solid var(--border);border-radius:8px;margin-bottom:10px;"></svg>
+
+        <div class="edge-inputs" id="k22-edge-inputs"></div>
+
+        <div class="scroll-table" style="max-height:170px;margin-bottom:14px;">
+          <table class="data-table" id="k22-cut-table"></table>
+        </div>
+
+        <h3>EIGHT.md Moving Directions on 16-Dim Weil Disk</h3>
+        <div id="eight-moving-bars"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 3: PICARD-FUCHS GATE ==================== -->
+  <section id="tab-pf" class="tab-panel">
+    <div class="kpi-grid" id="pf-top-kpis"></div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>
+          <span>Exact-ℚ Recurrence Inspector vs. Float-Gradient Trap</span>
+          <span class="badge" id="pf-verdict-badge">CERTIFIED_ZERO</span>
+        </h2>
+        <p class="sub">
+          Inspect exact rational series coefficients <code>c<sub>n</sub> ∈ ℚ</code>, indicial values <code>I<sub>L</sub>(n)</code>,
+          and exact recurrence residuals <code>[t<sup>n+σ</sup>] L(y)</code> with zero float tolerance.
+        </p>
+
+        <div class="control-row">
+          <label for="pf-case-select">Certified Benchmark / Trap Case</label>
+          <select id="pf-case-select">
+            <option value="kummer_k3_contrast_1e14">Kummer K3 Clausen (ord 3, M=24) — vs. 10⁻¹⁴ Float-Gradient Trap</option>
+            <option value="kummer_k3_contrast_1e15">Kummer K3 Clausen (ord 3, M=24) — vs. 10⁻¹⁵ MCP Rational Trap</option>
+            <option value="kummer_k3_clausen_square_identity">Clausen Square Identity: y_K3(t) − (₂F₁(1/4,1/4;1;t))² ≡ 0 (All Orders)</option>
+            <option value="legendre_elliptic">Legendre / Split-Weil Elliptic Period ₂F₁(1/2,1/2;1;t) (ord 2, M=24)</option>
+            <option value="dwork_quartic_k3">Dwork Quartic K3 Pencil (4n)!/(n!)⁴ (ord 3, M=20)</option>
+            <option value="fermat_sextic_x6_order5">Fermat Sextic Fourfold X₆ Dwork Pencil (6n)!/(n!)⁶ (ord 5, M=16)</option>
+            <option value="shifted_indicial_m2">Sharpness Trap: Shifted Indicial {0,3}, M=2 &lt; M_min=3 (INSUFFICIENT)</option>
+            <option value="shifted_indicial_m3">Sharpness Proof: Shifted Indicial {0,3}, M=3 Catches t³ Solution</option>
+          </select>
+        </div>
+
+        <div class="control-row">
+          <label for="pf-step-slider">Inspect Recurrence Order n <strong id="pf-step-val">n = 2</strong></label>
+          <input type="range" id="pf-step-slider" min="0" max="24" step="1" value="2">
+        </div>
+
+        <div class="canvas-wrap" style="margin-bottom:12px;">
+          <canvas id="pf-canvas" width="760" height="210"></canvas>
+        </div>
+
+        <div class="scroll-table">
+          <table class="data-table" id="pf-step-table"></table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span>1-Click JSON-RPC 2.0 MCP Payloads</span>
+          <button class="btn primary" id="mcp-copy-btn">Copy Selected Payload</button>
+        </h2>
+        <p class="sub">
+          Valid JSON-RPC 2.0 <code>tools/call</code> payloads targeting <code>glove_symbolic_gradient</code> with
+          exact-ℚ ground-truth witnesses and the mandatory <code>10⁻¹⁵</code> rational trap case.
+        </p>
+
+        <div class="control-row">
+          <label for="mcp-payload-select">Select MCP Payload Record</label>
+          <select id="mcp-payload-select"></select>
+        </div>
+
+        <div class="kpi-grid" id="mcp-meta-kpis"></div>
+
+        <pre class="code-box" id="mcp-json-box"></pre>
+
+        <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn" id="mcp-copy-all-btn">Copy Full JSONL (All 6 Payloads)</button>
+          <span id="mcp-copy-status" style="font-family:var(--mono);font-size:0.78rem;color:var(--green);align-self:center;"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span>RoyceKB0/hodge-for-programmers &bull; Exact-ℚ / ℚ(i) Verification Dashboard (Zero CDN / Zero External JS)</span>
+  <span>Upstream R2 Anchor: <a href="https://github.com/PhantasticUniverse/formal-research" target="_blank" rel="noopener">formal-research@b398720</a></span>
+</footer>
+
+<script id="exact-certificates-data" type="application/json">
+{"schema":"hodge-for-programmers-visualizer-certificates/v1","generated_by":["tasks/06-w8-k22-and-picard-fuchs/verify_k22_curvature_window.py","tasks/06-w8-k22-and-picard-fuchs/verify_picard_fuchs_finite_gate.py"],"k22_curvature_window":{"schema":"w8-k22-curvature-window-certificate/v1","exact_arithmetic":"Q_and_Q_i_stdlib_zero_float","upstream_r2_anchor":"PhantasticUniverse/formal-research@b3987202e09864288c8dae320e8f47bd3c8420dc","hermitian_einstein_identities":{"quadratic_hermitian_polarizations":136,"cubic_equality_cone_dim":10,"cubic_polarized_vanishings_per_phase":220,"cubic_polarized_vanishings_total":880,"r16_borderline_b0_4_centered_ch3_theta":"2"},"su44_r80_unequal_rank_scan":{"base_rank":80,"total_half":12800,"first_half":320,"positive_first_moment_splits":6602,"x_cone_rank_feasible_tuples":20665,"integral_semistable_completions":0,"completions":[]},"witnesses":[{"label":"R2_CURVATURE_r80_split","r":80,"a":[6,-2],"b":[1,3],"squares":[36,4,1,9],"su44_hyperplane_residual":0,"su44_invariant":true,"total_rank":25600,"theta_coeff":640,"theta_symmetric":true,"weil_linear_terms_vanish":true,"bogomolov_disc_theta2":{"A_even":864,"A_odd":96,"B_even":24,"B_odd":216},"factors":{"A_even":{"r":"80","a":"6","u":"1","v":"0","a_sq":"36","weil_norm_sq":"1","a4_minus_r2_w2":"-5104","linear_margin_a2_minus_rw":"-44","passes_he_cone":false,"hits_equality":false,"status":"OUTSIDE_CONE"},"A_odd":{"r":"80","a":"-2","u":"1","v":"0","a_sq":"4","weil_norm_sq":"1","a4_minus_r2_w2":"-6384","linear_margin_a2_minus_rw":"-76","passes_he_cone":false,"hits_equality":false,"status":"OUTSIDE_CONE"},"B_even":{"r":"80","a":"1","u":"1","v":"0","a_sq":"1","weil_norm_sq":"1","a4_minus_r2_w2":"-6399","linear_margin_a2_minus_rw":"-79","passes_he_cone":false,"hits_equality":false,"status":"OUTSIDE_CONE"},"B_odd":{"r":"80","a":"3","u":"1","v":"0","a_sq":"9","weil_norm_sq":"1","a4_minus_r2_w2":"-6319","linear_margin_a2_minus_rw":"-71","passes_he_cone":false,"hits_equality":false,"status":"OUTSIDE_CONE"}},"all_pass_he_cone":false,"any_hits_he_equality":false},{"label":"R2_SCALED_r16_borderline","r":16,"a":[24,-8],"b":[4,12],"squares":[576,64,16,144],"su44_hyperplane_residual":0,"su44_invariant":true,"total_rank":1024,"theta_coeff":512,"theta_symmetric":true,"weil_linear_terms_vanish":true,"bogomolov_disc_theta2":{"A_even":13824,"A_odd":1536,"B_even":384,"B_odd":3456},"factors":{"A_even":{"r":"16","a":"24","u":"1","v":"0","a_sq":"576","weil_norm_sq":"1","a4_minus_r2_w2":"331520","linear_margin_a2_minus_rw":"560","passes_he_cone":true,"hits_equality":false,"status":"STRICT_INTERIOR"},"A_odd":{"r":"16","a":"-8","u":"1","v":"0","a_sq":"64","weil_norm_sq":"1","a4_minus_r2_w2":"3840","linear_margin_a2_minus_rw":"48","passes_he_cone":true,"hits_equality":false,"status":"STRICT_INTERIOR"},"B_even":{"r":"16","a":"4","u":"1","v":"0","a_sq":"16","weil_norm_sq":"1","a4_minus_r2_w2":"0","linear_margin_a2_minus_rw":"0","passes_he_cone":true,"hits_equality":true,"status":"BORDERLINE_EQUALITY"},"B_odd":{"r":"16","a":"12","u":"1","v":"0","a_sq":"144","weil_norm_sq":"1","a4_minus_r2_w2":"20480","linear_margin_a2_minus_rw":"128","passes_he_cone":true,"hits_equality":false,"status":"STRICT_INTERIOR"}},"all_pass_he_cone":true,"any_hits_he_equality":true},{"label":"R2_SCALED_r16_strict_interior_probe","r":16,"a":[30,-10],"b":[5,15],"squares":[900,100,25,225],"su44_hyperplane_residual":0,"su44_invariant":true,"total_rank":1024,"theta_coeff":640,"theta_symmetric":true,"weil_linear_terms_vanish":true,"bogomolov_disc_theta2":{"A_even":21600,"A_odd":2400,"B_even":600,"B_odd":5400},"factors":{"A_even":{"r":"16","a":"30","u":"1","v":"0","a_sq":"900","weil_norm_sq":"1","a4_minus_r2_w2":"809744","linear_margin_a2_minus_rw":"884","passes_he_cone":true,"hits_equality":false,"status":"STRICT_INTERIOR"},"A_odd":{"r":"16","a":"-10","u":"1","v":"0","a_sq":"100","weil_norm_sq":"1","a4_minus_r2_w2":"9744","linear_margin_a2_minus_rw":"84","passes_he_cone":true,"hits_equality":false,"status":"STRICT_INTERIOR"},"B_even":{"r":"16","a":"5","u":"1","v":"0","a_sq":"25","weil_norm_sq":"1","a4_minus_r2_w2":"369","linear_margin_a2_minus_rw":"9","passes_he_cone":true,"hits_equality":false,"status":"STRICT_INTERIOR"},"B_odd":{"r":"16","a":"15","u":"1","v":"0","a_sq":"225","weil_norm_sq":"1","a4_minus_r2_w2":"50369","linear_margin_a2_minus_rw":"209","passes_he_cone":true,"hits_equality":false,"status":"STRICT_INTERIOR"}},"all_pass_he_cone":true,"any_hits_he_equality":false}],"su44_ray_m1_to_m10":[{"m":1,"a":[6,-2],"b":[1,3],"min_c1_sq":1,"r80_margin":"-79","r16_margin":"-15","r80_passes":false,"r16_passes":false,"r16_equality":false,"r16_centered_ch3_theta_at_b0":"1/32"},{"m":2,"a":[12,-4],"b":[2,6],"min_c1_sq":4,"r80_margin":"-76","r16_margin":"-12","r80_passes":false,"r16_passes":false,"r16_equality":false,"r16_centered_ch3_theta_at_b0":"1/4"},{"m":3,"a":[18,-6],"b":[3,9],"min_c1_sq":9,"r80_margin":"-71","r16_margin":"-7","r80_passes":false,"r16_passes":false,"r16_equality":false,"r16_centered_ch3_theta_at_b0":"27/32"},{"m":4,"a":[24,-8],"b":[4,12],"min_c1_sq":16,"r80_margin":"-64","r16_margin":"0","r80_passes":false,"r16_passes":true,"r16_equality":true,"r16_centered_ch3_theta_at_b0":"2"},{"m":5,"a":[30,-10],"b":[5,15],"min_c1_sq":25,"r80_margin":"-55","r16_margin":"9","r80_passes":false,"r16_passes":true,"r16_equality":false,"r16_centered_ch3_theta_at_b0":"125/32"},{"m":6,"a":[36,-12],"b":[6,18],"min_c1_sq":36,"r80_margin":"-44","r16_margin":"20","r80_passes":false,"r16_passes":true,"r16_equality":false,"r16_centered_ch3_theta_at_b0":"27/4"},{"m":7,"a":[42,-14],"b":[7,21],"min_c1_sq":49,"r80_margin":"-31","r16_margin":"33","r80_passes":false,"r16_passes":true,"r16_equality":false,"r16_centered_ch3_theta_at_b0":"343/32"},{"m":8,"a":[48,-16],"b":[8,24],"min_c1_sq":64,"r80_margin":"-16","r16_margin":"48","r80_passes":false,"r16_passes":true,"r16_equality":false,"r16_centered_ch3_theta_at_b0":"16"},{"m":9,"a":[54,-18],"b":[9,27],"min_c1_sq":81,"r80_margin":"1","r16_margin":"65","r80_passes":true,"r16_passes":true,"r16_equality":false,"r16_centered_ch3_theta_at_b0":"729/32"},{"m":10,"a":[60,-20],"b":[10,30],"min_c1_sq":100,"r80_margin":"20","r16_margin":"84","r80_passes":true,"r16_passes":true,"r16_equality":false,"r16_centered_ch3_theta_at_b0":"125/4"}],"k22_cut_bounds_r80":{"r":80,"a":[6,-2],"b":[1,3],"k22_edges":[[0,1],[0,3],[2,1],[2,3]],"disjoint_cuts":[[0,1],[0,3]],"results":{"tau_0":[{"case":"rank1_coordinate_basis_all_8","d":1,"inputs_tested":8,"single_corner_rank":2,"adjacent_pair_rank":4,"min_sum_pq_bound":8,"r2_control_pq_per_edge":[3,3],"r2_control_sum_pq":36,"r2_control_exceeds_bound":true,"four_corner_sum_zero":true,"edge_balance_verified":true},{"case":"rank2_coupled_blocks","d":2,"inputs_tested":1,"single_corner_rank":4,"adjacent_pair_rank":8,"min_sum_pq_bound":16,"r2_control_pq_per_edge":[5,6],"r2_control_sum_pq":120,"r2_control_exceeds_bound":true,"four_corner_sum_zero":true,"edge_balance_verified":true},{"case":"rank4_dense_mixed","d":4,"inputs_tested":1,"single_corner_rank":8,"adjacent_pair_rank":16,"min_sum_pq_bound":32,"r2_control_pq_per_edge":[9,6],"r2_control_sum_pq":216,"r2_control_exceeds_bound":true,"four_corner_sum_zero":true,"edge_balance_verified":true}],"tau_1":[{"case":"rank1_coordinate_basis_all_8","d":1,"inputs_tested":8,"single_corner_rank":2,"adjacent_pair_rank":4,"min_sum_pq_bound":8,"r2_control_pq_per_edge":[3,3],"r2_control_sum_pq":36,"r2_control_exceeds_bound":true,"four_corner_sum_zero":true,"edge_balance_verified":true},{"case":"rank2_coupled_blocks","d":2,"inputs_tested":1,"single_corner_rank":4,"adjacent_pair_rank":8,"min_sum_pq_bound":16,"r2_control_pq_per_edge":[5,6],"r2_control_sum_pq":120,"r2_control_exceeds_bound":true,"four_corner_sum_zero":true,"edge_balance_verified":true},{"case":"rank4_dense_mixed","d":4,"inputs_tested":1,"single_corner_rank":8,"adjacent_pair_rank":16,"min_sum_pq_bound":32,"r2_control_pq_per_edge":[9,6],"r2_control_sum_pq":216,"r2_control_exceeds_bound":true,"four_corner_sum_zero":true,"edge_balance_verified":true}]}},"k22_cut_bounds_r16":{"r":16,"a":[24,-8],"b":[4,12],"k22_edges":[[0,1],[0,3],[2,1],[2,3]],"disjoint_cuts":[[0,1],[0,3]],"results":{"tau_0":[{"case":"rank1_coordinate_basis_all_8","d":1,"inputs_tested":8,"single_corner_rank":2,"adjacent_pair_rank":4,"min_sum_pq_bound":8,"r2_control_pq_per_edge":[3,3],"r2_control_sum_pq":36,"r2_control_exceeds_bound":true,"four_corner_sum_zero":true,"edge_balance_verified":true},{"case":"rank2_coupled_blocks","d":2,"inputs_tested":1,"single_corner_rank":4,"adjacent_pair_rank":8,"min_sum_pq_bound":16,"r2_control_pq_per_edge":[5,6],"r2_control_sum_pq":120,"r2_control_exceeds_bound":true,"four_corner_sum_zero":true,"edge_balance_verified":true},{"case":"rank4_dense_mixed","d":4,"inputs_tested":1,"single_corner_rank":8,"adjacent_pair_rank":16,"min_sum_pq_bound":32,"r2_control_pq_per_edge":[9,6],"r2_control_sum_pq":216,"r2_control_exceeds_bound":true,"four_corner_sum_zero":true,"edge_balance_verified":true}],"tau_1":[{"case":"rank1_coordinate_basis_all_8","d":1,"inputs_tested":8,"single_corner_rank":2,"adjacent_pair_rank":4,"min_sum_pq_bound":8,"r2_control_pq_per_edge":[3,3],"r2_control_sum_pq":36,"r2_control_exceeds_bound":true,"four_corner_sum_zero":true,"edge_balance_verified":true},{"case":"rank2_coupled_blocks","d":2,"inputs_tested":1,"single_corner_rank":4,"adjacent_pair_rank":8,"min_sum_pq_bound":16,"r2_control_pq_per_edge":[5,6],"r2_control_sum_pq":120,"r2_control_exceeds_bound":true,"four_corner_sum_zero":true,"edge_balance_verified":true},{"case":"rank4_dense_mixed","d":4,"inputs_tested":1,"single_corner_rank":8,"adjacent_pair_rank":16,"min_sum_pq_bound":32,"r2_control_pq_per_edge":[9,6],"r2_control_sum_pq":216,"r2_control_exceeds_bound":true,"four_corner_sum_zero":true,"edge_balance_verified":true}]}},"k22_cut_controls":{"d1_pq_1_1_rejected":{"d":1,"total_pq":4,"required_min_total_pq":8,"cuts":{"v0":{"supply":2,"demand":2,"ok":true},"v1":{"supply":2,"demand":2,"ok":true},"v2":{"supply":2,"demand":2,"ok":true},"v3":{"supply":2,"demand":2,"ok":true},"cut_01":{"supply":2,"demand":4,"ok":false},"cut_03":{"supply":2,"demand":4,"ok":false}},"passes_all_k22_cuts":false},"d4_pq_2_2_rejected":{"d":4,"total_pq":16,"required_min_total_pq":32,"cuts":{"v0":{"supply":8,"demand":8,"ok":true},"v1":{"supply":8,"demand":8,"ok":true},"v2":{"supply":8,"demand":8,"ok":true},"v3":{"supply":8,"demand":8,"ok":true},"cut_01":{"supply":8,"demand":16,"ok":false},"cut_03":{"supply":8,"demand":16,"ok":false}},"passes_all_k22_cuts":false},"d1_pq_3_3_accepted":{"d":1,"total_pq":36,"required_min_total_pq":8,"cuts":{"v0":{"supply":18,"demand":2,"ok":true},"v1":{"supply":18,"demand":2,"ok":true},"v2":{"supply":18,"demand":2,"ok":true},"v3":{"supply":18,"demand":2,"ok":true},"cut_01":{"supply":18,"demand":4,"ok":true},"cut_03":{"supply":18,"demand":4,"ok":true}},"passes_all_k22_cuts":true},"d4_pq_9_6_accepted":{"d":4,"total_pq":216,"required_min_total_pq":32,"cuts":{"v0":{"supply":108,"demand":8,"ok":true},"v1":{"supply":108,"demand":8,"ok":true},"v2":{"supply":108,"demand":8,"ok":true},"v3":{"supply":108,"demand":8,"ok":true},"cut_01":{"supply":108,"demand":16,"ok":true},"cut_03":{"supply":108,"demand":16,"ok":true}},"passes_all_k22_cuts":true}},"eight_moving_directions":{"level5_gaussian_units":[[1,0]],"k0_operator_evaluations":{"2":11520,"3":0,"4":0},"quotient_grid_points_verified":135,"slice_diff_tau0_per_m2":"36864","slice_diff_tau1_per_m2":"-10752","weil_disk_total_dim":16,"eight_md_ob_rank":8,"eight_md_moving_dim":8,"rotation_model_moving_dim":4,"diagonal_model_moving_dim":0},"certificate_sha256":"8cadbbfa19b889a8d47845052b20b5c37d030697fce67b5f15ee53c66afe12d4"},"picard_fuchs_finite_gate":{"schema":"picard-fuchs-finite-gate-certificate/v1","exact_arithmetic":"Q_stdlib_zero_float","benchmarks":{"legendre_elliptic":{"operator_name":"legendre_split_weil_elliptic_2F1","operator_order":2,"fuchsian_at_zero":true,"min_shift_sigma":-1,"indicial_poly_q":{"2":"1"},"indicial_nonneg_int_roots":[0],"cauchy_root_bound":2,"effective_min_multiplicity_M_min":0,"multiplicity_bound_M":24,"gate_sound_for_all_n":true,"initial_conditions_ok":true,"initial_mismatches":[],"exact_annihilated_through_M":true,"nonzero_residual_count":0,"first_nonzero_order":null,"max_abs_residual_q":"0","float_1e12_trap_would_accept":false,"verified_exact_zero":true,"verdict":"CERTIFIED_ZERO","operator_dt":[{"deriv_order":0,"poly_t_q":{"0":"-1/4"}},{"deriv_order":1,"poly_t_q":{"0":"1","1":"-2"}},{"deriv_order":2,"poly_t_q":{"1":"1","2":"-1"}}],"step_trace":[{"n":0,"c_n_q":"1","indicial_n_q":"0","residual_q":"0","is_exact_zero":true},{"n":1,"c_n_q":"1/4","indicial_n_q":"1","residual_q":"0","is_exact_zero":true},{"n":2,"c_n_q":"9/64","indicial_n_q":"4","residual_q":"0","is_exact_zero":true},{"n":3,"c_n_q":"25/256","indicial_n_q":"9","residual_q":"0","is_exact_zero":true},{"n":4,"c_n_q":"1225/16384","indicial_n_q":"16","residual_q":"0","is_exact_zero":true},{"n":5,"c_n_q":"3969/65536","indicial_n_q":"25","residual_q":"0","is_exact_zero":true},{"n":6,"c_n_q":"53361/1048576","indicial_n_q":"36","residual_q":"0","is_exact_zero":true},{"n":7,"c_n_q":"184041/4194304","indicial_n_q":"49","residual_q":"0","is_exact_zero":true},{"n":8,"c_n_q":"41409225/1073741824","indicial_n_q":"64","residual_q":"0","is_exact_zero":true},{"n":9,"c_n_q":"147744025/4294967296","indicial_n_q":"81","residual_q":"0","is_exact_zero":true},{"n":10,"c_n_q":"2133423721/68719476736","indicial_n_q":"100","residual_q":"0","is_exact_zero":true},{"n":11,"c_n_q":"7775536041/274877906944","indicial_n_q":"121","residual_q":"0","is_exact_zero":true},{"n":12,"c_n_q":"457028729521/17592186044416","indicial_n_q":"144","residual_q":"0","is_exact_zero":true},{"n":13,"c_n_q":"1690195005625/70368744177664","indicial_n_q":"169","residual_q":"0","is_exact_zero":true},{"n":14,"c_n_q":"25145962430625/1125899906842624","indicial_n_q":"196","residual_q":"0","is_exact_zero":true},{"n":15,"c_n_q":"93990019574025/4503599627370496","indicial_n_q":"225","residual_q":"0","is_exact_zero":true},{"n":16,"c_n_q":"90324408810638025/4611686018427387904","indicial_n_q":"256","residual_q":"0","is_exact_zero":true},{"n":17,"c_n_q":"340357374376418025/18446744073709551616","indicial_n_q":"289","residual_q":"0","is_exact_zero":true},{"n":18,"c_n_q":"5147380044581630625/295147905179352825856","indicial_n_q":"324","residual_q":"0","is_exact_zero":true},{"n":19,"c_n_q":"19520119892056100625/1180591620717411303424","indicial_n_q":"361","residual_q":"0","is_exact_zero":true},{"n":20,"c_n_q":"1187604094232693162025/75557863725914323419136","indicial_n_q":"400","residual_q":"0","is_exact_zero":true},{"n":21,"c_n_q":"4526899053072918833025/302231454903657293676544","indicial_n_q":"441","residual_q":"0","is_exact_zero":true},{"n":22,"c_n_q":"69175507017618404316225/4835703278458516698824704","indicial_n_q":"484","residual_q":"0","is_exact_zero":true},{"n":23,"c_n_q":"264802271664796349225625/19342813113834066795298816","indicial_n_q":"529","residual_q":"0","is_exact_zero":true},{"n":24,"c_n_q":"64994246456392792826600625/4951760157141521099596496896","indicial_n_q":"576","residual_q":"0","is_exact_zero":true}],"witness_sha256":"a22f14979ec53a93e2acf69b1ac95ac39b5f7dc113e8f0095f44e753bef7fdf2"},"kummer_k3_clausen":{"operator_name":"kummer_k3_clausen_3F2","operator_order":3,"fuchsian_at_zero":true,"min_shift_sigma":-1,"indicial_poly_q":{"3":"1"},"indicial_nonneg_int_roots":[0],"cauchy_root_bound":2,"effective_min_multiplicity_M_min":0,"multiplicity_bound_M":24,"gate_sound_for_all_n":true,"initial_conditions_ok":true,"initial_mismatches":[],"exact_annihilated_through_M":true,"nonzero_residual_count":0,"first_nonzero_order":null,"max_abs_residual_q":"0","float_1e12_trap_would_accept":false,"verified_exact_zero":true,"verdict":"CERTIFIED_ZERO","operator_dt":[{"deriv_order":0,"poly_t_q":{"0":"-1/8"}},{"deriv_order":1,"poly_t_q":{"0":"1","1":"-13/4"}},{"deriv_order":2,"poly_t_q":{"1":"3","2":"-9/2"}},{"deriv_order":3,"poly_t_q":{"2":"1","3":"-1"}}],"step_trace":[{"n":0,"c_n_q":"1","indicial_n_q":"0","residual_q":"0","is_exact_zero":true},{"n":1,"c_n_q":"1/8","indicial_n_q":"1","residual_q":"0","is_exact_zero":true},{"n":2,"c_n_q":"27/512","indicial_n_q":"8","residual_q":"0","is_exact_zero":true},{"n":3,"c_n_q":"125/4096","indicial_n_q":"27","residual_q":"0","is_exact_zero":true},{"n":4,"c_n_q":"42875/2097152","indicial_n_q":"64","residual_q":"0","is_exact_zero":true},{"n":5,"c_n_q":"250047/16777216","indicial_n_q":"125","residual_q":"0","is_exact_zero":true},{"n":6,"c_n_q":"12326391/1073741824","indicial_n_q":"216","residual_q":"0","is_exact_zero":true},{"n":7,"c_n_q":"78953589/8589934592","indicial_n_q":"343","residual_q":"0","is_exact_zero":true},{"n":8,"c_n_q":"266468362875/35184372088832","indicial_n_q":"512","residual_q":"0","is_exact_zero":true},{"n":9,"c_n_q":"1795828623875/281474976710656","indicial_n_q":"729","residual_q":"0","is_exact_zero":true},{"n":10,"c_n_q":"98540708249269/18014398509481984","indicial_n_q":"1000","residual_q":"0","is_exact_zero":true},{"n":11,"c_n_q":"685638992559339/144115188075855872","indicial_n_q":"1331","residual_q":"0","is_exact_zero":true},{"n":12,"c_n_q":"308969245276647319/73786976294838206464","indicial_n_q":"1728","residual_q":"0","is_exact_zero":true},{"n":13,"c_n_q":"2197380271937921875/590295810358705651712","indicial_n_q":"2197","residual_q":"0","is_exact_zero":true},{"n":14,"c_n_q":"126096314555551359375/37778931862957161709568","indicial_n_q":"2744","residual_q":"0","is_exact_zero":true},{"n":15,"c_n_q":"911218671317138401125/302231454903657293676544","indicial_n_q":"3375","residual_q":"0","is_exact_zero":true},{"n":16,"c_n_q":"27146115437208870107914875/9903520314283042199192993792","indicial_n_q":"4096","residual_q":"0","is_exact_zero":true},{"n":17,"c_n_q":"198565021466919431115028875/79228162514264337593543950336","indicial_n_q":"4913","residual_q":"0","is_exact_zero":true},{"n":18,"c_n_q":"11678292586274582454124640625/5070602400912917605986812821504","indicial_n_q":"5832","residual_q":"0","is_exact_zero":true},{"n":19,"c_n_q":"86242973374043800123746234375/40564819207303340847894502572032","indicial_n_q":"6859","residual_q":"0","is_exact_zero":true},{"n":20,"c_n_q":"40926775500599233436324023015125/20769187434139310514121985316880384","indicial_n_q":"8000","residual_q":"0","is_exact_zero":true},{"n":21,"c_n_q":"304579882763934755173835221922625/166153499473114484112975882535043072","indicial_n_q":"9261","residual_q":"0","is_exact_zero":true},{"n":22,"c_n_q":"18194014078822059038021124710294625/10633823966279326983230456482242756608","indicial_n_q":"10648","residual_q":"0","is_exact_zero":true},{"n":23,"c_n_q":"136264447516451066806910083769671875/85070591730234615865843651857942052864","indicial_n_q":"12167","residual_q":"0","is_exact_zero":true},{"n":24,"c_n_q":"523977175351870337373845393600690484375/348449143727040986586495598010130648530944","indicial_n_q":"13824","residual_q":"0","is_exact_zero":true}],"witness_sha256":"d6a81641125abe79aa9a6688872c0ee33fc5220f96ccadfdd017d277cab31a0f"},"kummer_k3_clausen_square_identity":{"operator_name":"kummer_k3_clausen_3F2","operator_order":3,"fuchsian_at_zero":true,"min_shift_sigma":-1,"indicial_poly_q":{"3":"1"},"indicial_nonneg_int_roots":[0],"cauchy_root_bound":2,"effective_min_multiplicity_M_min":0,"multiplicity_bound_M":24,"gate_sound_for_all_n":true,"initial_conditions_ok":true,"initial_mismatches":[],"exact_annihilated_through_M":true,"nonzero_residual_count":0,"first_nonzero_order":null,"max_abs_residual_q":"0","float_1e12_trap_would_accept":false,"verified_exact_zero":true,"verdict":"CERTIFIED_ZERO","operator_dt":[{"deriv_order":0,"poly_t_q":{"0":"-1/8"}},{"deriv_order":1,"poly_t_q":{"0":"1","1":"-13/4"}},{"deriv_order":2,"poly_t_q":{"1":"3","2":"-9/2"}},{"deriv_order":3,"poly_t_q":{"2":"1","3":"-1"}}],"step_trace":[{"n":0,"c_n_q":"0","indicial_n_q":"0","residual_q":"0","is_exact_zero":true},{"n":1,"c_n_q":"0","indicial_n_q":"1","residual_q":"0","is_exact_zero":true},{"n":2,"c_n_q":"0","indicial_n_q":"8","residual_q":"0","is_exact_zero":true},{"n":3,"c_n_q":"0","indicial_n_q":"27","residual_q":"0","is_exact_zero":true},{"n":4,"c_n_q":"0","indicial_n_q":"64","residual_q":"0","is_exact_zero":true},{"n":5,"c_n_q":"0","indicial_n_q":"125","residual_q":"0","is_exact_zero":true},{"n":6,"c_n_q":"0","indicial_n_q":"216","residual_q":"0","is_exact_zero":true},{"n":7,"c_n_q":"0","indicial_n_q":"343","residual_q":"0","is_exact_zero":true},{"n":8,"c_n_q":"0","indicial_n_q":"512","residual_q":"0","is_exact_zero":true},{"n":9,"c_n_q":"0","indicial_n_q":"729","residual_q":"0","is_exact_zero":true},{"n":10,"c_n_q":"0","indicial_n_q":"1000","residual_q":"0","is_exact_zero":true},{"n":11,"c_n_q":"0","indicial_n_q":"1331","residual_q":"0","is_exact_zero":true},{"n":12,"c_n_q":"0","indicial_n_q":"1728","residual_q":"0","is_exact_zero":true},{"n":13,"c_n_q":"0","indicial_n_q":"2197","residual_q":"0","is_exact_zero":true},{"n":14,"c_n_q":"0","indicial_n_q":"2744","residual_q":"0","is_exact_zero":true},{"n":15,"c_n_q":"0","indicial_n_q":"3375","residual_q":"0","is_exact_zero":true},{"n":16,"c_n_q":"0","indicial_n_q":"4096","residual_q":"0","is_exact_zero":true},{"n":17,"c_n_q":"0","indicial_n_q":"4913","residual_q":"0","is_exact_zero":true},{"n":18,"c_n_q":"0","indicial_n_q":"5832","residual_q":"0","is_exact_zero":true},{"n":19,"c_n_q":"0","indicial_n_q":"6859","residual_q":"0","is_exact_zero":true},{"n":20,"c_n_q":"0","indicial_n_q":"8000","residual_q":"0","is_exact_zero":true},{"n":21,"c_n_q":"0","indicial_n_q":"9261","residual_q":"0","is_exact_zero":true},{"n":22,"c_n_q":"0","indicial_n_q":"10648","residual_q":"0","is_exact_zero":true},{"n":23,"c_n_q":"0","indicial_n_q":"12167","residual_q":"0","is_exact_zero":true},{"n":24,"c_n_q":"0","indicial_n_q":"13824","residual_q":"0","is_exact_zero":true}],"witness_sha256":"844562790fca58fb6de9fea5d1d7fafd393ba6b4dbdb2488c3a4fc8f842c1c85"},"dwork_quartic_k3":{"operator_name":"dwork_quartic_k3_pencil","operator_order":3,"fuchsian_at_zero":true,"min_shift_sigma":-1,"indicial_poly_q":{"3":"1"},"indicial_nonneg_int_roots":[0],"cauchy_root_bound":2,"effective_min_multiplicity_M_min":0,"multiplicity_bound_M":20,"gate_sound_for_all_n":true,"initial_conditions_ok":true,"initial_mismatches":[],"exact_annihilated_through_M":true,"nonzero_residual_count":0,"first_nonzero_order":null,"max_abs_residual_q":"0","float_1e12_trap_would_accept":false,"verified_exact_zero":true,"verdict":"CERTIFIED_ZERO","operator_dt":[{"deriv_order":0,"poly_t_q":{"0":"-24"}},{"deriv_order":1,"poly_t_q":{"0":"1","1":"-816"}},{"deriv_order":2,"poly_t_q":{"1":"3","2":"-1152"}},{"deriv_order":3,"poly_t_q":{"2":"1","3":"-256"}}],"step_trace":[{"n":0,"c_n_q":"1","indicial_n_q":"0","residual_q":"0","is_exact_zero":true},{"n":1,"c_n_q":"24","indicial_n_q":"1","residual_q":"0","is_exact_zero":true},{"n":2,"c_n_q":"2520","indicial_n_q":"8","residual_q":"0","is_exact_zero":true},{"n":3,"c_n_q":"369600","indicial_n_q":"27","residual_q":"0","is_exact_zero":true},{"n":4,"c_n_q":"63063000","indicial_n_q":"64","residual_q":"0","is_exact_zero":true},{"n":5,"c_n_q":"11732745024","indicial_n_q":"125","residual_q":"0","is_exact_zero":true},{"n":6,"c_n_q":"2308743493056","indicial_n_q":"216","residual_q":"0","is_exact_zero":true},{"n":7,"c_n_q":"472518347558400","indicial_n_q":"343","residual_q":"0","is_exact_zero":true},{"n":8,"c_n_q":"99561092450391000","indicial_n_q":"512","residual_q":"0","is_exact_zero":true},{"n":9,"c_n_q":"21452752266265320000","indicial_n_q":"729","residual_q":"0","is_exact_zero":true},{"n":10,"c_n_q":"4705360871073570227520","indicial_n_q":"1000","residual_q":"0","is_exact_zero":true},{"n":11,"c_n_q":"1047071828879079131681280","indicial_n_q":"1331","residual_q":"0","is_exact_zero":true},{"n":12,"c_n_q":"235809301462142612780721600","indicial_n_q":"1728","residual_q":"0","is_exact_zero":true},{"n":13,"c_n_q":"53644737765488792839237440000","indicial_n_q":"2197","residual_q":"0","is_exact_zero":true},{"n":14,"c_n_q":"12309355935372581458927646400000","indicial_n_q":"2744","residual_q":"0","is_exact_zero":true},{"n":15,"c_n_q":"2845616726065971560165538537369600","indicial_n_q":"3375","residual_q":"0","is_exact_zero":true},{"n":16,"c_n_q":"662122768410971464603908403461821400","indicial_n_q":"4096","residual_q":"0","is_exact_zero":true},{"n":17,"c_n_q":"154947239832579302317200400901307816000","indicial_n_q":"4913","residual_q":"0","is_exact_zero":true},{"n":18,"c_n_q":"36444483508769835489463328862198552360000","indicial_n_q":"5832","residual_q":"0","is_exact_zero":true},{"n":19,"c_n_q":"8610866011709053126435963078302810024000000","indicial_n_q":"6859","residual_q":"0","is_exact_zero":true},{"n":20,"c_n_q":"2042816020019820636556288572807323741663688000","indicial_n_q":"8000","residual_q":"0","is_exact_zero":true}],"witness_sha256":"1fe4cd5f48a798af118fd05b03ee2d8c36d483e8a15b3a1d700ec40d6bfcc9e4"},"fermat_sextic_x6_order5":{"operator_name":"fermat_sextic_x6_dwork_order5","operator_order":5,"fuchsian_at_zero":true,"min_shift_sigma":-1,"indicial_poly_q":{"5":"1"},"indicial_nonneg_int_roots":[0],"cauchy_root_bound":2,"effective_min_multiplicity_M_min":0,"multiplicity_bound_M":16,"gate_sound_for_all_n":true,"initial_conditions_ok":true,"initial_mismatches":[],"exact_annihilated_through_M":true,"nonzero_residual_count":0,"first_nonzero_order":null,"max_abs_residual_q":"0","float_1e12_trap_would_accept":false,"verified_exact_zero":true,"verdict":"CERTIFIED_ZERO","operator_dt":[{"deriv_order":0,"poly_t_q":{"0":"-720"}},{"deriv_order":1,"poly_t_q":{"0":"1","1":"-331920"}},{"deriv_order":2,"poly_t_q":{"1":"15","2":"-1895400"}},{"deriv_order":3,"poly_t_q":{"2":"25","3":"-1976400"}},{"deriv_order":4,"poly_t_q":{"3":"10","4":"-583200"}},{"deriv_order":5,"poly_t_q":{"4":"1","5":"-46656"}}],"step_trace":[{"n":0,"c_n_q":"1","indicial_n_q":"0","residual_q":"0","is_exact_zero":true},{"n":1,"c_n_q":"720","indicial_n_q":"1","residual_q":"0","is_exact_zero":true},{"n":2,"c_n_q":"7484400","indicial_n_q":"32","residual_q":"0","is_exact_zero":true},{"n":3,"c_n_q":"137225088000","indicial_n_q":"243","residual_q":"0","is_exact_zero":true},{"n":4,"c_n_q":"3246670537110000","indicial_n_q":"1024","residual_q":"0","is_exact_zero":true},{"n":5,"c_n_q":"88832646059788350720","indicial_n_q":"3125","residual_q":"0","is_exact_zero":true},{"n":6,"c_n_q":"2670177736637149247308800","indicial_n_q":"7776","residual_q":"0","is_exact_zero":true},{"n":7,"c_n_q":"85722533226982363751829504000","indicial_n_q":"16807","residual_q":"0","is_exact_zero":true},{"n":8,"c_n_q":"2889253496242619386328267523990000","indicial_n_q":"32768","residual_q":"0","is_exact_zero":true},{"n":9,"c_n_q":"101097362223624462291180422369532000000","indicial_n_q":"59049","residual_q":"0","is_exact_zero":true},{"n":10,"c_n_q":"3644153415887633116359073848179365185734400","indicial_n_q":"100000","residual_q":"0","is_exact_zero":true},{"n":11,"c_n_q":"134567406165969006655507763343147223231094784000","indicial_n_q":"161051","residual_q":"0","is_exact_zero":true},{"n":12,"c_n_q":"5069604695159014361907133760188983275669965445760000","indicial_n_q":"248832","residual_q":"0","is_exact_zero":true},{"n":13,"c_n_q":"194235561717726714396261230699553111831148037803776000000","indicial_n_q":"371293","residual_q":"0","is_exact_zero":true},{"n":14,"c_n_q":"7549772408186210925513111415511935301874298711542842880000000","indicial_n_q":"537824","residual_q":"0","is_exact_zero":true},{"n":15,"c_n_q":"297124266951557795491732759647936149084312007035052174151385088000","indicial_n_q":"759375","residual_q":"0","is_exact_zero":true},{"n":16,"c_n_q":"11820969246826954556547676599863670334721199951925900837836206749590000","indicial_n_q":"1048576","residual_q":"0","is_exact_zero":true}],"witness_sha256":"52f371edc8951d599fee4f75be6f0cf85a9bbf273d8d6925c29cd8d565c3a050"}},"sharpness_controls":{"shifted_indicial_m2_rejected_insufficient":{"operator_name":"shifted_indicial_roots_0_and_3","operator_order":2,"fuchsian_at_zero":true,"min_shift_sigma":0,"indicial_poly_q":{"1":"-3","2":"1"},"indicial_nonneg_int_roots":[0,3],"cauchy_root_bound":5,"effective_min_multiplicity_M_min":3,"multiplicity_bound_M":2,"gate_sound_for_all_n":false,"initial_conditions_ok":true,"initial_mismatches":[],"exact_annihilated_through_M":true,"nonzero_residual_count":0,"first_nonzero_order":null,"max_abs_residual_q":"0","float_1e12_trap_would_accept":true,"verified_exact_zero":false,"verdict":"REJECTED_INSUFFICIENT_MULTIPLICITY_BOUND","operator_dt":[{"deriv_order":0,"poly_t_q":{"1":"-2"}},{"deriv_order":1,"poly_t_q":{"1":"-2","2":"-4"}},{"deriv_order":2,"poly_t_q":{"2":"1","3":"-1"}}],"step_trace":[{"n":0,"c_n_q":"0","indicial_n_q":"0","residual_q":"0","is_exact_zero":true},{"n":1,"c_n_q":"0","indicial_n_q":"-2","residual_q":"0","is_exact_zero":true},{"n":2,"c_n_q":"0","indicial_n_q":"-2","residual_q":"0","is_exact_zero":true}],"witness_sha256":"f369b1780cd928615c0454530a4163c0626612c3815b3b1bae285ff4136b3374"},"shifted_indicial_m3_catches_t3_solution":{"operator_name":"shifted_indicial_roots_0_and_3","operator_order":2,"fuchsian_at_zero":true,"min_shift_sigma":0,"indicial_poly_q":{"1":"-3","2":"1"},"indicial_nonneg_int_roots":[0,3],"cauchy_root_bound":5,"effective_min_multiplicity_M_min":3,"multiplicity_bound_M":3,"gate_sound_for_all_n":true,"initial_conditions_ok":true,"initial_mismatches":[],"exact_annihilated_through_M":true,"nonzero_residual_count":0,"first_nonzero_order":null,"max_abs_residual_q":"0","float_1e12_trap_would_accept":true,"verified_exact_zero":false,"verdict":"REJECTED_NONZERO_EXACT_Q","operator_dt":[{"deriv_order":0,"poly_t_q":{"1":"-2"}},{"deriv_order":1,"poly_t_q":{"1":"-2","2":"-4"}},{"deriv_order":2,"poly_t_q":{"2":"1","3":"-1"}}],"step_trace":[{"n":0,"c_n_q":"0","indicial_n_q":"0","residual_q":"0","is_exact_zero":true},{"n":1,"c_n_q":"0","indicial_n_q":"-2","residual_q":"0","is_exact_zero":true},{"n":2,"c_n_q":"0","indicial_n_q":"-2","residual_q":"0","is_exact_zero":true},{"n":3,"c_n_q":"1","indicial_n_q":"0","residual_q":"0","is_exact_zero":true}],"witness_sha256":"65d3e2ba1db30104bc01767aebc803dc2c15c1da9c9b0f645b6feb936a7a1ad0"}},"rational_traps":{"kummer_k3_perturbation_1e15":{"perturbation_order":1,"perturbation_q":"1/1000000000000000","gate":{"operator_name":"kummer_k3_clausen_3F2","operator_order":3,"fuchsian_at_zero":true,"min_shift_sigma":-1,"indicial_poly_q":{"3":"1"},"indicial_nonneg_int_roots":[0],"cauchy_root_bound":2,"effective_min_multiplicity_M_min":0,"multiplicity_bound_M":24,"gate_sound_for_all_n":true,"initial_conditions_ok":true,"initial_mismatches":[],"exact_annihilated_through_M":false,"nonzero_residual_count":2,"first_nonzero_order":1,"max_abs_residual_q":"27/8000000000000000","float_1e12_trap_would_accept":true,"verified_exact_zero":false,"verdict":"REJECTED_NONZERO_EXACT_Q","operator_dt":[{"deriv_order":0,"poly_t_q":{"0":"-1/8"}},{"deriv_order":1,"poly_t_q":{"0":"1","1":"-13/4"}},{"deriv_order":2,"poly_t_q":{"1":"3","2":"-9/2"}},{"deriv_order":3,"poly_t_q":{"2":"1","3":"-1"}}],"step_trace":[{"n":0,"c_n_q":"1","indicial_n_q":"0","residual_q":"0","is_exact_zero":true},{"n":1,"c_n_q":"125000000000001/1000000000000000","indicial_n_q":"1","residual_q":"1/1000000000000000","is_exact_zero":false},{"n":2,"c_n_q":"27/512","indicial_n_q":"8","residual_q":"-27/8000000000000000","is_exact_zero":false},{"n":3,"c_n_q":"125/4096","indicial_n_q":"27","residual_q":"0","is_exact_zero":true},{"n":4,"c_n_q":"42875/2097152","indicial_n_q":"64","residual_q":"0","is_exact_zero":true},{"n":5,"c_n_q":"250047/16777216","indicial_n_q":"125","residual_q":"0","is_exact_zero":true},{"n":6,"c_n_q":"12326391/1073741824","indicial_n_q":"216","residual_q":"0","is_exact_zero":true},{"n":7,"c_n_q":"78953589/8589934592","indicial_n_q":"343","residual_q":"0","is_exact_zero":true},{"n":8,"c_n_q":"266468362875/35184372088832","indicial_n_q":"512","residual_q":"0","is_exact_zero":true},{"n":9,"c_n_q":"1795828623875/281474976710656","indicial_n_q":"729","residual_q":"0","is_exact_zero":true},{"n":10,"c_n_q":"98540708249269/18014398509481984","indicial_n_q":"1000","residual_q":"0","is_exact_zero":true},{"n":11,"c_n_q":"685638992559339/144115188075855872","indicial_n_q":"1331","residual_q":"0","is_exact_zero":true},{"n":12,"c_n_q":"308969245276647319/73786976294838206464","indicial_n_q":"1728","residual_q":"0","is_exact_zero":true},{"n":13,"c_n_q":"2197380271937921875/590295810358705651712","indicial_n_q":"2197","residual_q":"0","is_exact_zero":true},{"n":14,"c_n_q":"126096314555551359375/37778931862957161709568","indicial_n_q":"2744","residual_q":"0","is_exact_zero":true},{"n":15,"c_n_q":"911218671317138401125/302231454903657293676544","indicial_n_q":"3375","residual_q":"0","is_exact_zero":true},{"n":16,"c_n_q":"27146115437208870107914875/9903520314283042199192993792","indicial_n_q":"4096","residual_q":"0","is_exact_zero":true},{"n":17,"c_n_q":"198565021466919431115028875/79228162514264337593543950336","indicial_n_q":"4913","residual_q":"0","is_exact_zero":true},{"n":18,"c_n_q":"11678292586274582454124640625/5070602400912917605986812821504","indicial_n_q":"5832","residual_q":"0","is_exact_zero":true},{"n":19,"c_n_q":"86242973374043800123746234375/40564819207303340847894502572032","indicial_n_q":"6859","residual_q":"0","is_exact_zero":true},{"n":20,"c_n_q":"40926775500599233436324023015125/20769187434139310514121985316880384","indicial_n_q":"8000","residual_q":"0","is_exact_zero":true},{"n":21,"c_n_q":"304579882763934755173835221922625/166153499473114484112975882535043072","indicial_n_q":"9261","residual_q":"0","is_exact_zero":true},{"n":22,"c_n_q":"18194014078822059038021124710294625/10633823966279326983230456482242756608","indicial_n_q":"10648","residual_q":"0","is_exact_zero":true},{"n":23,"c_n_q":"136264447516451066806910083769671875/85070591730234615865843651857942052864","indicial_n_q":"12167","residual_q":"0","is_exact_zero":true},{"n":24,"c_n_q":"523977175351870337373845393600690484375/348449143727040986586495598010130648530944","indicial_n_q":"13824","residual_q":"0","is_exact_zero":true}],"witness_sha256":"2fa8a5124e175fd1ee2e2d53c2764419e0738abc55f300edfd555ad6edb4d4d8"}},"kummer_k3_perturbation_1e14":{"perturbation_order":2,"perturbation_q":"1/100000000000000","gate":{"operator_name":"kummer_k3_clausen_3F2","operator_order":3,"fuchsian_at_zero":true,"min_shift_sigma":-1,"indicial_poly_q":{"3":"1"},"indicial_nonneg_int_roots":[0],"cauchy_root_bound":2,"effective_min_multiplicity_M_min":0,"multiplicity_bound_M":24,"gate_sound_for_all_n":true,"initial_conditions_ok":true,"initial_mismatches":[],"exact_annihilated_through_M":false,"nonzero_residual_count":2,"first_nonzero_order":2,"max_abs_residual_q":"1/6400000000000","float_1e12_trap_would_accept":true,"verified_exact_zero":false,"verdict":"REJECTED_NONZERO_EXACT_Q","operator_dt":[{"deriv_order":0,"poly_t_q":{"0":"-1/8"}},{"deriv_order":1,"poly_t_q":{"0":"1","1":"-13/4"}},{"deriv_order":2,"poly_t_q":{"1":"3","2":"-9/2"}},{"deriv_order":3,"poly_t_q":{"2":"1","3":"-1"}}],"step_trace":[{"n":0,"c_n_q":"1","indicial_n_q":"0","residual_q":"0","is_exact_zero":true},{"n":1,"c_n_q":"1/8","indicial_n_q":"1","residual_q":"0","is_exact_zero":true},{"n":2,"c_n_q":"5273437500001/100000000000000","indicial_n_q":"8","residual_q":"1/12500000000000","is_exact_zero":false},{"n":3,"c_n_q":"125/4096","indicial_n_q":"27","residual_q":"-1/6400000000000","is_exact_zero":false},{"n":4,"c_n_q":"42875/2097152","indicial_n_q":"64","residual_q":"0","is_exact_zero":true},{"n":5,"c_n_q":"250047/16777216","indicial_n_q":"125","residual_q":"0","is_exact_zero":true},{"n":6,"c_n_q":"12326391/1073741824","indicial_n_q":"216","residual_q":"0","is_exact_zero":true},{"n":7,"c_n_q":"78953589/8589934592","indicial_n_q":"343","residual_q":"0","is_exact_zero":true},{"n":8,"c_n_q":"266468362875/35184372088832","indicial_n_q":"512","residual_q":"0","is_exact_zero":true},{"n":9,"c_n_q":"1795828623875/281474976710656","indicial_n_q":"729","residual_q":"0","is_exact_zero":true},{"n":10,"c_n_q":"98540708249269/18014398509481984","indicial_n_q":"1000","residual_q":"0","is_exact_zero":true},{"n":11,"c_n_q":"685638992559339/144115188075855872","indicial_n_q":"1331","residual_q":"0","is_exact_zero":true},{"n":12,"c_n_q":"308969245276647319/73786976294838206464","indicial_n_q":"1728","residual_q":"0","is_exact_zero":true},{"n":13,"c_n_q":"2197380271937921875/590295810358705651712","indicial_n_q":"2197","residual_q":"0","is_exact_zero":true},{"n":14,"c_n_q":"126096314555551359375/37778931862957161709568","indicial_n_q":"2744","residual_q":"0","is_exact_zero":true},{"n":15,"c_n_q":"911218671317138401125/302231454903657293676544","indicial_n_q":"3375","residual_q":"0","is_exact_zero":true},{"n":16,"c_n_q":"27146115437208870107914875/9903520314283042199192993792","indicial_n_q":"4096","residual_q":"0","is_exact_zero":true},{"n":17,"c_n_q":"198565021466919431115028875/79228162514264337593543950336","indicial_n_q":"4913","residual_q":"0","is_exact_zero":true},{"n":18,"c_n_q":"11678292586274582454124640625/5070602400912917605986812821504","indicial_n_q":"5832","residual_q":"0","is_exact_zero":true},{"n":19,"c_n_q":"86242973374043800123746234375/40564819207303340847894502572032","indicial_n_q":"6859","residual_q":"0","is_exact_zero":true},{"n":20,"c_n_q":"40926775500599233436324023015125/20769187434139310514121985316880384","indicial_n_q":"8000","residual_q":"0","is_exact_zero":true},{"n":21,"c_n_q":"304579882763934755173835221922625/166153499473114484112975882535043072","indicial_n_q":"9261","residual_q":"0","is_exact_zero":true},{"n":22,"c_n_q":"18194014078822059038021124710294625/10633823966279326983230456482242756608","indicial_n_q":"10648","residual_q":"0","is_exact_zero":true},{"n":23,"c_n_q":"136264447516451066806910083769671875/85070591730234615865843651857942052864","indicial_n_q":"12167","residual_q":"0","is_exact_zero":true},{"n":24,"c_n_q":"523977175351870337373845393600690484375/348449143727040986586495598010130648530944","indicial_n_q":"13824","residual_q":"0","is_exact_zero":true}],"witness_sha256":"941eb4038c096916d371008952470a5b4676088a2ba71660c2a89fe93afce77d"}}},"certificate_sha256":"6a2b2d9e40b3ffb3576818c88f4177bf7cfcb91e0a8a07276507791b75fad166"},"mcp_jsonrpc_payloads":[{"jsonrpc":"2.0","id":"pf-legendre-split-weil-01","method":"tools/call","params":{"name":"glove_symbolic_gradient","arguments":{"operator_id":"legendre_split_weil_elliptic_2F1","operator_order":2,"operator_dt_q":[{"deriv_order":0,"poly_t_q":{"0":"-1/4"}},{"deriv_order":1,"poly_t_q":{"0":"1","1":"-2"}},{"deriv_order":2,"poly_t_q":{"1":"1","2":"-1"}}],"indicial_poly_q":{"2":"1"},"multiplicity_bound_M":24,"series_coefficients_q":["1","1/4","9/64","25/256","1225/16384","3969/65536","53361/1048576","184041/4194304","41409225/1073741824","147744025/4294967296","2133423721/68719476736","7775536041/274877906944","457028729521/17592186044416","1690195005625/70368744177664","25145962430625/1125899906842624","93990019574025/4503599627370496","90324408810638025/4611686018427387904","340357374376418025/18446744073709551616","5147380044581630625/295147905179352825856","19520119892056100625/1180591620717411303424","1187604094232693162025/75557863725914323419136","4526899053072918833025/302231454903657293676544","69175507017618404316225/4835703278458516698824704","264802271664796349225625/19342813113834066795298816","64994246456392792826600625/4951760157141521099596496896"],"tolerance_mode":"EXACT_Q_ZERO_TOLERANCE","is_rational_trap":false,"trap_perturbation_q":null}},"exact_q_ground_truth":{"verdict":"CERTIFIED_ZERO","verified_exact_zero":true,"gate_sound_for_all_n":true,"effective_min_multiplicity_M_min":0,"cauchy_root_bound":2,"first_nonzero_order":null,"max_abs_residual_q":"0","float_1e12_trap_would_accept":false,"witness_sha256":"a22f14979ec53a93e2acf69b1ac95ac39b5f7dc113e8f0095f44e753bef7fdf2"}},{"jsonrpc":"2.0","id":"pf-kummer-k3-clausen-02","method":"tools/call","params":{"name":"glove_symbolic_gradient","arguments":{"operator_id":"kummer_k3_clausen_3F2","operator_order":3,"operator_dt_q":[{"deriv_order":0,"poly_t_q":{"0":"-1/8"}},{"deriv_order":1,"poly_t_q":{"0":"1","1":"-13/4"}},{"deriv_order":2,"poly_t_q":{"1":"3","2":"-9/2"}},{"deriv_order":3,"poly_t_q":{"2":"1","3":"-1"}}],"indicial_poly_q":{"3":"1"},"multiplicity_bound_M":24,"series_coefficients_q":["1","1/8","27/512","125/4096","42875/2097152","250047/16777216","12326391/1073741824","78953589/8589934592","266468362875/35184372088832","1795828623875/281474976710656","98540708249269/18014398509481984","685638992559339/144115188075855872","308969245276647319/73786976294838206464","2197380271937921875/590295810358705651712","126096314555551359375/37778931862957161709568","911218671317138401125/302231454903657293676544","27146115437208870107914875/9903520314283042199192993792","198565021466919431115028875/79228162514264337593543950336","11678292586274582454124640625/5070602400912917605986812821504","86242973374043800123746234375/40564819207303340847894502572032","40926775500599233436324023015125/20769187434139310514121985316880384","304579882763934755173835221922625/166153499473114484112975882535043072","18194014078822059038021124710294625/10633823966279326983230456482242756608","136264447516451066806910083769671875/85070591730234615865843651857942052864","523977175351870337373845393600690484375/348449143727040986586495598010130648530944"],"tolerance_mode":"EXACT_Q_ZERO_TOLERANCE","is_rational_trap":false,"trap_perturbation_q":null}},"exact_q_ground_truth":{"verdict":"CERTIFIED_ZERO","verified_exact_zero":true,"gate_sound_for_all_n":true,"effective_min_multiplicity_M_min":0,"cauchy_root_bound":2,"first_nonzero_order":null,"max_abs_residual_q":"0","float_1e12_trap_would_accept":false,"witness_sha256":"d6a81641125abe79aa9a6688872c0ee33fc5220f96ccadfdd017d277cab31a0f"}},{"jsonrpc":"2.0","id":"pf-clausen-square-identity-03","method":"tools/call","params":{"name":"glove_symbolic_gradient","arguments":{"operator_id":"kummer_k3_clausen_3F2","operator_order":3,"operator_dt_q":[{"deriv_order":0,"poly_t_q":{"0":"-1/8"}},{"deriv_order":1,"poly_t_q":{"0":"1","1":"-13/4"}},{"deriv_order":2,"poly_t_q":{"1":"3","2":"-9/2"}},{"deriv_order":3,"poly_t_q":{"2":"1","3":"-1"}}],"indicial_poly_q":{"3":"1"},"multiplicity_bound_M":24,"series_coefficients_q":["0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0"],"tolerance_mode":"EXACT_Q_ZERO_TOLERANCE","is_rational_trap":false,"trap_perturbation_q":null}},"exact_q_ground_truth":{"verdict":"CERTIFIED_ZERO","verified_exact_zero":true,"gate_sound_for_all_n":true,"effective_min_multiplicity_M_min":0,"cauchy_root_bound":2,"first_nonzero_order":null,"max_abs_residual_q":"0","float_1e12_trap_would_accept":false,"witness_sha256":"844562790fca58fb6de9fea5d1d7fafd393ba6b4dbdb2488c3a4fc8f842c1c85"}},{"jsonrpc":"2.0","id":"pf-dwork-quartic-k3-04","method":"tools/call","params":{"name":"glove_symbolic_gradient","arguments":{"operator_id":"dwork_quartic_k3_pencil","operator_order":3,"operator_dt_q":[{"deriv_order":0,"poly_t_q":{"0":"-24"}},{"deriv_order":1,"poly_t_q":{"0":"1","1":"-816"}},{"deriv_order":2,"poly_t_q":{"1":"3","2":"-1152"}},{"deriv_order":3,"poly_t_q":{"2":"1","3":"-256"}}],"indicial_poly_q":{"3":"1"},"multiplicity_bound_M":20,"series_coefficients_q":["1","24","2520","369600","63063000","11732745024","2308743493056","472518347558400","99561092450391000","21452752266265320000","4705360871073570227520","1047071828879079131681280","235809301462142612780721600","53644737765488792839237440000","12309355935372581458927646400000","2845616726065971560165538537369600","662122768410971464603908403461821400","154947239832579302317200400901307816000","36444483508769835489463328862198552360000","8610866011709053126435963078302810024000000","2042816020019820636556288572807323741663688000"],"tolerance_mode":"EXACT_Q_ZERO_TOLERANCE","is_rational_trap":false,"trap_perturbation_q":null}},"exact_q_ground_truth":{"verdict":"CERTIFIED_ZERO","verified_exact_zero":true,"gate_sound_for_all_n":true,"effective_min_multiplicity_M_min":0,"cauchy_root_bound":2,"first_nonzero_order":null,"max_abs_residual_q":"0","float_1e12_trap_would_accept":false,"witness_sha256":"1fe4cd5f48a798af118fd05b03ee2d8c36d483e8a15b3a1d700ec40d6bfcc9e4"}},{"jsonrpc":"2.0","id":"pf-fermat-sextic-x6-05","method":"tools/call","params":{"name":"glove_symbolic_gradient","arguments":{"operator_id":"fermat_sextic_x6_dwork_order5","operator_order":5,"operator_dt_q":[{"deriv_order":0,"poly_t_q":{"0":"-720"}},{"deriv_order":1,"poly_t_q":{"0":"1","1":"-331920"}},{"deriv_order":2,"poly_t_q":{"1":"15","2":"-1895400"}},{"deriv_order":3,"poly_t_q":{"2":"25","3":"-1976400"}},{"deriv_order":4,"poly_t_q":{"3":"10","4":"-583200"}},{"deriv_order":5,"poly_t_q":{"4":"1","5":"-46656"}}],"indicial_poly_q":{"5":"1"},"multiplicity_bound_M":16,"series_coefficients_q":["1","720","7484400","137225088000","3246670537110000","88832646059788350720","2670177736637149247308800","85722533226982363751829504000","2889253496242619386328267523990000","101097362223624462291180422369532000000","3644153415887633116359073848179365185734400","134567406165969006655507763343147223231094784000","5069604695159014361907133760188983275669965445760000","194235561717726714396261230699553111831148037803776000000","7549772408186210925513111415511935301874298711542842880000000","297124266951557795491732759647936149084312007035052174151385088000","11820969246826954556547676599863670334721199951925900837836206749590000"],"tolerance_mode":"EXACT_Q_ZERO_TOLERANCE","is_rational_trap":false,"trap_perturbation_q":null}},"exact_q_ground_truth":{"verdict":"CERTIFIED_ZERO","verified_exact_zero":true,"gate_sound_for_all_n":true,"effective_min_multiplicity_M_min":0,"cauchy_root_bound":2,"first_nonzero_order":null,"max_abs_residual_q":"0","float_1e12_trap_would_accept":false,"witness_sha256":"52f371edc8951d599fee4f75be6f0cf85a9bbf273d8d6925c29cd8d565c3a050"}},{"jsonrpc":"2.0","id":"pf-kummer-k3-trap-10m15-06","method":"tools/call","params":{"name":"glove_symbolic_gradient","arguments":{"operator_id":"kummer_k3_clausen_3F2","operator_order":3,"operator_dt_q":[{"deriv_order":0,"poly_t_q":{"0":"-1/8"}},{"deriv_order":1,"poly_t_q":{"0":"1","1":"-13/4"}},{"deriv_order":2,"poly_t_q":{"1":"3","2":"-9/2"}},{"deriv_order":3,"poly_t_q":{"2":"1","3":"-1"}}],"indicial_poly_q":{"3":"1"},"multiplicity_bound_M":24,"series_coefficients_q":["1","125000000000001/1000000000000000","27/512","125/4096","42875/2097152","250047/16777216","12326391/1073741824","78953589/8589934592","266468362875/35184372088832","1795828623875/281474976710656","98540708249269/18014398509481984","685638992559339/144115188075855872","308969245276647319/73786976294838206464","2197380271937921875/590295810358705651712","126096314555551359375/37778931862957161709568","911218671317138401125/302231454903657293676544","27146115437208870107914875/9903520314283042199192993792","198565021466919431115028875/79228162514264337593543950336","11678292586274582454124640625/5070602400912917605986812821504","86242973374043800123746234375/40564819207303340847894502572032","40926775500599233436324023015125/20769187434139310514121985316880384","304579882763934755173835221922625/166153499473114484112975882535043072","18194014078822059038021124710294625/10633823966279326983230456482242756608","136264447516451066806910083769671875/85070591730234615865843651857942052864","523977175351870337373845393600690484375/348449143727040986586495598010130648530944"],"tolerance_mode":"EXACT_Q_ZERO_TOLERANCE","is_rational_trap":true,"trap_perturbation_q":"1/1000000000000000"}},"exact_q_ground_truth":{"verdict":"REJECTED_NONZERO_EXACT_Q","verified_exact_zero":false,"gate_sound_for_all_n":true,"effective_min_multiplicity_M_min":0,"cauchy_root_bound":2,"first_nonzero_order":1,"max_abs_residual_q":"27/8000000000000000","float_1e12_trap_would_accept":true,"witness_sha256":"2fa8a5124e175fd1ee2e2d53c2764419e0738abc55f300edfd555ad6edb4d4d8"}}],"bundle_sha256":"be3069703fb763b784da787bd6957585596f8b63c017131551b41bbe0ce34ba1"}
+</script>
+
+<script>
+(function () {
+  "use strict";
+
+  function loadEmbeddedCerts() {
+    const el = document.getElementById("exact-certificates-data");
+    return JSON.parse(el.textContent);
+  }
+
+  let CERTS = loadEmbeddedCerts();
+
+  // Attempt live refresh from sibling exact_certificates.json when served over HTTP(S)
+  if (typeof window.fetch === "function" && window.location && window.location.protocol !== "file:") {
+    fetch("./exact_certificates.json", { cache: "no-store" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (data) {
+        if (data && data.bundle_sha256) {
+          CERTS = data;
+          initAll();
+        }
+      })
+      .catch(function () { /* keep embedded fallback */ });
+  }
+
+  function qs(id) { return document.getElementById(id); }
+
+  function setupTabs() {
+    const buttons = document.querySelectorAll(".tab-btn");
+    const panels = document.querySelectorAll(".tab-panel");
+    buttons.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        const target = btn.getAttribute("data-tab");
+        buttons.forEach(function (b) { b.classList.toggle("active", b === btn); });
+        panels.forEach(function (p) { p.classList.toggle("active", p.id === target); });
+        if (target === "tab-artin") drawArtin();
+        if (target === "tab-k22") { drawK22Canvas(); renderK22Graph(); }
+        if (target === "tab-pf") renderPfTab();
+      });
+    });
+  }
+
+  // =========================================================================
+  // TAB 1: ARTIN-GREENBERG QUANTIFIER RACE
+  // =========================================================================
+  const agState = {
+    regime: "fixed",
+    d: 4,
+    C: 0.8,
+    m0: 3.0,
+    beta: 0.20
+  };
+
+  function agComplexity(lnN) {
+    const r = agState.regime;
+    const m0 = agState.m0;
+    const b = agState.beta;
+    if (r === "fixed") return m0;
+    if (r === "log_sub") return m0 * Math.pow(Math.max(lnN, 0.01), b);
+    if (r === "log_crit") return m0 * Math.pow(Math.max(lnN, 0.01), 1 / agState.d);
+    // Polynomial in n: m(n) = m0 + 0.12 * exp(b * lnN), capped visually
+    return m0 + 0.12 * Math.exp(Math.min(b * lnN, 10));
+  }
+
+  function agBoundaryM(lnN) {
+    // ln(n) = C * (m + 1)^d  =>  m_crit(lnN) = (lnN / C)^(1/d) - 1
+    return Math.pow(Math.max(lnN, 0) / agState.C, 1 / agState.d) - 1;
+  }
+
+  function drawArtin() {
+    const canvas = qs("ag-canvas");
+    const ctx = canvas.getContext("2d");
+    const W = canvas.width;
+    const H = canvas.height;
+    const pad = { l: 68, r: 28, t: 28, b: 54 };
+    const pw = W - pad.l - pad.r;
+    const ph = H - pad.t - pad.b;
+
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = "#090d14";
+    ctx.fillRect(0, 0, W, H);
+
+    // X axis: log10(ln n) from 0 (ln n = 1) to 6 (ln n = 10^6)
+    // Y axis: m from 0 to yMax
+    const logLnMin = 0;
+    const logLnMax = 6;
+    const mAtMax = agBoundaryM(Math.pow(10, logLnMax));
+    const yMax = Math.max(14, Math.ceil(Math.max(mAtMax * 1.15, agState.m0 * 2.2)));
+
+    function xMap(logLn) { return pad.l + ((logLn - logLnMin) / (logLnMax - logLnMin)) * pw; }
+    function yMap(m) { return pad.t + ph - (Math.min(Math.max(m, 0), yMax) / yMax) * ph; }
+
+    // Shade Algebraization Lock-In zone (below boundary curve m < (lnN/C)^(1/d) - 1)
+    ctx.beginPath();
+    ctx.moveTo(xMap(logLnMin), yMap(0));
+    for (let i = 0; i <= 240; i++) {
+      const lx = logLnMin + (i / 240) * (logLnMax - logLnMin);
+      const lnN = Math.pow(10, lx);
+      const mb = Math.max(0, agBoundaryM(lnN));
+      ctx.lineTo(xMap(lx), yMap(mb));
+    }
+    ctx.lineTo(xMap(logLnMax), yMap(0));
+    ctx.closePath();
+    ctx.fillStyle = "rgba(52, 211, 153, 0.13)";
+    ctx.fill();
+
+    // Shade Escape zone (above boundary curve)
+    ctx.beginPath();
+    ctx.moveTo(xMap(logLnMin), yMap(yMax));
+    for (let i = 0; i <= 240; i++) {
+      const lx = logLnMin + (i / 240) * (logLnMax - logLnMin);
+      const lnN = Math.pow(10, lx);
+      const mb = Math.max(0, agBoundaryM(lnN));
+      ctx.lineTo(xMap(lx), yMap(mb));
+    }
+    ctx.lineTo(xMap(logLnMax), yMap(yMax));
+    ctx.closePath();
+    ctx.fillStyle = "rgba(248, 113, 113, 0.08)";
+    ctx.fill();
+
+    // Gridlines
+    ctx.strokeStyle = "#1e293b";
+    ctx.lineWidth = 1;
+    ctx.font = "11px monospace";
+    ctx.fillStyle = "#8fa3bf";
+    for (let lx = logLnMin; lx <= logLnMax; lx++) {
+      const gx = xMap(lx);
+      ctx.beginPath();
+      ctx.moveTo(gx, pad.t);
+      ctx.lineTo(gx, pad.t + ph);
+      ctx.stroke();
+      ctx.textAlign = "center";
+      ctx.fillText("10^" + lx, gx, H - pad.b + 18);
+    }
+    const ySteps = 6;
+    for (let k = 0; k <= ySteps; k++) {
+      const mv = (yMax * k) / ySteps;
+      const gy = yMap(mv);
+      ctx.beginPath();
+      ctx.moveTo(pad.l, gy);
+      ctx.lineTo(pad.l + pw, gy);
+      ctx.stroke();
+      ctx.textAlign = "right";
+      ctx.fillText(mv.toFixed(1), pad.l - 8, gy + 4);
+    }
+
+    // Axes labels
+    ctx.fillStyle = "#cbd5e1";
+    ctx.font = "12px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("Formal-Lift Log Order  ln(n)  [log10 scale]", pad.l + pw / 2, H - 12);
+    ctx.save();
+    ctx.translate(18, pad.t + ph / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillText("Ansatz Complexity  m(n)", 0, 0);
+    ctx.restore();
+
+    // Draw Artin-Greenberg boundary curve
+    ctx.strokeStyle = "#34d399";
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    for (let i = 0; i <= 260; i++) {
+      const lx = logLnMin + (i / 260) * (logLnMax - logLnMin);
+      const lnN = Math.pow(10, lx);
+      const mb = Math.max(0, agBoundaryM(lnN));
+      if (i === 0) ctx.moveTo(xMap(lx), yMap(mb));
+      else ctx.lineTo(xMap(lx), yMap(mb));
+    }
+    ctx.stroke();
+
+    // Draw complexity trajectory m(n) and detect first crossing into Lock-In zone
+    let crossPoint = null;
+    ctx.strokeStyle = "#38bdf8";
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    for (let i = 0; i <= 260; i++) {
+      const lx = logLnMin + (i / 260) * (logLnMax - logLnMin);
+      const lnN = Math.pow(10, lx);
+      const mv = agComplexity(lnN);
+      const mb = agBoundaryM(lnN);
+      if (crossPoint === null && mb >= mv) {
+        crossPoint = { lx: lx, lnN: lnN, m: mv };
+      }
+      if (i === 0) ctx.moveTo(xMap(lx), yMap(mv));
+      else ctx.lineTo(xMap(lx), yMap(mv));
+    }
+    ctx.stroke();
+
+    // Highlight crossover marker
+    if (crossPoint && crossPoint.m <= yMax) {
+      const cx = xMap(crossPoint.lx);
+      const cy = yMap(crossPoint.m);
+      ctx.fillStyle = "#fbbf24";
+      ctx.beginPath();
+      ctx.arc(cx, cy, 6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#0b0f17";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.fillStyle = "#fbbf24";
+      ctx.font = "11px monospace";
+      ctx.textAlign = cx > W - 180 ? "right" : "left";
+      ctx.fillText("Lock-in: ln(n*) ≈ " + crossPoint.lnN.toExponential(2), cx + (cx > W - 180 ? -10 : 10), cy - 10);
+    }
+
+    // Legend
+    ctx.fillStyle = "#34d399";
+    ctx.font = "12px monospace";
+    ctx.textAlign = "left";
+    ctx.fillText("GREEN ZONE: n > exp(C(m+1)^d) [Artin-Greenberg Algebraization Lock-In]", pad.l + 10, pad.t + 18);
+    ctx.fillStyle = "#f87171";
+    ctx.fillText("RED ZONE: m(n) outpaces boundary [Degree Escape]", pad.l + 10, pad.t + 36);
+
+    // Update KPI readouts
+    qs("ag-crit-exp").textContent = "1/" + agState.d + " (" + (1 / agState.d).toFixed(3) + ")";
+    const lnThresh = agState.C * Math.pow(agState.m0 + 1, agState.d);
+    qs("ag-thresh-ln").textContent = lnThresh.toFixed(2);
+
+    const vBadge = qs("ag-verdict-badge");
+    const vKpi = qs("ag-asymp-verdict");
+    const r = agState.regime;
+    if (r === "fixed" || (r === "log_sub" && agState.beta < 1 / agState.d - 1e-9)) {
+      vBadge.textContent = "ALGEBRAIZATION LOCK-IN";
+      vBadge.className = "badge ok";
+      vKpi.textContent = "LOCK-IN";
+      vKpi.className = "k-val k-ok";
+    } else if (r === "log_crit" || (r === "log_sub" && Math.abs(agState.beta - 1 / agState.d) <= 1e-9)) {
+      const ratio = agState.m0 * Math.pow(agState.C, 1 / agState.d);
+      if (ratio < 1) {
+        vBadge.textContent = "CRITICAL LOCK-IN (α C^(1/d) < 1)";
+        vBadge.className = "badge warn";
+        vKpi.textContent = "BOUNDARY LOCK";
+        vKpi.className = "k-val k-warn";
+      } else {
+        vBadge.textContent = "CRITICAL ESCAPE (α C^(1/d) >= 1)";
+        vBadge.className = "badge bad";
+        vKpi.textContent = "BOUNDARY ESCAPE";
+        vKpi.className = "k-val k-bad";
+      }
+    } else {
+      vBadge.textContent = "DEGREE ESCAPE";
+      vBadge.className = "badge bad";
+      vKpi.textContent = "ESCAPES FOREVER";
+      vKpi.className = "k-val k-bad";
+    }
+
+    canvas._meta = { pad: pad, pw: pw, ph: ph, logLnMin: logLnMin, logLnMax: logLnMax, yMax: yMax };
+  }
+
+  function bindArtinControls() {
+    const regimeSel = qs("ag-regime");
+    const dimInp = qs("ag-dim");
+    const cInp = qs("ag-c");
+    const m0Inp = qs("ag-m0");
+    const betaInp = qs("ag-beta");
+
+    function sync() {
+      agState.regime = regimeSel.value;
+      agState.d = parseInt(dimInp.value, 10);
+      agState.C = parseFloat(cInp.value);
+      agState.m0 = parseFloat(m0Inp.value);
+      agState.beta = parseFloat(betaInp.value);
+      qs("ag-dim-val").textContent = String(agState.d);
+      qs("ag-c-val").textContent = agState.C.toFixed(2);
+      qs("ag-m0-val").textContent = agState.m0.toFixed(2);
+      qs("ag-beta-val").textContent = agState.beta.toFixed(2);
+      qs("ag-beta-row").style.display = (agState.regime === "log_sub" || agState.regime === "poly_escape") ? "block" : "none";
+      drawArtin();
+    }
+    [regimeSel, dimInp, cInp, m0Inp, betaInp].forEach(function (el) { el.addEventListener("input", sync); });
+
+    const canvas = qs("ag-canvas");
+    const tip = qs("ag-tooltip");
+    canvas.addEventListener("mousemove", function (ev) {
+      if (!canvas._meta) return;
+      const rect = canvas.getBoundingClientRect();
+      const sx = (ev.clientX - rect.left) * (canvas.width / rect.width);
+      const sy = (ev.clientY - rect.top) * (canvas.height / rect.height);
+      const m = canvas._meta;
+      if (sx < m.pad.l || sx > m.pad.l + m.pw || sy < m.pad.t || sy > m.pad.t + m.ph) {
+        tip.style.display = "none";
+        return;
+      }
+      const lx = m.logLnMin + ((sx - m.pad.l) / m.pw) * (m.logLnMax - m.logLnMin);
+      const lnN = Math.pow(10, lx);
+      const mv = agComplexity(lnN);
+      const mb = agBoundaryM(lnN);
+      const locked = mb >= mv;
+      tip.innerHTML =
+        "ln(n) = " + lnN.toExponential(3) + "<br>" +
+        "m(n)  = " + mv.toFixed(3) + "<br>" +
+        "m_AG  = " + mb.toFixed(3) + "<br>" +
+        "Zone: <strong style='color:" + (locked ? "#34d399" : "#f87171") + "'>" +
+        (locked ? "LOCK-IN" : "ESCAPE") + "</strong>";
+      tip.style.display = "block";
+      tip.style.left = Math.min(ev.clientX - rect.left + 14, rect.width - 200) + "px";
+      tip.style.top = Math.max(ev.clientY - rect.top - 72, 8) + "px";
+    });
+    canvas.addEventListener("mouseleave", function () { tip.style.display = "none"; });
+    sync();
+  }
+
+  // =========================================================================
+  // TAB 2: SPLIT WEIL K2,2 CURVATURE-VS-RANK POLYTOPE
+  // =========================================================================
+  const k22State = {
+    wnormKey: "1",
+    d: 1,
+    edges: {
+      "0-1": [3, 3],
+      "0-3": [3, 3],
+      "2-1": [3, 3],
+      "2-3": [3, 3]
+    }
+  };
+  const K22_EDGE_KEYS = ["0-1", "0-3", "2-1", "2-3"];
+
+  function renderK22TopKpis() {
+    const c = CERTS.k22_curvature_window;
+    const scan = c.su44_r80_unequal_rank_scan;
+    const he = c.hermitian_einstein_identities;
+    const em = c.eight_moving_directions;
+    const html = [
+      { l: "r=80 Semistable Completions", v: String(scan.integral_semistable_completions), cls: "k-bad" },
+      { l: "r=80 Unequal-Rank Tuples", v: scan.x_cone_rank_feasible_tuples + " / " + scan.positive_first_moment_splits, cls: "k-accent" },
+      { l: "r=16 b₀=4 Cubic Obstruction", v: "ch₃·θ = " + he.r16_borderline_b0_4_centered_ch3_theta + " ≠ 0", cls: "k-warn" },
+      { l: "EIGHT.md Moving Dims", v: em.eight_md_moving_dim + " / " + em.weil_disk_total_dim, cls: "k-ok" },
+      { l: "K₂,₂ Cut Floor (d=1,2,4)", v: "8 / 16 / 32", cls: "k-accent" }
+    ].map(function (item) {
+      return "<div class='kpi'><div class='k-label'>" + item.l + "</div><div class='k-val " + item.cls + "'>" + item.v + "</div></div>";
+    }).join("");
+    qs("k22-top-kpis").innerHTML = html;
+  }
+
+  function buildK22Points() {
+    const c = CERTS.k22_curvature_window;
+    const pts = [];
+    // Plot verified R2 witnesses using their minimum |c1| coordinate (the binding bottleneck factor!)
+    c.witnesses.forEach(function (w) {
+      const vals = [Math.abs(w.a[0]), Math.abs(w.a[1]), Math.abs(w.b[0]), Math.abs(w.b[1])];
+      const minAbs = Math.min.apply(null, vals);
+      pts.push({
+        kind: "witness",
+        label: w.label,
+        a: minAbs,
+        r: w.r,
+        aPair: w.a,
+        bPair: w.b,
+        squares: w.squares,
+        su44: w.su44_hyperplane_residual,
+        passes: w.all_pass_he_cone,
+        eq: w.any_hits_he_equality,
+        color: !w.all_pass_he_cone ? "#f87171" : (w.any_hits_he_equality ? "#fbbf24" : "#34d399"),
+        exactNote: w.label === "R2_SCALED_r16_borderline"
+          ? "b₀=4 ⇒ 4² = 16 = r (EXACT EQUALITY; centered ch₃·θ = 2 ≠ 0)"
+          : (!w.all_pass_he_cone
+            ? "min(c₁²) = " + Math.min.apply(null, w.squares) + " < " + w.r + " (OUTSIDE CONE)"
+            : "min(c₁²) = " + Math.min.apply(null, w.squares) + " > " + w.r + " (STRICT INTERIOR)")
+      });
+    });
+    // Also plot SU(4,4) ray points at r=80 and r=16 for m=1..10
+    c.su44_ray_m1_to_m10.forEach(function (ray) {
+      pts.push({
+        kind: "ray",
+        label: "SU(4,4) ray m=" + ray.m + " at r=80",
+        a: ray.m,
+        r: 80,
+        aPair: ray.a,
+        bPair: ray.b,
+        squares: [ray.a[0] * ray.a[0], ray.a[1] * ray.a[1], ray.b[0] * ray.b[0], ray.b[1] * ray.b[1]],
+        su44: 0,
+        passes: ray.r80_passes,
+        eq: false,
+        color: ray.r80_passes ? "#38bdf8" : "#64748b",
+        exactNote: "Exact margin a² - r = " + ray.r80_margin + " (a=" + ray.a.join(",") + ", b=" + ray.b.join(",") + ")"
+      });
+    });
+    return pts;
+  }
+
+  function drawK22Canvas() {
+    const canvas = qs("k22-canvas");
+    const ctx = canvas.getContext("2d");
+    const W = canvas.width;
+    const H = canvas.height;
+    const pad = { l: 64, r: 24, t: 28, b: 50 };
+    const pw = W - pad.l - pad.r;
+    const ph = H - pad.t - pad.b;
+
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = "#090d14";
+    ctx.fillRect(0, 0, W, H);
+
+    const aMax = 11;
+    const rMax = 100;
+    const wNormVal = k22State.wnormKey === "1" ? 1 : (k22State.wnormKey === "sqrt2" ? Math.SQRT2 : 2);
+    const wNormLabel = k22State.wnormKey === "1" ? "1" : (k22State.wnormKey === "sqrt2" ? "√2" : "2");
+
+    function xMap(a) { return pad.l + (a / aMax) * pw; }
+    function yMap(r) { return pad.t + ph - (Math.min(r, rMax) / rMax) * ph; }
+
+    // Admissible cone: r <= a^2 / |W|
+    ctx.beginPath();
+    ctx.moveTo(xMap(0), yMap(0));
+    for (let i = 0; i <= 220; i++) {
+      const av = (i / 220) * aMax;
+      const rv = Math.min((av * av) / wNormVal, rMax);
+      ctx.lineTo(xMap(av), yMap(rv));
+    }
+    ctx.lineTo(xMap(aMax), yMap(0));
+    ctx.closePath();
+    ctx.fillStyle = "rgba(52, 211, 153, 0.13)";
+    ctx.fill();
+
+    // Forbidden cone: r > a^2 / |W|
+    ctx.beginPath();
+    ctx.moveTo(xMap(0), yMap(rMax));
+    for (let i = 0; i <= 220; i++) {
+      const av = (i / 220) * aMax;
+      const rv = Math.min((av * av) / wNormVal, rMax);
+      ctx.lineTo(xMap(av), yMap(rv));
+    }
+    ctx.lineTo(xMap(aMax), yMap(rMax));
+    ctx.closePath();
+    ctx.fillStyle = "rgba(248, 113, 113, 0.10)";
+    ctx.fill();
+
+    // Grid
+    ctx.strokeStyle = "#1e293b";
+    ctx.lineWidth = 1;
+    ctx.font = "11px monospace";
+    ctx.fillStyle = "#8fa3bf";
+    for (let a = 0; a <= aMax; a++) {
+      const gx = xMap(a);
+      ctx.beginPath(); ctx.moveTo(gx, pad.t); ctx.lineTo(gx, pad.t + ph); ctx.stroke();
+      ctx.textAlign = "center";
+      ctx.fillText(String(a), gx, H - pad.b + 16);
+    }
+    for (let r = 0; r <= rMax; r += 20) {
+      const gy = yMap(r);
+      ctx.beginPath(); ctx.moveTo(pad.l, gy); ctx.lineTo(pad.l + pw, gy); ctx.stroke();
+      ctx.textAlign = "right";
+      ctx.fillText(String(r), pad.l - 8, gy + 4);
+    }
+
+    // Horizontal reference slices r=16 and r=80
+    [16, 80].forEach(function (rSlice) {
+      const gy = yMap(rSlice);
+      ctx.save();
+      ctx.setLineDash([5, 5]);
+      ctx.strokeStyle = rSlice === 80 ? "rgba(248,113,113,0.55)" : "rgba(251,191,36,0.55)";
+      ctx.beginPath(); ctx.moveTo(pad.l, gy); ctx.lineTo(pad.l + pw, gy); ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle = rSlice === 80 ? "#f87171" : "#fbbf24";
+      ctx.textAlign = "right";
+      ctx.fillText("r = " + rSlice, pad.l + pw - 6, gy - 5);
+    });
+
+    // Cone boundary curve r = a^2 / |W|
+    ctx.strokeStyle = "#34d399";
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    for (let i = 0; i <= 220; i++) {
+      const av = (i / 220) * aMax;
+      const rv = Math.min((av * av) / wNormVal, rMax);
+      if (i === 0) ctx.moveTo(xMap(av), yMap(rv));
+      else ctx.lineTo(xMap(av), yMap(rv));
+    }
+    ctx.stroke();
+
+    // Axes labels
+    ctx.fillStyle = "#cbd5e1";
+    ctx.font = "12px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("Binding Factor First Chern Coefficient  min |c₁|  on SU(4,4) Hyperplane (ab + cd = 0)", pad.l + pw / 2, H - 10);
+    ctx.save();
+    ctx.translate(18, pad.t + ph / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillText("Fourfold Factor Rank  r", 0, 0);
+    ctx.restore();
+
+    // Plot points
+    const pts = buildK22Points();
+    const screenPts = [];
+    pts.forEach(function (pt) {
+      const px = xMap(pt.a);
+      const py = yMap(pt.r);
+      const rad = pt.kind === "witness" ? 7.5 : 4.2;
+      ctx.fillStyle = pt.color;
+      ctx.beginPath();
+      ctx.arc(px, py, rad, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#0b0f17";
+      ctx.lineWidth = pt.kind === "witness" ? 2 : 1;
+      ctx.stroke();
+      if (pt.kind === "witness") {
+        ctx.fillStyle = pt.color;
+        ctx.font = "11px monospace";
+        ctx.textAlign = "left";
+        const shortTag = pt.label.replace("R2_", "").replace("_probe", "");
+        ctx.fillText(shortTag + " (" + pt.a + "," + pt.r + ")", px + 10, py + (pt.r === 16 && pt.a === 5 ? 16 : -6));
+      }
+      screenPts.push({ px: px, py: py, rad: rad + 6, pt: pt });
+    });
+
+    ctx.fillStyle = "#34d399";
+    ctx.font = "11.5px monospace";
+    ctx.textAlign = "left";
+    ctx.fillText("HE Cone Boundary: a² = r · " + wNormLabel + "  (Green = Admissible, Red = Semistability Forbidden)", pad.l + 8, pad.t + 16);
+
+    canvas._pts = screenPts;
+  }
+
+  function renderK22WitnessTable() {
+    const c = CERTS.k22_curvature_window;
+    let html = "<thead><tr><th>Witness</th><th>r</th><th>(a₀,a₁) / (b₀,b₁)</th><th>ab+cd</th><th>Squares c₁²</th><th>HE Cone Status</th></tr></thead><tbody>";
+    c.witnesses.forEach(function (w) {
+      const st = !w.all_pass_he_cone ? "<span class='k-bad'>OUTSIDE_CONE</span>" :
+        (w.any_hits_he_equality ? "<span class='k-warn'>BORDERLINE (ch₃·θ=2)</span>" : "<span class='k-ok'>STRICT_INTERIOR</span>");
+      html += "<tr><td>" + w.label + "</td><td>" + w.r + "</td><td>(" + w.a.join(",") + ") / (" + w.b.join(",") + ")</td><td>" + w.su44_hyperplane_residual + "</td><td>[" + w.squares.join(", ") + "]</td><td>" + st + "</td></tr>";
+    });
+    html += "</tbody>";
+    qs("k22-witness-table").innerHTML = html;
+  }
+
+  function evaluateK22Cuts() {
+    const d = k22State.d;
+    const ep = {};
+    K22_EDGE_KEYS.forEach(function (ek) {
+      const pair = k22State.edges[ek];
+      ep[ek] = pair[0] * pair[1];
+    });
+    const cuts = [
+      { id: "v0 = {0}", edges: ["0-1", "0-3"], supply: ep["0-1"] + ep["0-3"], demand: 2 * d },
+      { id: "v1 = {1}", edges: ["0-1", "2-1"], supply: ep["0-1"] + ep["2-1"], demand: 2 * d },
+      { id: "v2 = {2}", edges: ["2-1", "2-3"], supply: ep["2-1"] + ep["2-3"], demand: 2 * d },
+      { id: "v3 = {3}", edges: ["0-3", "2-3"], supply: ep["0-3"] + ep["2-3"], demand: 2 * d },
+      { id: "Cut S₁ = {0,1}", edges: ["0-3", "2-1"], supply: ep["0-3"] + ep["2-1"], demand: 4 * d },
+      { id: "Cut S₂ = {0,3}", edges: ["0-1", "2-3"], supply: ep["0-1"] + ep["2-3"], demand: 4 * d }
+    ];
+    const total = ep["0-1"] + ep["0-3"] + ep["2-1"] + ep["2-3"];
+    const allOk = cuts.every(function (c) { return c.supply >= c.demand; }) && total >= 8 * d;
+    return { d: d, ep: ep, cuts: cuts, total: total, minTotal: 8 * d, allOk: allOk };
+  }
+
+  function renderK22Graph() {
+    const res = evaluateK22Cuts();
+    const badge = qs("k22-cut-badge");
+    badge.textContent = res.allOk ? ("PASSES ALL CUTS (∑pq=" + res.total + " >= " + res.minTotal + ")") : ("OBSTRUCTED (∑pq=" + res.total + " vs " + res.minTotal + ")");
+    badge.className = "badge " + (res.allOk ? "ok" : "bad");
+
+    const pos = {
+      0: [85, 55],
+      2: [85, 170],
+      1: [335, 55],
+      3: [335, 170]
+    };
+    const cut1Ok = res.cuts[4].supply >= res.cuts[4].demand;
+    const cut2Ok = res.cuts[5].supply >= res.cuts[5].demand;
+
+    let svg = "";
+    // Draw edges
+    const edgeMeta = [
+      { k: "0-1", u: 0, v: 1, cutOk: cut2Ok, ly: 43, lx: 210 },
+      { k: "2-3", u: 2, v: 3, cutOk: cut2Ok, ly: 189, lx: 210 },
+      { k: "0-3", u: 0, v: 3, cutOk: cut1Ok, ly: 92, lx: 155 },
+      { k: "2-1", u: 2, v: 1, cutOk: cut1Ok, ly: 142, lx: 155 }
+    ];
+    edgeMeta.forEach(function (em) {
+      const p1 = pos[em.u], p2 = pos[em.v];
+      const pq = k22State.edges[em.k];
+      const prod = pq[0] * pq[1];
+      const col = em.cutOk ? "#38bdf8" : "#f87171";
+      svg += "<line x1='" + p1[0] + "' y1='" + p1[1] + "' x2='" + p2[0] + "' y2='" + p2[1] + "' stroke='" + col + "' stroke-width='2.6' opacity='0.85'/>";
+      svg += "<rect x='" + (em.lx - 44) + "' y='" + (em.ly - 12) + "' width='88' height='18' rx='4' fill='#111827' stroke='" + col + "' stroke-width='1'/>";
+      svg += "<text x='" + em.lx + "' y='" + (em.ly + 1) + "' text-anchor='middle' fill='#e5edf8' font-family='monospace' font-size='11'>(" + pq[0] + "," + pq[1] + ")=" + prod + "</text>";
+    });
+
+    // Draw vertices
+    [
+      { id: 0, label: "C₀ (even)", sub: "rk 2d=" + (2 * res.d), col: "#34d399" },
+      { id: 2, label: "C₂ (even)", sub: "rk 2d=" + (2 * res.d), col: "#34d399" },
+      { id: 1, label: "C₁ (odd)", sub: "rk 2d=" + (2 * res.d), col: "#a78bfa" },
+      { id: 3, label: "C₃ (odd)", sub: "rk 2d=" + (2 * res.d), col: "#a78bfa" }
+    ].forEach(function (v) {
+      const xy = pos[v.id];
+      svg += "<circle cx='" + xy[0] + "' cy='" + xy[1] + "' r='24' fill='#162033' stroke='" + v.col + "' stroke-width='2.4'/>";
+      svg += "<text x='" + xy[0] + "' y='" + (xy[1] - 2) + "' text-anchor='middle' fill='#e5edf8' font-family='monospace' font-size='12' font-weight='700'>C" + v.id + "</text>";
+      svg += "<text x='" + xy[0] + "' y='" + (xy[1] + 12) + "' text-anchor='middle' fill='#8fa3bf' font-family='monospace' font-size='9'>" + v.sub + "</text>";
+    });
+    qs("k22-svg").innerHTML = svg;
+
+    // Cut table
+    let tbl = "<thead><tr><th>Cut S</th><th>Crossing Edges</th><th>Supply ∑pq</th><th>Demand</th><th>Status</th></tr></thead><tbody>";
+    res.cuts.forEach(function (ct) {
+      const ok = ct.supply >= ct.demand;
+      tbl += "<tr class='" + (ok ? "" : "bad-row") + "'><td>" + ct.id + "</td><td>" + ct.edges.join(", ") + "</td><td>" + ct.supply + "</td><td>&ge; " + ct.demand + "</td><td class='" + (ok ? "k-ok" : "k-bad") + "'>" + (ok ? "OK" : "FAIL") + "</td></tr>";
+    });
+    tbl += "<tr class='" + (res.total >= res.minTotal ? "" : "bad-row") + "'><td><strong>Total K₂,₂</strong></td><td>All 4 edges</td><td><strong>" + res.total + "</strong></td><td><strong>&ge; " + res.minTotal + "</strong></td><td class='" + (res.allOk ? "k-ok" : "k-bad") + "'><strong>" + (res.allOk ? "ALL PASS" : "OBSTRUCTED") + "</strong></td></tr>";
+    tbl += "</tbody>";
+    qs("k22-cut-table").innerHTML = tbl;
+  }
+
+  function renderK22EdgeInputs() {
+    let html = "";
+    K22_EDGE_KEYS.forEach(function (ek) {
+      const pq = k22State.edges[ek];
+      html += "<div class='edge-box'>Edge (" + ek.replace("-", ",") + "): " +
+        "p=<input type='number' min='0' max='30' data-edge='" + ek + "' data-idx='0' value='" + pq[0] + "'> " +
+        "q=<input type='number' min='0' max='30' data-edge='" + ek + "' data-idx='1' value='" + pq[1] + "'></div>";
+    });
+    qs("k22-edge-inputs").innerHTML = html;
+    qs("k22-edge-inputs").querySelectorAll("input").forEach(function (inp) {
+      inp.addEventListener("input", function () {
+        const ek = inp.getAttribute("data-edge");
+        const idx = parseInt(inp.getAttribute("data-idx"), 10);
+        k22State.edges[ek][idx] = Math.max(0, parseInt(inp.value, 10) || 0);
+        renderK22Graph();
+      });
+    });
+  }
+
+  function renderEightMovingBars() {
+    const em = CERTS.k22_curvature_window.eight_moving_directions;
+    const rows = [
+      { label: "EIGHT.md Simple Quotient G (Block-Diagonal Disk)", dim: em.eight_md_moving_dim, col: "#34d399" },
+      { label: "README.md Rotation Model (4 Elliptic Products)", dim: em.rotation_model_moving_dim, col: "#38bdf8" },
+      { label: "README.md Diagonal Model (Rigid / Fixed Period)", dim: em.diagonal_model_moving_dim, col: "#f87171" }
+    ];
+    qs("eight-moving-bars").innerHTML = rows.map(function (r) {
+      const pct = (r.dim / 16) * 100;
+      return "<div style='font-size:0.8rem;display:flex;justify-content:space-between;'><span>" + r.label + "</span><strong style='font-family:monospace'>" + r.dim + " / 16</strong></div>" +
+        "<div class='bar-track'><div class='bar-fill' style='width:" + Math.max(pct, 2) + "%;background:" + r.col + ";'></div></div>";
+    }).join("");
+  }
+
+  function bindK22Controls() {
+    document.querySelectorAll("[data-wnorm]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        k22State.wnormKey = btn.getAttribute("data-wnorm");
+        document.querySelectorAll("[data-wnorm]").forEach(function (b) { b.classList.toggle("active-preset", b === btn); });
+        drawK22Canvas();
+      });
+    });
+
+    const dSel = qs("k22-d-select");
+    dSel.addEventListener("change", function () {
+      k22State.d = parseInt(dSel.value, 10);
+      renderK22Graph();
+    });
+
+    const presets = {
+      r2_d1: { d: 1, e: { "0-1": [3, 3], "0-3": [3, 3], "2-1": [3, 3], "2-3": [3, 3] } },
+      r2_d2: { d: 2, e: { "0-1": [5, 6], "0-3": [5, 6], "2-1": [5, 6], "2-3": [5, 6] } },
+      r2_d4: { d: 4, e: { "0-1": [9, 6], "0-3": [9, 6], "2-1": [9, 6], "2-3": [9, 6] } },
+      trap_d1: { d: 1, e: { "0-1": [1, 1], "0-3": [1, 1], "2-1": [1, 1], "2-3": [1, 1] } },
+      trap_d4: { d: 4, e: { "0-1": [2, 2], "0-3": [2, 2], "2-1": [2, 2], "2-3": [2, 2] } },
+      trap_asym: { d: 1, e: { "0-1": [2, 2], "2-3": [2, 2], "0-3": [1, 1], "2-1": [1, 1] } }
+    };
+    document.querySelectorAll("[data-k22-preset]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        const p = presets[btn.getAttribute("data-k22-preset")];
+        k22State.d = p.d;
+        dSel.value = String(p.d);
+        K22_EDGE_KEYS.forEach(function (ek) { k22State.edges[ek] = [p.e[ek][0], p.e[ek][1]]; });
+        renderK22EdgeInputs();
+        renderK22Graph();
+      });
+    });
+
+    const canvas = qs("k22-canvas");
+    const tip = qs("k22-tooltip");
+    canvas.addEventListener("mousemove", function (ev) {
+      if (!canvas._pts) return;
+      const rect = canvas.getBoundingClientRect();
+      const sx = (ev.clientX - rect.left) * (canvas.width / rect.width);
+      const sy = (ev.clientY - rect.top) * (canvas.height / rect.height);
+      let best = null;
+      let bestDist = 1e9;
+      canvas._pts.forEach(function (sp) {
+        const dist = Math.hypot(sx - sp.px, sy - sp.py);
+        if (dist <= sp.rad && dist < bestDist) {
+          best = sp.pt;
+          bestDist = dist;
+        }
+      });
+      if (!best) {
+        tip.style.display = "none";
+        return;
+      }
+      tip.innerHTML =
+        "<strong>" + best.label + "</strong><br>" +
+        "r = " + best.r + ", a = (" + best.aPair.join(", ") + "), b = (" + best.bPair.join(", ") + ")<br>" +
+        "ab + cd = " + best.su44 + " (exact)<br>" +
+        "c₁² = [" + best.squares.join(", ") + "]<br>" +
+        best.exactNote;
+      tip.style.display = "block";
+      tip.style.left = Math.min(ev.clientX - rect.left + 14, rect.width - 280) + "px";
+      tip.style.top = Math.max(ev.clientY - rect.top - 96, 8) + "px";
+    });
+    canvas.addEventListener("mouseleave", function () { tip.style.display = "none"; });
+  }
+
+  // =========================================================================
+  // TAB 3: PICARD-FUCHS FINITE-TO-INFINITE GATE & MCP JSON-RPC
+  // =========================================================================
+  function getPfPair(caseKey) {
+    const pf = CERTS.picard_fuchs_finite_gate;
+    if (caseKey === "kummer_k3_contrast_1e14") {
+      return {
+        primary: pf.benchmarks.kummer_k3_clausen,
+        contrast: pf.rational_traps.kummer_k3_perturbation_1e14.gate,
+        contrastLabel: "10⁻¹⁴ Float-Gradient Trap (c₂ + 1/10¹⁴)"
+      };
+    }
+    if (caseKey === "kummer_k3_contrast_1e15") {
+      return {
+        primary: pf.benchmarks.kummer_k3_clausen,
+        contrast: pf.rational_traps.kummer_k3_perturbation_1e15.gate,
+        contrastLabel: "10⁻¹⁵ MCP Rational Trap (c₁ + 1/10¹⁵)"
+      };
+    }
+    if (caseKey === "shifted_indicial_m2") {
+      return { primary: pf.sharpness_controls.shifted_indicial_m2_rejected_insufficient, contrast: null, contrastLabel: null };
+    }
+    if (caseKey === "shifted_indicial_m3") {
+      return { primary: pf.sharpness_controls.shifted_indicial_m3_catches_t3_solution, contrast: null, contrastLabel: null };
+    }
+    return { primary: pf.benchmarks[caseKey], contrast: null, contrastLabel: null };
+  }
+
+  function approxAbsLog10(fracText) {
+    if (!fracText || fracText === "0") return null;
+    const parts = fracText.split("/");
+    const numStr = parts[0].replace("-", "");
+    const denStr = parts.length > 1 ? parts[1] : "1";
+    const logNum = Math.log10(parseFloat(numStr.slice(0, 15))) + Math.max(0, numStr.length - 15);
+    const logDen = Math.log10(parseFloat(denStr.slice(0, 15))) + Math.max(0, denStr.length - 15);
+    return logNum - logDen;
+  }
+
+  function renderPfTab() {
+    const caseKey = qs("pf-case-select").value;
+    const pair = getPfPair(caseKey);
+    const g = pair.primary;
+    const trap = pair.contrast;
+
+    const slider = qs("pf-step-slider");
+    slider.max = String(g.step_trace.length - 1);
+    let stepN = Math.min(parseInt(slider.value, 10) || 0, g.step_trace.length - 1);
+    slider.value = String(stepN);
+    qs("pf-step-val").textContent = "n = " + stepN + " / M = " + g.multiplicity_bound_M;
+
+    const badge = qs("pf-verdict-badge");
+    if (trap) {
+      badge.textContent = "CERTIFIED 0 vs. TRAP REJECTED AT n=" + trap.first_nonzero_order;
+      badge.className = "badge warn";
+    } else if (g.verified_exact_zero) {
+      badge.textContent = g.verdict;
+      badge.className = "badge ok";
+    } else {
+      badge.textContent = g.verdict;
+      badge.className = "badge bad";
+    }
+
+    const kpis = [
+      { l: "Operator Order", v: String(g.operator_order), cls: "k-accent" },
+      { l: "Sharp Threshold M_min", v: String(g.effective_min_multiplicity_M_min) + " (Cauchy < " + g.cauchy_root_bound + ")", cls: "k-accent" },
+      { l: "Bound M Sound?", v: g.gate_sound_for_all_n ? "YES (All n > M)" : "NO (INSUFFICIENT)", cls: g.gate_sound_for_all_n ? "k-ok" : "k-bad" },
+      { l: "Exact-ℚ Max |Res|", v: trap ? ("0 vs " + trap.max_abs_residual_q) : g.max_abs_residual_q, cls: trap ? "k-warn" : (g.verified_exact_zero ? "k-ok" : "k-bad") },
+      { l: "10⁻¹² Float Gate", v: trap ? (trap.float_1e12_trap_would_accept ? "FALSELY ACCEPTS TRAP!" : "Rejects") : "Not Trusted", cls: trap ? "k-bad" : "k-accent" }
+    ];
+    qs("pf-top-kpis").innerHTML = kpis.map(function (k) {
+      return "<div class='kpi'><div class='k-label'>" + k.l + "</div><div class='k-val " + k.cls + "'>" + k.v + "</div></div>";
+    }).join("");
+
+    // Draw step residual bar chart
+    const canvas = qs("pf-canvas");
+    const ctx = canvas.getContext("2d");
+    const W = canvas.width, H = canvas.height;
+    const pad = { l: 64, r: 20, t: 24, b: 36 };
+    const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = "#090d14";
+    ctx.fillRect(0, 0, W, H);
+
+    // Log10 residual scale from -18 (bottom, exact 0) to 0 (top)
+    const minLog = -18, maxLog = 0;
+    function yLog(val) { return pad.t + ph - ((Math.max(minLog, Math.min(maxLog, val)) - minLog) / (maxLog - minLog)) * ph; }
+
+    // Float 10^-12 blind-spot band
+    const y12 = yLog(-12);
+    ctx.fillStyle = "rgba(251, 191, 36, 0.12)";
+    ctx.fillRect(pad.l, y12, pw, pad.t + ph - y12);
+    ctx.strokeStyle = "#fbbf24";
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(pad.l, y12); ctx.lineTo(pad.l + pw, y12); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = "#fbbf24";
+    ctx.font = "11px monospace";
+    ctx.textAlign = "right";
+    ctx.fillText("Float 10^-12 tolerance blind spot (below line = FALSE ACCEPT)", pad.l + pw - 6, y12 - 5);
+
+    // Y ticks
+    ctx.fillStyle = "#8fa3bf";
+    [-16, -12, -8, -4, 0].forEach(function (lg) {
+      const yy = yLog(lg);
+      ctx.textAlign = "right";
+      ctx.fillText("10^" + lg, pad.l - 8, yy + 4);
+    });
+
+    const N = g.step_trace.length;
+    const barW = Math.max(6, Math.floor(pw / N) - 4);
+    const activeSeries = trap ? trap.step_trace : g.step_trace;
+    activeSeries.forEach(function (row, idx) {
+      const bx = pad.l + (idx + 0.5) * (pw / N) - barW / 2;
+      if (idx === stepN) {
+        ctx.fillStyle = "rgba(56, 189, 248, 0.18)";
+        ctx.fillRect(bx - 3, pad.t, barW + 6, ph);
+      }
+      const lg = approxAbsLog10(row.residual_q);
+      if (lg === null) {
+        ctx.fillStyle = "#34d399";
+        ctx.fillRect(bx, pad.t + ph - 4, barW, 4);
+      } else {
+        const yTop = yLog(lg);
+        ctx.fillStyle = "#f87171";
+        ctx.fillRect(bx, yTop, barW, pad.t + ph - yTop);
+      }
+      if (N <= 26 || idx % 2 === 0) {
+        ctx.fillStyle = idx === stepN ? "#38bdf8" : "#8fa3bf";
+        ctx.textAlign = "center";
+        ctx.fillText(String(idx), bx + barW / 2, H - 12);
+      }
+    });
+
+    // Step table
+    let html = "<thead><tr><th>n</th><th>I_L(n)</th><th>Exact c_n (ℚ)</th><th>Certified Residual</th>";
+    if (trap) html += "<th>" + pair.contrastLabel + " Residual</th>";
+    html += "</tr></thead><tbody>";
+
+    g.step_trace.forEach(function (row, idx) {
+      const trRow = trap ? trap.step_trace[idx] : null;
+      const isBad = (!row.is_exact_zero) || (trRow && !trRow.is_exact_zero);
+      const cls = idx === stepN ? "hl-row" : (isBad ? "bad-row" : "");
+      html += "<tr class='" + cls + "' data-step='" + idx + "' style='cursor:pointer;'>" +
+        "<td>" + row.n + "</td>" +
+        "<td>" + row.indicial_n_q + "</td>" +
+        "<td>" + row.c_n_q + "</td>" +
+        "<td class='" + (row.is_exact_zero ? "k-ok" : "k-bad") + "'>" + row.residual_q + "</td>";
+      if (trRow) {
+        html += "<td class='" + (trRow.is_exact_zero ? "k-ok" : "k-bad") + "'>" + trRow.residual_q + "</td>";
+      }
+      html += "</tr>";
+    });
+    html += "</tbody>";
+    qs("pf-step-table").innerHTML = html;
+
+    qs("pf-step-table").querySelectorAll("tr[data-step]").forEach(function (tr) {
+      tr.addEventListener("click", function () {
+        slider.value = tr.getAttribute("data-step");
+        renderPfTab();
+      });
+    });
+  }
+
+  function renderMcpBox() {
+    const sel = qs("mcp-payload-select");
+    const idx = parseInt(sel.value, 10) || 0;
+    const rec = CERTS.mcp_jsonrpc_payloads[idx];
+    const gt = rec.exact_q_ground_truth;
+    const args = rec.params.arguments;
+    qs("mcp-meta-kpis").innerHTML = [
+      { l: "RPC Method / Tool", v: rec.method + " → " + rec.params.name, cls: "k-accent" },
+      { l: "Exact-ℚ Verdict", v: gt.verdict, cls: gt.verified_exact_zero ? "k-ok" : "k-bad" },
+      { l: "Trap Perturbation", v: args.is_rational_trap ? args.trap_perturbation_q : "None (Exact)", cls: args.is_rational_trap ? "k-warn" : "k-ok" },
+      { l: "Witness SHA-256", v: gt.witness_sha256.slice(0, 16) + "…", cls: "k-accent" }
+    ].map(function (k) {
+      return "<div class='kpi'><div class='k-label'>" + k.l + "</div><div class='k-val " + k.cls + "'>" + k.v + "</div></div>";
+    }).join("");
+    qs("mcp-json-box").textContent = JSON.stringify(rec, null, 2);
+  }
+
+  function copyText(text, label) {
+    const status = qs("mcp-copy-status");
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        status.textContent = "Copied " + label + "!";
+        setTimeout(function () { status.textContent = ""; }, 2200);
+      }).catch(function () {
+        fallbackCopy(text, label);
+      });
+    } else {
+      fallbackCopy(text, label);
+    }
+  }
+
+  function fallbackCopy(text, label) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); } catch (e) {}
+    document.body.removeChild(ta);
+    const status = qs("mcp-copy-status");
+    status.textContent = "Copied " + label + "!";
+    setTimeout(function () { status.textContent = ""; }, 2200);
+  }
+
+  function bindPfControls() {
+    qs("pf-case-select").addEventListener("change", renderPfTab);
+    qs("pf-step-slider").addEventListener("input", renderPfTab);
+
+    const sel = qs("mcp-payload-select");
+    sel.innerHTML = CERTS.mcp_jsonrpc_payloads.map(function (rec, idx) {
+      const tag = rec.params.arguments.is_rational_trap ? " [10^-15 TRAP]" : " [CERTIFIED]";
+      return "<option value='" + idx + "'>" + rec.id + tag + "</option>";
+    }).join("");
+    sel.addEventListener("change", renderMcpBox);
+
+    qs("mcp-copy-btn").addEventListener("click", function () {
+      const rec = CERTS.mcp_jsonrpc_payloads[parseInt(sel.value, 10) || 0];
+      copyText(JSON.stringify(rec, null, 2), rec.id);
+    });
+    qs("mcp-copy-all-btn").addEventListener("click", function () {
+      const jsonl = CERTS.mcp_jsonrpc_payloads.map(function (r) { return JSON.stringify(r); }).join("\n") + "\n";
+      copyText(jsonl, "all 6 JSONL payloads");
+    });
+  }
+
+  function initAll() {
+    qs("bundle-sha-badge").textContent = "SHA-256: " + CERTS.bundle_sha256.slice(0, 14) + "…";
+    renderK22TopKpis();
+    renderK22WitnessTable();
+    renderK22EdgeInputs();
+    renderEightMovingBars();
+    drawArtin();
+    drawK22Canvas();
+    renderK22Graph();
+    renderPfTab();
+    renderMcpBox();
+  }
+
+  setupTabs();
+  bindArtinControls();
+  bindK22Controls();
+  bindPfControls();
+  initAll();
+})();
+</script>
+</body>
+</html>

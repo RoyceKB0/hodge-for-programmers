@@ -1,0 +1,48 @@
+{
+  "schema": "w8-k22-and-picard-fuchs-verification/v1",
+  "upstream_r2_repo": "https://github.com/PhantasticUniverse/formal-research",
+  "upstream_r2_head": "b3987202e09864288c8dae320e8f47bd3c8420dc",
+  "python_version": "3.15.3",
+  "stdlib_only_zero_float": true,
+  "files": {
+    "README.md": {
+      "bytes": 4542,
+      "sha256": "62b4d78030cd58490196b3eb5d60ec246159d57b2139d56f1395f4ee5627b19d",
+      "git_blob_sha1": "c5741083eb7f50a0045ea7bd56d7cb098d01746e"
+    },
+    "verify_k22_curvature_window.py": {
+      "bytes": 44848,
+      "sha256": "a36d3d43a41ac074942e2aa8d4e6222fefab72f2f7719ad66c014823a4f3edca",
+      "git_blob_sha1": "40d358dd72bacb21865070245a21fba18e86d027"
+    },
+    "verify_picard_fuchs_finite_gate.py": {
+      "bytes": 32665,
+      "sha256": "bb856e823833973f514a40876234e2473f09b598c6012dcee9d976da12d9a1ab",
+      "git_blob_sha1": "f360efb7974607bf3fedb47e0fb6681e7ffc126a"
+    },
+    "mcp_picard_fuchs_payloads.jsonl": {
+      "bytes": 9741,
+      "sha256": "8ec2d71f8eaeee113a3a8bca670976a743b1df0c85782ca95d64519f0de46fe4",
+      "git_blob_sha1": "5855010f66ee6fcc4d71ad0bbd5d2d42b7c7f8e3"
+    },
+    "tests/test_w8_k22_picard_fuchs.py": {
+      "bytes": 20755,
+      "sha256": "9a1d8eca726e83bdfbf1c828adfebb15247bee5887c875edb86e4fe897cef7e9",
+      "git_blob_sha1": "4e9643c63848e68e50f096a743d37675d621d115"
+    }
+  },
+  "runs": [
+    {
+      "script": "verify_k22_curvature_window.py",
+      "returncode": 0,
+      "wall_seconds": 0.4712,
+      "stdout": "[PASS] Hermitian-Einstein cone: 136 quadratic + 880 cubic polarizations over Q(i); r=16 b_0=4 centered ch_3*theta = 2 != 0\n[PASS] SU(4,4) hyperplane + unequal-rank scan (r=80): 6602 splits, 20665 rank-feasible tuples, 0 semistable integral completions\n[PASS] K_{2,2} Atiyah cut & trace cancellation (r=80 & r=16, tau=0,1): single-corner=2d, adjacent-pair=4d, sum(p_e q_e) >= 8d verified for d in {1,2,4}; sum Z_i == 0\n[PASS] EIGHT.md moving directions over Q(i): 8/16 (quotient G), vs 4/16 (rotation) and 0/16 (diagonal); chi(End G) verified on 135 grid points\n[PASS] Certificate SHA-256: 8cadbbfa19b889a8d47845052b20b5c37d030697fce67b5f15ee53c66afe12d4\n"
+    },
+    {
+      "script": "verify_picard_fuchs_finite_gate.py",
+      "returncode": 0,
+      "wall_seconds": 0.2387,
+      "stdout": "[PASS] Legendre / Split-Weil Elliptic (ord 2, M=24, M_min=0): exact residual = 0\n[PASS] Kummer K3 Clausen (ord 3, M=24) & Clausen square identity y_K3 == (2F1(1/4,1/4;1;t))^2: exact residual = 0\n[PASS] Dwork Quartic K3 (ord 3, M=20) & Fermat Sextic X_6 (ord 5, M=16): exact residual = 0\n[PASS] Shifted indicial sharpness control (roots {0,3}, M_min=3): M=2 rejected as insufficient, M=3 catches t^3 solution\n[PASS] Exact 10^-15 rational trap REJECTED at order n=1 (max_abs_res=27/8000000000000000; 10^-12 float gate would falsely accept)\n[PASS] Prepared 6 JSON-RPC 2.0 MCP tools/call payloads (glove_symbolic_gradient)\n[PASS] Certificate SHA-256: 6a2b2d9e40b3ffb3576818c88f4177bf7cfcb91e0a8a07276507791b75fad166\n"
+    }
+  ]
+}
