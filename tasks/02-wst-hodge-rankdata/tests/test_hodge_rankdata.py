@@ -71,8 +71,10 @@ def _find_lean_433_optional() -> pathlib.Path | None:
 
 
 def _scratch_root() -> pathlib.Path | None:
-    r_dir = pathlib.Path(r"R:\Temp")
-    return r_dir if r_dir.is_dir() else None
+    for candidate in (pathlib.Path(r"V:\hodge-work\temp"), pathlib.Path(r"R:\Temp")):
+        if candidate.is_dir():
+            return candidate
+    return None
 
 
 def _build_self_contained_876_witness() -> dict[str, object]:

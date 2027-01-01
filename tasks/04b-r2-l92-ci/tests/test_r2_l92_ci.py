@@ -94,6 +94,8 @@ def run_resilient(
             env=env,
             capture_output=True,
             text=True,
+            encoding="utf-8",
+            errors="replace",
             timeout=timeout,
         )
         out = proc.stdout + proc.stderr
@@ -142,15 +144,13 @@ class TestR2L92CI(unittest.TestCase):
         checked_paths = [
             VERIFY_YML,
             HODGE_README,
-            L92_DIR / "lean-toolchain",
-            L92_DIR / "lakefile.toml",
-            L92_DIR / "lake-manifest.json",
-            *sorted(L92_DIR.rglob("*.lean")),
+            *[p for p in sorted(L92_DIR.rglob("*")) if p.is_file()],
         ]
         self.assertEqual(len(list(L92_DIR.rglob("*.lean"))), 11)
         for p in checked_paths:
             raw = p.read_bytes()
             self.assertNotIn(b"\r\n", raw, f"CRLF found in {p}")
+            self.assertTrue(raw.endswith(b"\n"), f"Missing trailing newline in {p}")
             text = raw.decode("utf-8")
             if p != VERIFY_YML:
                 self.assertNotIn("/Users/", text, f"Path leak /Users/ in {p}")
@@ -230,6 +230,9 @@ class TestR2L92CI(unittest.TestCase):
                 Path("papers/hodge-conjecture/leaf-92-cycle-samples/lean-toolchain"),
                 Path("papers/hodge-conjecture/leaf-92-cycle-samples/lakefile.toml"),
                 Path("papers/hodge-conjecture/leaf-92-cycle-samples/lake-manifest.json"),
+                Path("papers/hodge-conjecture/leaf-92-cycle-samples/geometry/FINE.md"),
+                Path("papers/hodge-conjecture/leaf-92-cycle-samples/geometry/GEOMETRIC.md"),
+                Path("papers/hodge-conjecture/leaf-92-cycle-samples/geometry/UNIFORM.md"),
             ):
                 self.assertEqual((troot / rel).read_bytes(), (ROOT / rel).read_bytes(), str(rel))
 
@@ -245,11 +248,24 @@ class TestR2L92CI(unittest.TestCase):
             runner = tdir / "audit_runner.py"
             runner.write_text(adapted_script, encoding="utf-8")
 
-            # Positive case: replay.txt log
+            # Positive case 1: replay.txt log
             log_file.write_text(replay_log, encoding="utf-8")
             ok_proc = subprocess.run([sys.executable, "-B", str(runner)], capture_output=True, text=True)
             self.assertEqual(ok_proc.returncode, 0, ok_proc.stdout + ok_proc.stderr)
             self.assertIn("Leaf92CycleSamples axiom audit OK: all 10 pinned theorems", ok_proc.stdout)
+
+            # Positive case 2: Lake-formatted build log (`info: File.lean:line:col:`) including earlier quoted text
+            lake_prefixed_lines = []
+            for idx, ln in enumerate(replay_log.splitlines(), start=1):
+                if ln.startswith("'LeafBridge."):
+                    prefix = "info: Witness.lean:155:0: [note 'ok'] " if idx % 2 == 0 else "info: Prune.lean:237:0: "
+                    lake_prefixed_lines.append(prefix + ln)
+                else:
+                    lake_prefixed_lines.append(f"ℹ [{3408 + idx}/3420] {ln}")
+            log_file.write_text("\n".join(lake_prefixed_lines) + "\n", encoding="utf-8")
+            lake_ok_proc = subprocess.run([sys.executable, "-B", str(runner)], capture_output=True, text=True)
+            self.assertEqual(lake_ok_proc.returncode, 0, lake_ok_proc.stdout + lake_ok_proc.stderr)
+            self.assertIn("Leaf92CycleSamples axiom audit OK: all 10 pinned theorems", lake_ok_proc.stdout)
 
             # Negative case 1: empty build log
             log_file.write_text("", encoding="utf-8")

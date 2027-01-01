@@ -50,9 +50,9 @@
       "git_blob_sha1": "14a984f682c68f955466d3a95f9369ce69a4209e"
     },
     "tests/test_spanning_assembly.py": {
-      "bytes": 17281,
-      "sha256": "fa4cad8ea415a5d18e02b61f3c7a243b38d645245ca9663080ab7e5b493d730a",
-      "git_blob_sha1": "b645bec61de7a3ab693694f41b747718c75b0c6b"
+      "bytes": 17341,
+      "sha256": "979d5632bb8458000118b6c39cd01327d27629bd36f0d55ad583bf21a6e643e0",
+      "git_blob_sha1": "da9aff70de6b8c8449fda787078b8dc0bd598f48"
     },
     "wst-spanning-assembly.patch": {
       "bytes": 25490,

@@ -20,6 +20,7 @@ PATCH_FILE = ROOT / "wst-kalmar-primegrid.patch"
 DEFAULT_LEAN = Path(r"R:\hodge-work\elan\toolchains\leanprover--lean4---v4.35.0\bin\lean.exe")
 DEFAULT_LEANCHECKER = Path(r"R:\hodge-work\elan\toolchains\leanprover--lean4---v4.35.0\bin\leanchecker.exe")
 DEFAULT_MATHLIB = Path(r"R:\hodge-work\mathlib-56a00585")
+DEFAULT_V_TMP = Path(r"V:\hodge-work\temp")
 DEFAULT_RAMDISK_TMP = Path(r"R:\Temp")
 
 PERMITTED_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
@@ -44,9 +45,11 @@ _SINGLE_LINE_AUDIT_RE = re.compile(
 
 
 def preferred_temp_dir() -> str | None:
-    """Prefer R:\\Temp on Windows when present so scratch builds avoid C:\\."""
-    if os.name == "nt" and DEFAULT_RAMDISK_TMP.is_dir():
-        return str(DEFAULT_RAMDISK_TMP)
+    """Prefer V:\\hodge-work\\temp or R:\\Temp on Windows so scratch builds avoid C:\\."""
+    if os.name == "nt":
+        for candidate in (DEFAULT_V_TMP, DEFAULT_RAMDISK_TMP):
+            if candidate.is_dir():
+                return str(candidate)
     return None
 
 
@@ -79,7 +82,7 @@ def run_lean_resilient(
     *,
     cwd: Path,
     env: dict[str, str],
-    timeout: int = 180,
+    timeout: int = 300,
     max_attempts: int = 8,
 ) -> tuple[subprocess.CompletedProcess[str], int]:
     """Run lean/leanchecker, retrying only on verified Win32 ASLR .olean fallback collisions."""
@@ -90,6 +93,8 @@ def run_lean_resilient(
             env=env,
             capture_output=True,
             text=True,
+            encoding="utf-8",
+            errors="replace",
             timeout=timeout,
         )
         out = proc.stdout + proc.stderr
@@ -305,10 +310,13 @@ class TestKalmarPrimeGrid(unittest.TestCase):
             (work / "HodgeKalmarPrimeGridTarget.lean").write_bytes(TARGET_FILE.read_bytes())
             (work / "HodgeKalmarPrimeGridTest.lean").write_bytes(TEST_LEAN.read_bytes())
 
+            tmp_dir = preferred_temp_dir() or str(work)
             env = {
                 **os.environ,
                 "ELAN_HOME": str(lean.parents[3]),
                 "LEAN_PATH": os.pathsep.join(map(str, [work, *libs])),
+                "TEMP": tmp_dir,
+                "TMP": tmp_dir,
             }
 
             expected_audits = {
@@ -323,7 +331,7 @@ class TestKalmarPrimeGrid(unittest.TestCase):
                     [str(lean), "-o", str(work / f"{mod}.olean"), str(work / f"{mod}.lean")],
                     cwd=work,
                     env=env,
-                    timeout=180,
+                    timeout=300,
                 )
                 out = proc.stdout + proc.stderr
                 self.assertEqual(proc.returncode, 0, f"{mod} failed:\n{out}")
@@ -387,7 +395,7 @@ class TestKalmarPrimeGrid(unittest.TestCase):
                     [str(leanchecker), "-v", mod],
                     cwd=work,
                     env=env,
-                    timeout=180,
+                    timeout=300,
                 )
                 chk_out = chk.stdout + chk.stderr
                 self.assertEqual(

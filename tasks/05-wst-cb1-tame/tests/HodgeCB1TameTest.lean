@@ -32,27 +32,32 @@ theorem ambientRowIdx_is_registry_ambient :
   rw [rawRow_ambient_iff]
   rfl
 
-/-- Every `translateRowIdx i` (`0..1750`) is a non-ambient seed row in
-    `HodgeTameSourceDescriptorRegistry`. -/
-theorem translateRowIdx_nonambient (i : Fin 1751) :
-    rawRow (translateRowIdx i) ≠ .ambient := by
-  intro h
-  have hv := (rawRow_ambient_iff (translateRowIdx i)).mp h
-  exact (namedRow_strata_disjoint.1 i) (Fin.ext hv)
+/-- Exact constructor-level binding of `translateRowIdx i` (`0..1750`) to
+    `basisRows` inside `HodgeTameSourceDescriptorRegistry`. -/
+theorem translateRowIdx_is_registry_basis (i : Fin 1751) :
+    rawRow (translateRowIdx i) =
+      .seed (basisRows.get ⟨i.val, by rw [basisRows_len]; exact i.isLt⟩) := by
+  simp [rawRow, translateRowIdx]
 
-/-- Every `enlargedRowIdx i` (`1752..2247`) is non-ambient in the registry. -/
-theorem enlargedRowIdx_nonambient (i : Fin 496) :
-    rawRow (enlargedRowIdx i) ≠ .ambient := by
-  intro h
-  have hv := (rawRow_ambient_iff (enlargedRowIdx i)).mp h
-  exact (namedRow_strata_disjoint.2.1 i) (Fin.ext hv)
+/-- Exact constructor-level binding of `enlargedRowIdx i` (`1752..2247`) to
+    `extraRows` inside `HodgeTameSourceDescriptorRegistry`. -/
+theorem enlargedRowIdx_is_registry_extra (i : Fin 496) :
+    rawRow (enlargedRowIdx i) =
+      .seed (extraRows.get ⟨i.val, by rw [extraRows_len]; exact i.isLt⟩) := by
+  have hnot1 : ¬ (1752 + i.val < 1751) := by omega
+  have hnot2 : ¬ (1752 + i.val = 1751) := by omega
+  have hlt : 1752 + i.val < 2248 := by omega
+  simp [rawRow, enlargedRowIdx, hnot1, hnot2, hlt]
 
-/-- Every `coneRowIdx i` (`2248..2292`) is a cone orbit word in the registry. -/
-theorem coneRowIdx_nonambient (i : Fin 45) :
-    rawRow (coneRowIdx i) ≠ .ambient := by
-  intro h
-  have hv := (rawRow_ambient_iff (coneRowIdx i)).mp h
-  exact (namedRow_strata_disjoint.2.2.1 i) (Fin.ext hv)
+/-- Exact constructor-level binding of `coneRowIdx i` (`2248..2292`) to
+    `.cone (coneWords.get i)` inside `HodgeTameSourceDescriptorRegistry`. -/
+theorem coneRowIdx_is_registry_cone (i : Fin 45) :
+    rawRow (coneRowIdx i) =
+      .cone (coneWords.get ⟨i.val, by rw [coneWords_len]; exact i.isLt⟩) := by
+  have hnot1 : ¬ (2248 + i.val < 1751) := by omega
+  have hnot2 : ¬ (2248 + i.val = 1751) := by omega
+  have hnot3 : ¬ (2248 + i.val < 2248) := by omega
+  simp [rawRow, coneRowIdx, hnot1, hnot2, hnot3]
 
 noncomputable section ConcreteBridgeTests
 
@@ -133,7 +138,7 @@ theorem nonzero_relation_killed :
   · intro hzero
     have hsub := sub_eq_zero.mp hzero
     have hinj := namedGen_injective hsub
-    exact (namedRow_strata_disjoint.2.2.2 ⟨0, by decide⟩ ⟨0, by decide⟩) hinj
+    exact (namedRow_strata_disjoint.2.2.2.2.1 ⟨0, by decide⟩ ⟨0, by decide⟩) hinj
   · change liftNamedRows modelRowClass (translateGen ⟨0, by decide⟩ - coneGen ⟨0, by decide⟩) = 0
     rw [map_sub]
     unfold translateGen coneGen
@@ -206,9 +211,9 @@ theorem tame_pilot_blocks_checked :
 end ConcreteBridgeTests
 
 #print axioms ambientRowIdx_is_registry_ambient
-#print axioms translateRowIdx_nonambient
-#print axioms enlargedRowIdx_nonambient
-#print axioms coneRowIdx_nonambient
+#print axioms translateRowIdx_is_registry_basis
+#print axioms enlargedRowIdx_is_registry_extra
+#print axioms coneRowIdx_is_registry_cone
 #print axioms tameCycle2_ne_ambient
 #print axioms tameCycle3_ne_ambient
 #print axioms nonzero_relation_killed

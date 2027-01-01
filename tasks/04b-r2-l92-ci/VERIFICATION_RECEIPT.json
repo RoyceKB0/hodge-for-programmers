@@ -1,6 +1,6 @@
 {
   "schema": "r2-l92-ci-verification/v1",
-  "timestamp_utc": "2027-01-01T05:43:17Z",
+  "timestamp_utc": "2027-01-01T06:32:00Z",
   "upstream_repo": "https://github.com/PhantasticUniverse/formal-research",
   "upstream_head": "6f3578b1eebb5bf9484e6d9d0bed19cc2e2e8fbb",
   "mathlib_repo": "https://github.com/leanprover-community/mathlib4",
@@ -88,13 +88,28 @@
       "bytes": 6966,
       "sha256": "0afcc87109b91c381f42fa36577b73af10e608ecff0faa334cc7ce53f89b0beb",
       "git_blob_sha1": "f74898e17d5e49f2071c1f996a918d21a79a6f04"
+    },
+    "papers/hodge-conjecture/leaf-92-cycle-samples/geometry/FINE.md": {
+      "bytes": 7615,
+      "sha256": "81541491e41c4ab884bab77540829087cbb173b87f66f99c112e1eaebb8b3ac1",
+      "git_blob_sha1": "48a58605d60f5dae022311a80ae5f0f8bb78ba02"
+    },
+    "papers/hodge-conjecture/leaf-92-cycle-samples/geometry/GEOMETRIC.md": {
+      "bytes": 17830,
+      "sha256": "a914988c99f641e86565ce5ee5039e0352ea3b2028ef291bfc72f6d6e70c374e",
+      "git_blob_sha1": "fa87411d2f10c2b20230d8c02d4ce2b939359a7e"
+    },
+    "papers/hodge-conjecture/leaf-92-cycle-samples/geometry/UNIFORM.md": {
+      "bytes": 22300,
+      "sha256": "efe2f30cd6c46ddc1d3fef981f73dbff08115ab5c9594e59350e105bfaa956b9",
+      "git_blob_sha1": "39a2548c5b83fe8311b7ad7f893e37dbeafd44af"
     }
   },
   "files": {
     ".github/workflows/verify.yml": {
-      "bytes": 28425,
-      "sha256": "f878a9942a555333f2cd514c56343d286d0d7e30dea03669cc380dd6d148d5f2",
-      "git_blob_sha1": "367e7e4c7864aecfa695b50f80101be61df7c2ab"
+      "bytes": 29142,
+      "sha256": "9667a91287ce32231d2e6a3f86a91d146a98b3c9187e9cad0d9fccef32f31b4c",
+      "git_blob_sha1": "ae4af3e6bee7fb4ac40dac1bace517156850d8b0"
     },
     "papers/hodge-conjecture/README.md": {
       "bytes": 32320,
@@ -107,9 +122,9 @@
       "git_blob_sha1": "a8afa7d1b02d96f0671eba854a8dc4b416beb473"
     },
     "papers/hodge-conjecture/leaf-92-cycle-samples/lakefile.toml": {
-      "bytes": 434,
-      "sha256": "dc4b4174ad64c9ad1dcc5d2b5d07ac1f4aae58f1da40d8cb33d51f4345f01489",
-      "git_blob_sha1": "d11a530e8736cf2cdfd05ca10fccb72dd7e4d372"
+      "bytes": 435,
+      "sha256": "20025a6de716c1e5c27f4759c8aa72c3dfc29b6b8416777735aa76d010ca550c",
+      "git_blob_sha1": "c066b3bdf93130a56be198679d9b6704995bae8b"
     },
     "papers/hodge-conjecture/leaf-92-cycle-samples/lake-manifest.json": {
       "bytes": 3538,
@@ -117,14 +132,29 @@
       "git_blob_sha1": "353d74349678bf67250092589647112adb095754"
     },
     "tests/test_r2_l92_ci.py": {
-      "bytes": 15912,
-      "sha256": "bb1daff78aea2f2141ea141de24c7d7b9f74bdaf99dfee8fb6a6010e0fb45b4c",
-      "git_blob_sha1": "d445dcf1da71f344a4b7591d3b9bad14cce0550a"
+      "bytes": 17195,
+      "sha256": "469574b1c4a2658b9363a3cc1a7c0eea76401865c39d641154b0fec51e7804e2",
+      "git_blob_sha1": "a2f2898f97f7f126cccbc37afee894c694d2cf63"
     },
     "r2-l92-ci.patch": {
-      "bytes": 10625,
-      "sha256": "6ff56d72c8e594fe5faff3541bd9f9e55bbe63b13ce5a17890fd1f39616ce0a7",
-      "git_blob_sha1": "19f5a20a669c7c3247c7595a5e54b981ae62ef6e"
+      "bytes": 19691,
+      "sha256": "4acc337c3d93163e91fbdf75795d546fca147ba03bee67eb33a7491b3b4c72c6",
+      "git_blob_sha1": "2afe23671336d988164aed4ab235afafe58e9767"
+    },
+    "papers/hodge-conjecture/leaf-92-cycle-samples/geometry/FINE.md": {
+      "bytes": 7609,
+      "sha256": "14adaaa94cc42ae5a4bf33747f60841eb7b2345ca799f8ec18ffe86c1f6728fd",
+      "git_blob_sha1": "0b448a98c49cfba741c0344ae884a05d7b19be9b"
+    },
+    "papers/hodge-conjecture/leaf-92-cycle-samples/geometry/GEOMETRIC.md": {
+      "bytes": 17818,
+      "sha256": "3d15d4e83e2c4a8959997f3465518bd2a249fb20298fbf955697b389530460be",
+      "git_blob_sha1": "925f9ca2936122218a2a583f042e28de9dd52bf2"
+    },
+    "papers/hodge-conjecture/leaf-92-cycle-samples/geometry/UNIFORM.md": {
+      "bytes": 22258,
+      "sha256": "b9c6c1ee1bb346e2b074a22c8b61e667cec4a26d7f00633bbf17596250edfd18",
+      "git_blob_sha1": "0d837c896283fda8ac4e550dee3d8a4f8beb8718"
     }
   },
   "l92_modules_compiled_and_replayed": [
@@ -218,7 +248,7 @@
     {
       "command": "python -B -m unittest discover -s tests -p test_*.py -v",
       "returncode": 0,
-      "wall_seconds": 316.988,
+      "wall_seconds": 305.229,
       "tests_run": 6,
       "tests_passed": 6
     }

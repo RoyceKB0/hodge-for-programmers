@@ -5,9 +5,9 @@
   "numpy_dependency_removed": true,
   "files": {
     "papers/hodge-conjecture/split-weil-eightfold-smoothing/README.md": {
-      "bytes": 8965,
-      "sha256": "b47f446500ef3c6d12a479ab8730b318716bcf4dac2c009fdaf17525f452f3ee",
-      "git_blob_sha1": "440b4f76bf43cb53dcfadd5f1131d871142d3f3c"
+      "bytes": 8857,
+      "sha256": "220317792e8e91635177ba3fdbdd253630d13a13a5ca96dcc40d8526ce01e03f",
+      "git_blob_sha1": "736d1915ad7b807d61028758e6947dddba9079e6"
     },
     "papers/hodge-conjecture/split-weil-eightfold-smoothing/requirements.txt": {
       "bytes": 90,
@@ -30,14 +30,14 @@
       "git_blob_sha1": "90d2489e9d32753392b7f5edd6212226d4d36a82"
     },
     "tests/test_w8_exact_qi.py": {
-      "bytes": 34541,
-      "sha256": "66f6265eafbaf521dfe857d07f1313a4107d037cbb1205276e9163b33451d538",
-      "git_blob_sha1": "e5086d330419bc0a97984d86c4b9b6f104ec2add"
+      "bytes": 35049,
+      "sha256": "e8913c9d93f74df677d9fa49470c37dccc67caf2e570cf717319a25b3d7bb041",
+      "git_blob_sha1": "e1f22530e73e78f52750622acead0e5d55dfe46d"
     },
     "w8-exact-qi.patch": {
-      "bytes": 181975,
-      "sha256": "be36d055048483c8085c30033bd84812ca8ceb56f10d7cc6ba3ab39f23b98f7f",
-      "git_blob_sha1": "340361e54a13ed7c01386fcead6bfcbf56da1f7e"
+      "bytes": 181990,
+      "sha256": "43216f2a3d3d62193cb5db9f69b6befce455e1ee33318c4dfb6e8d0c04d7ba7a",
+      "git_blob_sha1": "5f3ef9b400d5ea302ad769fa51e107902f7fb537"
     }
   },
   "runs": [

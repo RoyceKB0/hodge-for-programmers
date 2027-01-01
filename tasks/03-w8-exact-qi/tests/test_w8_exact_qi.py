@@ -648,10 +648,19 @@ class TestHigherDimObstructionsPort(unittest.TestCase):
         self.assertTrue(patch_file.is_file(), "w8-exact-qi.patch missing")
         self.assertNotIn(b"\r\n", patch_file.read_bytes(), "CRLF in w8-exact-qi.patch")
         for fname in track_files:
-            self.assertNotIn(b"\r\n", (W8_DIR / fname).read_bytes(), f"CRLF in {fname}")
+            raw = (W8_DIR / fname).read_bytes()
+            self.assertNotIn(b"\r\n", raw, f"CRLF in {fname}")
+            self.assertTrue(raw.endswith(b"\n"), f"Missing trailing newline in {fname}")
+            txt = raw.decode("utf-8")
+            self.assertNotIn("/Users/", txt, f"Path leak /Users/ in {fname}")
+            self.assertNotIn("/tmp/", txt, f"Path leak /tmp/ in {fname}")
+            if fname.endswith(".md"):
+                self.assertNotIn("\\operatorname{", txt, f"Disallowed \\operatorname macro in {fname}")
 
-        r_temp = pathlib.Path(r"R:\Temp")
-        tmp_base = r_temp if r_temp.is_dir() else None
+        tmp_base = next(
+            (str(p) for p in (pathlib.Path(r"V:\hodge-work\temp"), pathlib.Path(r"R:\Temp")) if p.is_dir()),
+            None,
+        )
         with tempfile.TemporaryDirectory(prefix="w8-patch-apply-", dir=tmp_base) as tmp:
             repo = pathlib.Path(tmp)
             target_dir = repo / TRACK_REL

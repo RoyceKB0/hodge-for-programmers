@@ -75,7 +75,7 @@ def run_lean_resilient(
     *,
     cwd: Path,
     env: dict[str, str],
-    timeout: int = 240,
+    timeout: int = 300,
     max_attempts: int = 8,
 ) -> tuple[subprocess.CompletedProcess[str], int]:
     """Run lean/leanchecker, retrying only on verified Win32 ASLR .olean fallback collisions."""
@@ -86,6 +86,8 @@ def run_lean_resilient(
             env=env,
             capture_output=True,
             text=True,
+            encoding="utf-8",
+            errors="replace",
             timeout=timeout,
         )
         out = proc.stdout + proc.stderr
@@ -325,7 +327,7 @@ class TestSpanningAssembly(unittest.TestCase):
                     [str(lean), "-o", str(work / f"{mod}.olean"), str(work / f"{mod}.lean")],
                     cwd=work,
                     env=env,
-                    timeout=240,
+                    timeout=300,
                 )
                 out = proc.stdout + proc.stderr
                 self.assertEqual(proc.returncode, 0, f"{mod} failed:\n{out}")
@@ -370,7 +372,7 @@ class TestSpanningAssembly(unittest.TestCase):
                     [str(leanchecker), "-v", mod],
                     cwd=work,
                     env=env,
-                    timeout=240,
+                    timeout=300,
                 )
                 chk_out = chk.stdout + chk.stderr
                 self.assertEqual(chk.returncode, 0, f"leanchecker -v {mod} failed:\n{chk_out}")

@@ -88,6 +88,8 @@ def run_lean_resilient(
             env=env,
             capture_output=True,
             text=True,
+            encoding="utf-8",
+            errors="replace",
             timeout=timeout,
         )
         out = proc.stdout + proc.stderr
@@ -179,8 +181,10 @@ class TestCB1AndTameBlocks(unittest.TestCase):
             self.assertEqual(sha256_bytes(f.read_bytes()), rec["source_sha256"], rec["source"])
 
     def test_02_token_hygiene_and_cb1_finite_carrier_discipline(self) -> None:
-        for p in (TARGET_SKELETON, TARGET_QUALIFIER, TEST_LEAN, LEDGER_154):
-            self.assertNotIn(b"\r\n", p.read_bytes(), f"CRLF in {p.name}")
+        for p in (TARGET_SKELETON, TARGET_QUALIFIER, TEST_LEAN, LEDGER_154, RECEIPT_P2, RECEIPT_P3):
+            raw = p.read_bytes()
+            self.assertNotIn(b"\r\n", raw, f"CRLF in {p.name}")
+            self.assertTrue(raw.endswith(b"\n"), f"Missing trailing newline in {p.name}")
 
         test_stripped = strip_lean_comments(TEST_LEAN.read_text(encoding="utf-8"))
         for tok in ("sorry", "admit", "native_decide", "sorryAx", "ofReduceBool", "unsafe"):
@@ -308,10 +312,12 @@ class TestCB1AndTameBlocks(unittest.TestCase):
             rep2 = qmod.run(lean, ORIG, gen_no_manifest, tdir / "p2_shard", 2, start=0, stop=3, jobs=2, timeout=120)
             self.assertTrue(rep2["qualified_shard"])
             self.assertEqual(len(rep2["modules"]), 5)  # 2 core + 3 blocks
+            self.assertNotIn(b"\r\n", (tdir / "p2_shard" / "receipt.json").read_bytes())
 
             rep3 = qmod.run(lean, ORIG, gen_no_manifest, tdir / "p3_shard", 3, start=0, stop=2, jobs=2, timeout=120)
             self.assertTrue(rep3["qualified_shard"])
             self.assertEqual(len(rep3["modules"]), 4)  # 2 core + 2 blocks
+            self.assertNotIn(b"\r\n", (tdir / "p3_shard" / "receipt.json").read_bytes())
 
     def test_06_lean_compile_cb1_finite_carrier_and_leanchecker(self) -> None:
         lean = Path(os.environ.get("LEAN_EXE", str(DEFAULT_LEAN)))
@@ -356,7 +362,7 @@ class TestCB1AndTameBlocks(unittest.TestCase):
                 for ln in out_skel.splitlines()
                 if "depends on axioms" in ln or "does not depend on any axioms" in ln
             ]
-            self.assertEqual(len(skel_audits), 17, out_skel)
+            self.assertEqual(len(skel_audits), 18, out_skel)
             for ln in skel_audits:
                 m = _SINGLE_LINE_AUDIT_RE.match(ln)
                 self.assertIsNotNone(m, f"Wrapped audit line: {ln!r}")

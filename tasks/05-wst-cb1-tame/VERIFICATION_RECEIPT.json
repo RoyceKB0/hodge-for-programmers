@@ -1,6 +1,6 @@
 {
   "schema": "wst-cb1-tame-verification/v1",
-  "timestamp_utc": "2027-01-01T05:37:27Z",
+  "timestamp_utc": "2027-01-01T06:32:00Z",
   "upstream_repo": "https://github.com/theblobinc/Witness-State-Theory",
   "upstream_head": "23d3a0bb99ee813f5627317a08b75a0515e431ed",
   "mathlib_repo": "https://github.com/leanprover-community/mathlib4",
@@ -55,14 +55,14 @@
   },
   "files": {
     "labs/wst-hodge-lab/lean/drafts/HodgeChowBettiSexticSkeleton.lean": {
-      "bytes": 20907,
-      "sha256": "58b08c3490c037bfbbd9856e2393a39222bf782b54da3b79a31b2c290a9d4c2f",
-      "git_blob_sha1": "95952dd62a53d2533f40ff7a4df5b49ea5406139"
+      "bytes": 22316,
+      "sha256": "3ae229dba3642a4b0ec471ff7ee2adc490dac7703b46dfb72732060a29a491bf",
+      "git_blob_sha1": "3919bdd26ab30d1a2a765014e7a675e6c8bca6a1"
     },
     "labs/wst-hodge-lab/src/qualify_tame_blocks.py": {
-      "bytes": 4489,
-      "sha256": "f2ef91e551c424eb49fc798c26d1d78e334424bd4b474a1d732f5c7f7dafb0d1",
-      "git_blob_sha1": "9a8b75498a326055be2f9964c2fde67096ba66e0"
+      "bytes": 5145,
+      "sha256": "20f6b34d0d7c60f5081c16233b8abc348a64f18735a25ebbfa34ce813eaf99e9",
+      "git_blob_sha1": "a70fbf5e2b87ced4d31ccef73ccb6d23c96d3fd5"
     },
     "labs/wst-hodge-lab/witnesses/tame-blocks-154-qualification.json": {
       "bytes": 228237,
@@ -80,24 +80,24 @@
       "git_blob_sha1": "af47118713b295c53712b8f65043ea6cbacf18db"
     },
     "tests/HodgeCB1TameTest.lean": {
-      "bytes": 9058,
-      "sha256": "2c03800ba12ae4f3a88be50d0495921c6b0721516c82af1b2f10311ec5f5ec13",
-      "git_blob_sha1": "33eee8b8bb5a1147c76df9194cdfbf051431fbf5"
+      "bytes": 9525,
+      "sha256": "3ba919319d8e09555303cfc1e7b9d003c43a6a0c925f1de1b1c43473fe036cc0",
+      "git_blob_sha1": "b87ef414fa61d7f5b4a229ca512b2ffa14a7e70a"
     },
     "tests/test_cb1_tame.py": {
-      "bytes": 19909,
-      "sha256": "aacb47063ff4fcf0c3f8511061d4eaafc39e7c4497d62a43d9c633def516ee4b",
-      "git_blob_sha1": "7d1b91c76ee828ff80e23e86babe8cc8c4af3b00"
+      "bytes": 20283,
+      "sha256": "1f2234987e59f3cf4b3b3ccb820b07d3abd1f4ac07fec5f65e3b6e1e3cd705a8",
+      "git_blob_sha1": "1e099bddc205232a03135fc6285e0adbca938875"
     },
     "wst-cb1-tame.patch": {
-      "bytes": 18898,
-      "sha256": "d4079e787cfb4c33a0af42df5d19232d803fbce44e7c4e121e872584fd41f824",
-      "git_blob_sha1": "944cc72534f7484c6945f2bcc92f1b3c020cc708"
+      "bytes": 22232,
+      "sha256": "e83a41221d4ad30e9ee676367f7676b44b6f58960c262e0f8abaef6fa8a2f3fe",
+      "git_blob_sha1": "074c761644a15e1e975195df42b8653b4b70a4ca"
     }
   },
   "cb1_finite_carrier_audit": {
     "carrier_type": "Fin 2293 ->_0 Int (NamedCycleCarrier)",
-    "proved_declarations_audited": 17,
+    "proved_declarations_audited": 18,
     "registry_test_declarations_audited": 10,
     "sorryAx_in_proved_sections": false,
     "explicit_classical_S1_S4_placeholders_preserved": 4,
@@ -139,7 +139,7 @@
     {
       "command": "lean -o HodgeChowBettiSexticSkeleton.olean HodgeChowBettiSexticSkeleton.lean",
       "returncode": 0,
-      "audits_checked": 17
+      "audits_checked": 18
     },
     {
       "command": "lean -o HodgeCB1TameTest.olean HodgeCB1TameTest.lean + leanchecker -v",
@@ -149,7 +149,7 @@
     {
       "command": "python -B -m unittest discover -s tests -p test_*.py -v",
       "returncode": 0,
-      "wall_seconds": 366.117,
+      "wall_seconds": 294.81,
       "tests_run": 6,
       "tests_passed": 6
     }

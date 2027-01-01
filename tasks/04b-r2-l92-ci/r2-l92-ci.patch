@@ -1,8 +1,8 @@
 diff --git a/.github/workflows/verify.yml b/.github/workflows/verify.yml
-index 6bcbffd..367e7e4 100644
+index 6bcbffd..ae4af3e 100644
 --- a/.github/workflows/verify.yml
 +++ b/.github/workflows/verify.yml
-@@ -486,6 +486,62 @@ jobs:
+@@ -486,6 +486,75 @@ jobs:
            print(f"SharpQuantumBellSettingBound axiom audit OK: all {len(expected)} pinned theorems depend strictly on {sorted(allowed)}.")
            EOF
  
@@ -43,7 +43,7 @@ index 6bcbffd..367e7e4 100644
 +              "LeafBridge.samples_of_fine",
 +              "LeafBridge.finite_obstruction_of_fine",
 +          }
-+          matches = re.findall(r"'([^\n]+?)' depends on axioms: \[([^\]]*)\]", log)
++          matches = re.findall(r"'([^'\n]+)' depends on axioms: \[([^\]]*)\]", log)
 +          if not matches:
 +              print("ERROR: No '#print axioms' outputs found in Leaf92CycleSamples build log!")
 +              sys.exit(1)
@@ -60,6 +60,19 @@ index 6bcbffd..367e7e4 100644
 +              print(f"ERROR: Missing expected Leaf92CycleSamples #print axioms theorems: {sorted(missing)}")
 +              sys.exit(1)
 +          print(f"Leaf92CycleSamples axiom audit OK: all {len(expected)} pinned theorems depend strictly on {sorted(allowed)}.")
++          EOF
++      - name: Verify exact Leaf 92 finite geometry control outputs
++        working-directory: papers/hodge-conjecture/leaf-92-cycle-samples
++        run: |
++          PYTHONDONTWRITEBYTECODE=1 python3 - <<'EOF'
++          import subprocess, sys
++          for ctrl in ("plane_control", "uniform_control"):
++              proc = subprocess.run(["python3", "-IB", f"geometry/{ctrl}.py"], capture_output=True, text=True, check=True)
++              expected = open(f"geometry/{ctrl}.txt", "r", encoding="utf-8").read()
++              if proc.stdout != expected:
++                  print(f"MISMATCH in geometry/{ctrl}.py output")
++                  sys.exit(1)
++          print("Leaf 92 finite geometry controls OK.")
 +          EOF
 +
    physics-verify:
@@ -84,6 +97,87 @@ index 289ba92..f12fd28 100644
  | [#408772](https://github.com/lefttosolve2/open-math-agents/pull/408772) | `R1.H3.R1.H2.R2.H1.R1.H1.R1.H1.R1.H1.R1.H1.R1.H1.R1.H1.R1.H2` | Constructive uniform one-scale discrete Cauchy–Riemann interpolation | Green |
  | [#408839](https://github.com/lefttosolve2/open-math-agents/pull/408839) | `R1.H3.R1.H2.R2.H1.R1.H1.R1.H1.R2.H1.R1.H1.R1.H1.R1.H2` | Finite complex rank of simultaneous closed-cochain evaluations | Green |
  | [#409079](https://github.com/lefttosolve2/open-math-agents/pull/409079) | `R3.H2.R1.H3.R1.H1.R1.H3.R1.H1.R1.H2` | Tubular neighborhood retraction for smooth projective varieties | Green |
+diff --git a/papers/hodge-conjecture/leaf-92-cycle-samples/geometry/FINE.md b/papers/hodge-conjecture/leaf-92-cycle-samples/geometry/FINE.md
+index 48a5860..0b448a9 100644
+--- a/papers/hodge-conjecture/leaf-92-cycle-samples/geometry/FINE.md
++++ b/papers/hodge-conjecture/leaf-92-cycle-samples/geometry/FINE.md
+@@ -1,6 +1,6 @@
+ # Proper detectors and the exact FineWitness statement
+ 
+-Classical companion to [the geometric reduction](GEOMETRIC.md), using the `FineWitness` and `Fine` conventions in the Leaf 92 package and Hennyrick's OMA definitions. The argument is external to the Lean replay. Fix one admissible input before the output quantifiers of `FineWitness`. Write $d=s+1$, $q=d-k$, and $\alpha=[\operatorname{Re}(\eta|_X)]$. Use the rational class and comparison with smooth periods explained in §1 of the reduction.
++Classical companion to [the geometric reduction](GEOMETRIC.md), using the `FineWitness` and `Fine` conventions in the Leaf 92 package and Hennyrick's OMA definitions. The argument is external to the Lean replay. Fix one admissible input before the output quantifiers of `FineWitness`. Write $d=s+1$, $q=d-k$, and $\alpha=[\mathrm{Re}(\eta|_X)]$. Use the rational class and comparison with smooth periods explained in §1 of the reduction.
+ 
+ ## A continuous detector gives the precise smooth witness
+ 
+diff --git a/papers/hodge-conjecture/leaf-92-cycle-samples/geometry/GEOMETRIC.md b/papers/hodge-conjecture/leaf-92-cycle-samples/geometry/GEOMETRIC.md
+index fa87411..925f9ca 100644
+--- a/papers/hodge-conjecture/leaf-92-cycle-samples/geometry/GEOMETRIC.md
++++ b/papers/hodge-conjecture/leaf-92-cycle-samples/geometry/GEOMETRIC.md
+@@ -4,7 +4,7 @@
+ 
+ ## 1. A topological cycle suffices, and the samples force a proper detector
+ 
+-Let $d=s+1=\dim_{\mathbf C}X$ and $1\le k\le s$. Fix the admissible data in `CycleSamples`, including the retraction, radius, cover and prescribed interpolants. Write $\alpha=[\operatorname{Re}\eta|_X]\in H^{2k}(X,\mathbf Q)$, using rational singular cohomology. The tangent hypotheses include all chart directions and give a closed form of type $(k,k)$. Smooth singular homology computes singular homology. For simplices smooth up to an ambient neighborhood of the closed parameter simplex, multiply a local extension by a cutoff equal to one there to obtain the global ambient extension required by OMA. Hence the rational-period hypothesis gives the rational class, and positivity gives $\alpha\ne0$. Only smooth cycles are used for rationality.
++Let $d=s+1=\dim_{\mathbf C}X$ and $1\le k\le s$. Fix the admissible data in `CycleSamples`, including the retraction, radius, cover and prescribed interpolants. Write $\alpha=[\mathrm{Re}\eta|_X]\in H^{2k}(X,\mathbf Q)$, using rational singular cohomology. The tangent hypotheses include all chart directions and give a closed form of type $(k,k)$. Smooth singular homology computes singular homology. For simplices smooth up to an ambient neighborhood of the closed parameter simplex, multiply a local extension by a cutoff equal to one there to obtain the global ambient extension required by OMA. Hence the rational-period hypothesis gives the rational class, and positivity gives $\alpha\ne0$. Only smooth cycles are used for rationality.
+ 
+ The following three conditions are equivalent for these data.
+ 
+@@ -59,7 +59,7 @@ For $q=1$ one even gets a contradiction to the smooth-divisor hypothesis. Lefsch
+ 
+ ## 3. A linear projection transports a detector from a very general middle section
+ 
+-Here is a direct reduction when $t>0$. It needs no assertion about algebraicity of the detector's dual homology class. Take a general linear system of $t+1$ hyperplanes with smooth base $B$ of dimension $2q-1$. On $\pi:\widetilde X=\operatorname{Bl}_B X\to X$ with exceptional divisor $E$, let $f:\widetilde X\to\mathbf P^t$ be the resolved projection. A general fibre $Y$ identifies with a smooth dimension-$2q$ linear section of $X$ because $B$ is Cartier there.
++Here is a direct reduction when $t>0$. It needs no assertion about algebraicity of the detector's dual homology class. Take a general linear system of $t+1$ hyperplanes with smooth base $B$ of dimension $2q-1$. On $\pi:\widetilde X=\mathrm{Bl}_B X\to X$ with exceptional divisor $E$, let $f:\widetilde X\to\mathbf P^t$ be the resolved projection. A general fibre $Y$ identifies with a smooth dimension-$2q$ linear section of $X$ because $B$ is Cartier there.
+ 
+ For the inclusion $i:B\to X$, weak Lefschetz gives surjectivity in degree $2q-2$. Its dual Gysin map is injective on $H^{2q}(B)$. Since $i_* i^*\beta=L^{t+1}\beta=0$, we have $i^*\beta=0$. Hence $[E]\pi^*\beta=0$ and
+ $$
+diff --git a/papers/hodge-conjecture/leaf-92-cycle-samples/geometry/UNIFORM.md b/papers/hodge-conjecture/leaf-92-cycle-samples/geometry/UNIFORM.md
+index 39a2548..0d837c8 100644
+--- a/papers/hodge-conjecture/leaf-92-cycle-samples/geometry/UNIFORM.md
++++ b/papers/hodge-conjecture/leaf-92-cycle-samples/geometry/UNIFORM.md
+@@ -5,13 +5,13 @@ This classical note extends the [proper detector argument](https://github.com/Ph
+ Let $X\subset\mathbf P^N$ be smooth connected projective of dimension $d=2q$, $q\ge2$. Write $L=c_1(\mathcal O_X(1))$ and use rational Betti cohomology. Put
+ $$
+  P=\ker(L:H^d(X)\to H^{d+2}(X)),\qquad
+- A=\mathrm{span}_{\mathbf Q}\{[Z]:\operatorname{codim}_X Z=q\}.
++ A=\mathrm{span}_{\mathbf Q}\{[Z]:\mathrm{codim}_X Z=q\}.
+ $$
+ Denote projection along $LH^{d-2}(X)$ onto $P$ by $p$.
+ 
+ **Uniform image theorem.** For every sufficiently large $e$ there is an irreducible degree-$e$ section $D$ of $X$, smooth except for ordinary double points, with
+ $$
+- \operatorname{PD}_X\operatorname{im}(H_d(D)\longrightarrow H_d(X))
++ \mathrm{PD}_X\mathrm{im}(H_d(D)\longrightarrow H_d(X))
+  =LH^{d-2}(X)+A. \tag{1}
+ $$
+ The same equality holds throughout a nonempty open subset of a single linear system with imposed base. If $X$ is defined over a subfield $K\subset\mathbf C$, the system and a good member can be taken over $K$. The individual generating cycles need not descend to $K$. Neither the threshold nor the system is computed from $X$ alone.
+@@ -33,7 +33,7 @@ Take finitely many smooth connected $q$-folds $S_i$ in $X$ meeting pairwise tran
+ 
+ For **each $e\ge a+1$**, a general member $D$ of $|\mathcal I_{Z/X}(e)|$ is nodal and satisfies
+ $$
+- \operatorname{PD}_X\operatorname{im}(H_d(D)\to H_d(X))
++ \mathrm{PD}_X\mathrm{im}(H_d(D)\to H_d(X))
+  =LH^{d-2}(X)+\sum_i\mathbf Q [S_i]. \tag{3}
+ $$
+ Here the sections are sections on $X$. To realize them by homogeneous equations in the specified embedding, also take $e$ in the surjective range of restriction from $\mathbf P^N$, automatic for hypersurface hosts.
+@@ -45,7 +45,7 @@ $$
+ $$
+ The divisor is connected by ampleness and normal since it is a hypersurface of dimension at least three with isolated singularities. Hence it is irreducible.
+ 
+-**Exactness.** The blowup $\pi:B=\operatorname{Bl}_Z X\to X$ is smooth. Near each crossing it is the product of the two origin blowups in the separate coordinate blocks, as is seen from the graph of the products $x_j y_k$ and the Segre embedding. Away from crossings it is the usual smooth-center blowup or an isomorphism. Write $E_i$ for the divisors over $S_i$, so $\mathcal I_Z\mathcal O_B=\mathcal O_B(-\sum E_i)$. The line bundle
++**Exactness.** The blowup $\pi:B=\mathrm{Bl}_Z X\to X$ is smooth. Near each crossing it is the product of the two origin blowups in the separate coordinate blocks, as is seen from the graph of the products $x_j y_k$ and the Segre embedding. Away from crossings it is the usual smooth-center blowup or an isomorphism. Write $E_i$ for the divisors over $S_i$, so $\mathcal I_Z\mathcal O_B=\mathcal O_B(-\sum E_i)$. The line bundle
+ $$
+  e\pi^*L-\sum_i E_i
+ $$
+@@ -118,7 +118,7 @@ Dividing this by $2^{64}$ bounds the bad fraction by the polynomial grid bound.
+ 
+ For an **arbitrary** nodal hypersurface section $Y$ of positive degree on $X$, put
+ $$
+- r(Y)=\operatorname{rank}_{\mathbf Q}\big(H_d(Y)\to H_d(X)\big)-b_{d-2}(X).
++ r(Y)=\mathrm{rank}_{\mathbf Q}\big(H_d(Y)\to H_d(X)\big)-b_{d-2}(X).
+ $$
+ This is the rank of restriction on the **entire** primitive cohomology $P$, since the dual image contains $LH^{d-2}(X)$. In general the dimension of the extra cohomology of $Y$ alone can overcount this number. One must retain the map to the host.
+ 
 diff --git a/papers/hodge-conjecture/leaf-92-cycle-samples/lake-manifest.json b/papers/hodge-conjecture/leaf-92-cycle-samples/lake-manifest.json
 new file mode 100644
 index 0000000..353d743
@@ -209,7 +303,7 @@ index 0000000..353d743
 +}
 diff --git a/papers/hodge-conjecture/leaf-92-cycle-samples/lakefile.toml b/papers/hodge-conjecture/leaf-92-cycle-samples/lakefile.toml
 new file mode 100644
-index 0000000..d11a530
+index 0000000..c066b3b
 --- /dev/null
 +++ b/papers/hodge-conjecture/leaf-92-cycle-samples/lakefile.toml
 @@ -0,0 +1,13 @@
@@ -226,7 +320,6 @@ index 0000000..d11a530
 +[[lean_lib]]
 +name = "Leaf92CycleSamples"
 +roots = ["OMAStatements.S_wp_hodge_conjecture", "Reductions", "Prune", "Grid", "Finite", "Bridge", "Assemble", "Transport", "Variation", "Path", "Witness"]
-\ No newline at end of file
 diff --git a/papers/hodge-conjecture/leaf-92-cycle-samples/lean-toolchain b/papers/hodge-conjecture/leaf-92-cycle-samples/lean-toolchain
 new file mode 100644
 index 0000000..a8afa7d

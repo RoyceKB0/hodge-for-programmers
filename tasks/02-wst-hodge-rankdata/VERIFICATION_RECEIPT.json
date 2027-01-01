@@ -30,9 +30,9 @@
       "git_blob_sha1": "4bdba8f9a9f8ab67167e60f28ba7e3ad26cdfdb7"
     },
     "tests/test_hodge_rankdata.py": {
-      "bytes": 27215,
-      "sha256": "17bef5af1cad5737bcae65398d2ea833325e8e4946620ca30b0712c93d3ccfee",
-      "git_blob_sha1": "76ffc004ba96482f53c8d1f3da1cb41bfb346433"
+      "bytes": 27295,
+      "sha256": "e9129011bb4118e4d12f64a4460f021ded2778099665b89f0566b50fe7bd28ba",
+      "git_blob_sha1": "a071bc075288de0d0fb1612bf2be62bfa7be4f41"
     },
     "wst-hodge-rankdata.patch": {
       "bytes": 33016,

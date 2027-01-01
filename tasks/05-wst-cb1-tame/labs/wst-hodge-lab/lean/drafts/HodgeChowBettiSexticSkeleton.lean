@@ -199,17 +199,46 @@ def enlargedRowIdx (i : Fin 496) : NamedCycleIndex :=
 def coneRowIdx (i : Fin 45) : NamedCycleIndex :=
   ⟨2248 + i.val, by omega⟩
 
-/-- Disjointness of the four named row strata inside `Fin 2293`. -/
+/-- Complete 6-pair disjointness of the four named row strata inside `Fin 2293`. -/
 theorem namedRow_strata_disjoint :
     (∀ i : Fin 1751, translateRowIdx i ≠ ambientRowIdx) ∧
     (∀ i : Fin 496, enlargedRowIdx i ≠ ambientRowIdx) ∧
     (∀ i : Fin 45, coneRowIdx i ≠ ambientRowIdx) ∧
-    (∀ (i : Fin 1751) (j : Fin 45), translateRowIdx i ≠ coneRowIdx j) := by
-  refine ⟨?_, ?_, ?_, ?_⟩
+    (∀ (i : Fin 1751) (j : Fin 496), translateRowIdx i ≠ enlargedRowIdx j) ∧
+    (∀ (i : Fin 1751) (j : Fin 45), translateRowIdx i ≠ coneRowIdx j) ∧
+    (∀ (i : Fin 496) (j : Fin 45), enlargedRowIdx i ≠ coneRowIdx j) := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro i h; have := congrArg Fin.val h; simp [translateRowIdx, ambientRowIdx] at this; omega
   · intro i h; have := congrArg Fin.val h; simp [enlargedRowIdx, ambientRowIdx] at this; omega
   · intro i h; have := congrArg Fin.val h; simp [coneRowIdx, ambientRowIdx] at this; omega
+  · intro i j h; have := congrArg Fin.val h; simp [translateRowIdx, enlargedRowIdx] at this; omega
   · intro i j h; have := congrArg Fin.val h; simp [translateRowIdx, coneRowIdx] at this; omega
+  · intro i j h; have := congrArg Fin.val h; simp [enlargedRowIdx, coneRowIdx] at this; omega
+
+/-- Exhaustiveness of the four named row strata: every index in `Fin 2293`
+    is uniquely classified as a translate-basis row (`0..1750`), the ambient
+    hyperplane row (`1751`), an enlarged/contact-conic row (`1752..2247`), or
+    an explicit cone orbit row (`2248..2292`). -/
+theorem namedRow_strata_cover (k : NamedCycleIndex) :
+    (∃ i : Fin 1751, k = translateRowIdx i) ∨
+    k = ambientRowIdx ∨
+    (∃ i : Fin 496, k = enlargedRowIdx i) ∨
+    (∃ i : Fin 45, k = coneRowIdx i) := by
+  by_cases h1 : k.val < 1751
+  · left
+    exact ⟨⟨k.val, h1⟩, Fin.ext rfl⟩
+  · by_cases h2 : k.val = 1751
+    · right; left
+      exact Fin.ext h2
+    · by_cases h3 : k.val < 2248
+      · right; right; left
+        refine ⟨⟨k.val - 1752, by omega⟩, Fin.ext ?_⟩
+        change k.val = 1752 + (k.val - 1752)
+        omega
+      · right; right; right
+        refine ⟨⟨k.val - 2248, by omega⟩, Fin.ext ?_⟩
+        change k.val = 2248 + (k.val - 2248)
+        omega
 
 noncomputable section NamedCarrierBridge
 
@@ -433,6 +462,7 @@ theorem sextic_spanning_hypotheses (cl : C →+ A) :
 #print axioms final_chow_surjection
 #print axioms namedRow_census
 #print axioms namedRow_strata_disjoint
+#print axioms namedRow_strata_cover
 #print axioms namedGen_ne_zero
 #print axioms namedGen_injective
 #print axioms liftNamedRows_single
