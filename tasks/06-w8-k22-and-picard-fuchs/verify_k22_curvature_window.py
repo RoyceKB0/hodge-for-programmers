@@ -136,7 +136,8 @@ def rank_sparse_cols_qi(cols: list[dict[object, Qi]]) -> int:
     pivots: dict[int, dict[int, Qi]] = {}
     for raw_col in cols:
         col: dict[int, Qi] = {}
-        for k, v in raw_col.items():
+        for k, raw_v in raw_col.items():
+            v = qi_norm(*raw_v)
             if v == Q0:
                 continue
             idx = key_to_idx.get(k)
@@ -170,7 +171,7 @@ def rref_and_nullspace_qi(mat: list[list[Qi]]) -> tuple[int, list[list[Qi]]]:
         raise ValueError("Ragged matrix passed to rref_and_nullspace_qi")
     if ncols == 0:
         return 0, []
-    rows = [list(r) for r in mat]
+    rows = [[qi_norm(*v) for v in r] for r in mat]
     nrows = len(rows)
     pivot_cols: list[int] = []
     r = 0
@@ -336,6 +337,8 @@ def check_he_curvature_cone(
         "a": frac_str(af),
         "u": frac_str(uf),
         "v": frac_str(vf),
+        "slope_a_over_r": frac_str(af / rf),
+        "curvature_ratio_a2_over_r": frac_str((af * af) / rf),
         "a_sq": frac_str(af * af),
         "weil_norm_sq": frac_str(weil_norm2),
         "a4_minus_r2_w2": frac_str(margin),
@@ -489,8 +492,16 @@ def verify_su44_curvature_window(
         raise ValueError("rank_r must be >= 4")
     if total_half is None:
         total_half = 2 * rank_r * rank_r
+    else:
+        _check_int(total_half, "total_half")
+        if total_half <= 0:
+            raise ValueError("total_half must be a positive integer")
     if first_half is None:
         first_half = 4 * rank_r
+    else:
+        _check_int(first_half, "first_half")
+        if first_half <= 0:
+            raise ValueError("first_half must be a positive integer")
 
     splits = 0
     eligible = 0
@@ -546,6 +557,13 @@ def verify_four_corner_witness(
     """Verify SU(4,4) invariance (a*b + c*d == 0), total Chern character,
     Bogomolov discriminant 24*c^2, and HE curvature cones for a 4-corner family.
     """
+    _check_int(r, "r")
+    if r <= 0:
+        raise ValueError("Rank r must be positive")
+    _check_int(a_even, "a_even")
+    _check_int(a_odd, "a_odd")
+    _check_int(b_even, "b_even")
+    _check_int(b_odd, "b_odd")
     su44_cross = a_even * b_even + a_odd * b_odd
     total_rank = 4 * r * r
     theta_x_coeff = 2 * r * (a_even + a_odd)
@@ -680,6 +698,19 @@ def verify_k22_atiyah_cut_bounds(
     sum_{e in K_{2,2}} p_e q_e >= 8d), exact 4-corner trace cancellation, and
     edge-balance F_{ij} = (Z_i - Z_j)/2 + (Z_1 + Z_3)/4 over Q(i).
     """
+    _check_int(r, "r")
+    if r <= 0:
+        raise ValueError("Rank r must be positive")
+    if len(a_pair) != 2 or len(b_pair) != 2:
+        raise ValueError("a_pair and b_pair must each have length 2")
+    for idx, val in enumerate(a_pair):
+        _check_int(val, f"a_pair[{idx}]")
+        if val == 0:
+            raise ValueError("a_pair entries must be nonzero for K_{2,2} injectivity (CONNECTED.md requires c != 0)")
+    for idx, val in enumerate(b_pair):
+        _check_int(val, f"b_pair[{idx}]")
+        if val == 0:
+            raise ValueError("b_pair entries must be nonzero for K_{2,2} injectivity (CONNECTED.md requires c != 0)")
     th_x = form_theta(0)
     th_y = form_theta(8)
     th_total = form_add(th_x, th_y)
@@ -1038,6 +1069,10 @@ def build_full_certificate() -> dict[str, object]:
                 "r80_passes": min_sq >= 80,
                 "r16_passes": min_sq >= 16,
                 "r16_equality": min_sq == 16,
+                "r80_min_slope": frac_str(Fraction(m, 80)),
+                "r16_min_slope": frac_str(Fraction(m, 16)),
+                "r80_min_curvature_ratio": frac_str(Fraction(min_sq, 80)),
+                "r16_min_curvature_ratio": frac_str(Fraction(min_sq, 16)),
                 "r16_centered_ch3_theta_at_b0": frac_str(Fraction(8 * b0 ** 3, 16 * 16)),
             }
         )

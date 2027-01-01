@@ -157,6 +157,16 @@ class TestVisualizerIntegrity(unittest.TestCase):
         self.assertEqual(disk_bundle["picard_fuchs_finite_gate"]["certificate_sha256"], live_pf["certificate_sha256"])
         self.assertEqual(disk_bundle["mcp_jsonrpc_payloads"], live_mcp)
 
+        # Regression checks: shifted sharpness controls are NOT float-1e-12 traps, and ray carries exact p/q strings
+        sc = disk_bundle["picard_fuchs_finite_gate"]["sharpness_controls"]
+        self.assertFalse(sc["shifted_indicial_m2_rejected_insufficient"]["float_1e12_trap_would_accept"])
+        self.assertFalse(sc["shifted_indicial_m3_catches_t3_solution"]["float_1e12_trap_would_accept"])
+        self.assertEqual(sc["shifted_indicial_m3_catches_t3_solution"]["first_nonzero_series_order"], 3)
+        ray0 = disk_bundle["k22_curvature_window"]["su44_ray_m1_to_m10"][0]
+        self.assertEqual(ray0["r80_min_slope"], "1/80")
+        self.assertEqual(ray0["r16_min_slope"], "1/16")
+        self.assertEqual(ray0["r16_centered_ch3_theta_at_b0"], "1/32")
+
         no_sha = {k: v for k, v in disk_bundle.items() if k != "bundle_sha256"}
         recomputed = hashlib.sha256(
             json.dumps(no_sha, sort_keys=True, separators=(",", ":")).encode("utf-8")
@@ -184,6 +194,8 @@ class TestVisualizerIntegrity(unittest.TestCase):
         viz_txt = viz_path.read_text(encoding="utf-8")
         for tab_id in ("tab-artin", "tab-k22", "tab-pf"):
             self.assertIn(f'id="{tab_id}"', viz_txt)
+        for marker in ("agLog10MPlus1", "evalExactCone", "zeroSeriesFail"):
+            self.assertIn(marker, viz_txt, f"Missing expected visualizer helper {marker}")
 
         m_json = re.search(
             r'<script id="exact-certificates-data" type="application/json">\s*(.*?)\s*</script>',

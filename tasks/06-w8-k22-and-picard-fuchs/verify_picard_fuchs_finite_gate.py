@@ -313,11 +313,19 @@ class PicardFuchsOperator:
         max_order: int,
     ) -> list[Fraction]:
         """Uniquely generate c_0 .. c_{max_order} from initial algebraic conditions at
-        indicial roots via exact Q recurrence.
+        indicial roots via exact Q recurrence (requires Fuchsian regularity at t=0).
         """
         _check_int(max_order, "max_order")
         if max_order < 0:
             raise ValueError("max_order must be non-negative")
+        if not self.is_fuchsian_at_zero():
+            raise ValueError(f"Operator {self.name} is not Fuchsian at t=0")
+        norm_initial: dict[int, Fraction] = {}
+        for k, v in initial.items():
+            ko = _check_int(k, "initial_order")
+            if ko < 0:
+                raise ValueError(f"Negative initial condition order {ko}")
+            norm_initial[ko] = _check_rat(v, f"initial[{ko}]")
         rec = self.recurrence_shift_polynomials()
         q0 = rec[0]
         coeffs: list[Fraction] = []
@@ -330,13 +338,13 @@ class PicardFuchsOperator:
             if lead == 0:
                 if rhs != 0:
                     raise ValueError(f"Inconsistent recurrence at indicial root n={n}: rhs={rhs}")
-                if n not in initial:
+                if n not in norm_initial:
                     raise ValueError(f"Missing initial condition at indicial root n={n}")
-                coeffs.append(_check_rat(initial[n], f"initial[{n}]"))
+                coeffs.append(norm_initial[n])
             else:
                 val = rhs / lead
-                if n in initial:
-                    init_v = _check_rat(initial[n], f"initial[{n}]")
+                if n in norm_initial:
+                    init_v = norm_initial[n]
                     if init_v != val:
                         raise ValueError(f"Overdetermined initial condition mismatch at n={n}: {init_v} != {val}")
                 coeffs.append(val)
@@ -385,19 +393,30 @@ def verify_finite_to_infinite_gate(
     bound_sound = is_fuchsian and (multiplicity_bound >= m_min)
 
     init_mismatches: list[dict[str, object]] = []
+    max_abs_init_err = Fraction(0)
     if initial_conditions is not None:
-        for idx, expected in sorted(initial_conditions.items()):
+        validated_init: list[tuple[int, Fraction]] = []
+        for raw_idx, expected in initial_conditions.items():
+            idx = _check_int(raw_idx, "initial_order")
             ev = _check_rat(expected, f"initial[{idx}]")
             if idx < 0 or idx > multiplicity_bound:
                 raise ValueError(f"Initial condition index {idx} outside 0..{multiplicity_bound}")
+            validated_init.append((idx, ev))
+        validated_init.sort(key=lambda pair: pair[0])
+        for idx, ev in validated_init:
+            diff = abs(c_list[idx] - ev)
+            if diff > max_abs_init_err:
+                max_abs_init_err = diff
             if c_list[idx] != ev:
                 init_mismatches.append(
                     {"order": idx, "got_q": frac_str(c_list[idx]), "expected_q": frac_str(ev)}
                 )
 
     series_nonzero_orders: list[int] = []
+    max_abs_series_coeff = max((abs(c_list[n]) for n in range(multiplicity_bound + 1)), default=Fraction(0))
     if require_zero_series:
         series_nonzero_orders = [n for n in range(multiplicity_bound + 1) if c_list[n] != 0]
+    first_nonzero_series_order = series_nonzero_orders[0] if series_nonzero_orders else None
 
     residuals = op.apply_to_series(c_list, max_order=multiplicity_bound)
     nonzero_residual_orders = [n for n, r in enumerate(residuals) if r != 0]
@@ -405,8 +424,17 @@ def verify_finite_to_infinite_gate(
     max_abs_res = max((abs(r) for r in residuals), default=Fraction(0))
 
     # Compare against a hypothetical float 10^-12 tolerance gate (strictly using exact Fraction):
+    # A float gate using the same bound M accepts iff bound_sound holds and every checked
+    # residual, initial condition error, and (when require_zero_series) series coeff is < 10^-12.
     float_1e12_threshold = Fraction(1, 10**12)
-    float_1e12_would_accept = (max_abs_res < float_1e12_threshold) and (not init_mismatches)
+    float_init_ok = max_abs_init_err < float_1e12_threshold
+    float_zero_series_ok = (not require_zero_series) or (max_abs_series_coeff < float_1e12_threshold)
+    float_1e12_would_accept = (
+        bound_sound
+        and (max_abs_res < float_1e12_threshold)
+        and float_init_ok
+        and float_zero_series_ok
+    )
 
     exact_annihilated = (len(nonzero_residual_orders) == 0)
     init_ok = (len(init_mismatches) == 0)
@@ -417,6 +445,7 @@ def verify_finite_to_infinite_gate(
         {
             "n": n,
             "c_n_q": frac_str(c_list[n]),
+            "c_n_is_zero": c_list[n] == 0,
             "indicial_n_q": frac_str(poly_eval(ind, n)),
             "residual_q": frac_str(residuals[n]),
             "is_exact_zero": residuals[n] == 0,
@@ -439,6 +468,11 @@ def verify_finite_to_infinite_gate(
         "effective_min_multiplicity_M_min": m_min,
         "multiplicity_bound_M": multiplicity_bound,
         "gate_sound_for_all_n": bound_sound,
+        "require_zero_series": require_zero_series,
+        "zero_series_ok": zero_series_ok,
+        "series_nonzero_orders": series_nonzero_orders,
+        "first_nonzero_series_order": first_nonzero_series_order,
+        "max_abs_series_coeff_q": frac_str(max_abs_series_coeff),
         "initial_conditions_ok": init_ok,
         "initial_mismatches": init_mismatches,
         "exact_annihilated_through_M": exact_annihilated,
@@ -622,10 +656,14 @@ def build_picard_fuchs_certificate() -> dict[str, object]:
     gate_shift_m2 = verify_finite_to_infinite_gate(op_shift, sol_t3, 2, require_zero_series=True)
     assert gate_shift_m2["gate_sound_for_all_n"] is False
     assert gate_shift_m2["verified_exact_zero"] is False
+    assert gate_shift_m2["float_1e12_trap_would_accept"] is False
     assert gate_shift_m2["verdict"] == "REJECTED_INSUFFICIENT_MULTIPLICITY_BOUND"
     gate_shift_m3 = verify_finite_to_infinite_gate(op_shift, sol_t3, 3, require_zero_series=True)
     assert gate_shift_m3["gate_sound_for_all_n"] is True
     assert gate_shift_m3["verified_exact_zero"] is False  # Caught c_3 = 1 != 0!
+    assert gate_shift_m3["zero_series_ok"] is False
+    assert gate_shift_m3["first_nonzero_series_order"] == 3
+    assert gate_shift_m3["float_1e12_trap_would_accept"] is False
 
     # 6. Exact 10^-15 Rational Perturbation Trap (for MCP JSONL & float-vs-exact test)
     trap_eps_1e15 = Fraction(1, 10**15)

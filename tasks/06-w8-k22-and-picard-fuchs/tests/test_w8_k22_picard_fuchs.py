@@ -145,6 +145,9 @@ class TestK22CurvatureAndMovingDirections(unittest.TestCase):
         self.assertEqual(k22.rank_sparse_cols_qi([c1, c2, c3, c4]), 2)
         self.assertEqual(k22.rank_sparse_cols_qi([c3, c4, c2, c1]), 2)
         self.assertEqual(k22.rank_sparse_cols_qi([{}, {"x": k22.Q0}]), 0)
+        # Regression: unnormalized zero triples (0, 0, d) must canonicalize to Q0 without ZeroDivisionError
+        self.assertEqual(k22.rank_sparse_cols_qi([{"x": (0, 0, 5)}, {"x": (0, 0, -7)}]), 0)
+        self.assertEqual(k22.rref_and_nullspace_qi([[(0, 0, 5)]]), (0, [[k22.Q1]]))
         self.assertEqual(k22.rref_and_nullspace_qi([]), (0, []))
         with self.assertRaises(ValueError):
             k22.rref_and_nullspace_qi([[k22.Q1], [k22.Q1, k22.Q0]])
@@ -199,6 +202,15 @@ class TestK22CurvatureAndMovingDirections(unittest.TestCase):
             {"r": 16, "s": 16, "t": 16, "u": 16, "a": 4, "c": 12, "b": 24, "d": -8},
             scan16["completions"],
         )
+        # Regression: boundary r=4 and strict validation of total_half / first_half
+        scan4 = k22.verify_su44_curvature_window(rank_r=4)
+        self.assertEqual(scan4["integral_semistable_completions"], 0)
+        with self.assertRaises(ValueError):
+            k22.verify_su44_curvature_window(rank_r=8, total_half=-5, first_half=10)
+        with self.assertRaises(ValueError):
+            k22.verify_su44_curvature_window(rank_r=8, total_half=10, first_half=0)
+        with self.assertRaises(TypeError):
+            k22.verify_su44_curvature_window(rank_r=8, total_half=True, first_half=10)  # type: ignore[arg-type]
 
     def test_07_k22_atiyah_cut_bounds_and_negative_controls(self) -> None:
         k22_res = k22.verify_k22_atiyah_cut_bounds(r=80, a_pair=(6, -2), b_pair=(1, 3))
@@ -220,11 +232,17 @@ class TestK22CurvatureAndMovingDirections(unittest.TestCase):
         self.assertEqual(asym_chk["total_pq"], 10)
         self.assertFalse(asym_chk["passes_all_k22_cuts"])
         self.assertFalse(asym_chk["cuts"]["cut_01"]["ok"])
-        # Invalid edge set / negative d rejected:
+        # Invalid edge set / negative d / zero c_1 rejected cleanly with ValueError:
         with self.assertRaises(ValueError):
             k22.check_k22_cut_inequality(-1, asym)
         with self.assertRaises(ValueError):
             k22.check_k22_cut_inequality(1, {(0, 1): (2, 2)})
+        with self.assertRaises(ValueError):
+            k22.verify_k22_atiyah_cut_bounds(r=16, a_pair=(0, 1), b_pair=(1, 1))
+        with self.assertRaises(ValueError):
+            k22.verify_four_corner_witness("zero_r", 0, 1, 2, 3, 4)
+        with self.assertRaises(TypeError):
+            k22.verify_four_corner_witness("bool_r", True, 1, 2, 3, 4)  # type: ignore[arg-type]
 
     def test_08_eight_md_moving_directions_and_quotient_identities(self) -> None:
         em = k22.verify_eight_moving_directions()
@@ -283,24 +301,37 @@ class TestPicardFuchsFiniteGateAndMcp(unittest.TestCase):
         # Nonzero solution starting at t^3:
         sol_t3 = op_shift.generate_series_from_initial({0: 0, 3: 1}, 10)
         self.assertEqual(sol_t3[:4], [Fraction(0), Fraction(0), Fraction(0), Fraction(1)])
-        # M = 2 < M_min = 3 MUST reject as insufficient bound:
+        # M = 2 < M_min = 3 MUST reject as insufficient bound (not a float-tolerance trap):
         g2 = pf.verify_finite_to_infinite_gate(op_shift, sol_t3, 2, require_zero_series=True)
         self.assertFalse(g2["gate_sound_for_all_n"])
         self.assertFalse(g2["verified_exact_zero"])
+        self.assertFalse(g2["float_1e12_trap_would_accept"])
         self.assertEqual(g2["verdict"], "REJECTED_INSUFFICIENT_MULTIPLICITY_BOUND")
-        # M = 3 >= M_min = 3 is sound AND rejects sol_t3 because c_3 = 1 != 0:
+        # M = 3 >= M_min = 3 is sound AND rejects sol_t3 because c_3 = 1 != 0 (huge, NOT a 10^-12 trap!):
         g3 = pf.verify_finite_to_infinite_gate(op_shift, sol_t3, 3, require_zero_series=True)
         self.assertTrue(g3["gate_sound_for_all_n"])
         self.assertFalse(g3["verified_exact_zero"])
+        self.assertFalse(g3["zero_series_ok"])
+        self.assertEqual(g3["series_nonzero_orders"], [3])
+        self.assertEqual(g3["first_nonzero_series_order"], 3)
+        self.assertFalse(g3["float_1e12_trap_would_accept"])
+        # Tiny 10^-15 scaled t^3 solution WOULD fool a 10^-12 float zero-series gate while exact-Q rejects it:
+        sol_t3_tiny = [c * Fraction(1, 10**15) for c in sol_t3]
+        g3_tiny = pf.verify_finite_to_infinite_gate(op_shift, sol_t3_tiny, 3, require_zero_series=True)
+        self.assertFalse(g3_tiny["verified_exact_zero"])
+        self.assertTrue(g3_tiny["float_1e12_trap_would_accept"])
         # Zero series at M = 3 passes:
         g3_zero = pf.verify_finite_to_infinite_gate(op_shift, [Fraction(0)] * 5, 3, require_zero_series=True)
         self.assertTrue(g3_zero["verified_exact_zero"])
+        self.assertTrue(g3_zero["zero_series_ok"])
 
         # Irregular singular (non-Fuchsian) operator t^2 D + 1 (min shift = 0 from D^0, lead shift = 1):
         op_irreg = pf.PicardFuchsOperator("euler_irregular", {1: {2: 1}, 0: {0: 1}})
         self.assertFalse(op_irreg.is_fuchsian_at_zero())
         with self.assertRaises(ValueError):
             op_irreg.effective_multiplicity_threshold()
+        with self.assertRaises(ValueError):
+            op_irreg.generate_series_from_initial({0: 1}, 5)
 
     def test_12_exact_rational_traps_and_initial_condition_tampering(self) -> None:
         cert = pf.build_picard_fuchs_certificate()
@@ -319,7 +350,7 @@ class TestPicardFuchsFiniteGateAndMcp(unittest.TestCase):
         self.assertTrue(t14["float_1e12_trap_would_accept"])
 
         # Initial-condition scaling tampering: y_scaled = (1 + 10^-15) * y_K3 satisfies L(y) == 0
-        # everywhere, yet MUST be rejected by initial_conditions={0: 1}!
+        # everywhere, yet MUST be rejected by initial_conditions={0: 1} AND flagged as a 10^-12 float trap!
         op_k3 = pf.build_kummer_k3_clausen_operator()
         scale_factor = Fraction(1) + Fraction(1, 10**15)
         y_scaled = [scale_factor * Fraction(math.comb(2 * n, n) ** 3, 64 ** n) for n in range(12)]
@@ -327,6 +358,29 @@ class TestPicardFuchsFiniteGateAndMcp(unittest.TestCase):
         self.assertTrue(g_scaled["exact_annihilated_through_M"])
         self.assertFalse(g_scaled["initial_conditions_ok"])
         self.assertFalse(g_scaled["verified_exact_zero"])
+        self.assertTrue(g_scaled["float_1e12_trap_would_accept"])
+
+        # Higher-depth multi-term recurrence (s_max = 4, non-monic rational leading coeff) & sigma = -3 test:
+        op_multi = pf.PicardFuchsOperator.from_theta_operator(
+            "multi_depth_4_nonmonic",
+            {
+                0: {2: Fraction(5, 3), 1: Fraction(-5, 3)},
+                1: {2: Fraction(-2, 7), 0: Fraction(1, 3)},
+                2: {1: Fraction(4, 11), 0: Fraction(-1, 2)},
+                3: {0: Fraction(7, 13)},
+                4: {1: Fraction(-1, 5), 0: Fraction(2, 9)},
+            },
+            divide_common_t_power=True,
+        )
+        y_multi = op_multi.generate_series_from_initial({0: 0, 1: Fraction(-3, 4)}, 30)
+        g_multi = pf.verify_finite_to_infinite_gate(op_multi, y_multi, 30, initial_conditions={0: 0, 1: Fraction(-3, 4)})
+        self.assertTrue(g_multi["verified_exact_zero"])
+
+        op_d3 = pf.PicardFuchsOperator("neg_shift_sigma_minus3", {3: {0: Fraction(3, 7)}, 0: {0: Fraction(-1, 5)}})
+        self.assertEqual(op_d3.min_shift(), -3)
+        y_d3 = op_d3.generate_series_from_initial({0: 1, 1: Fraction(2, 3), 2: Fraction(-1, 2)}, 20)
+        g_d3 = pf.verify_finite_to_infinite_gate(op_d3, y_d3, 20, initial_conditions={0: 1, 1: Fraction(2, 3), 2: Fraction(-1, 2)})
+        self.assertTrue(g_d3["verified_exact_zero"])
 
     def test_13_mcp_jsonl_export_schema_and_trap_integrity(self) -> None:
         with tempfile.TemporaryDirectory(prefix="pf-mcp-", dir=_scratch_dir()) as tmp:
@@ -391,6 +445,10 @@ class TestPicardFuchsFiniteGateAndMcp(unittest.TestCase):
             pf.verify_finite_to_infinite_gate(op, [Fraction(1)], 5)
         with self.assertRaises(ValueError):
             op.generate_series_from_initial({}, 4)
+        with self.assertRaises(TypeError):
+            op.generate_series_from_initial({False: 1}, 4)  # type: ignore[dict-item]
+        with self.assertRaises(TypeError):
+            pf.verify_finite_to_infinite_gate(op, [Fraction(1)] * 6, 5, initial_conditions={True: 1})  # type: ignore[dict-item]
 
     def test_16_hygiene_lf_and_receipt_sha256_binding(self) -> None:
         receipt_path = BASE_DIR / "VERIFICATION_RECEIPT.json"

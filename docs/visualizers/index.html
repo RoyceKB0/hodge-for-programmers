@@ -250,10 +250,13 @@ button.btn.active-preset { background: rgba(56, 189, 248, 0.18); border-color: v
 }
 .kpi .k-val {
   font-family: var(--mono);
-  font-size: 1.02rem;
+  font-size: 0.92rem;
   font-weight: 700;
   margin-top: 3px;
-  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+#mcp-meta-kpis {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 .k-ok { color: var(--green); }
 .k-warn { color: var(--amber); }
@@ -281,9 +284,19 @@ table.data-table th {
 }
 table.data-table tr.hl-row { background: rgba(56, 189, 248, 0.14); }
 table.data-table tr.bad-row { background: rgba(248, 113, 113, 0.14); }
+.pf-cn-cell {
+  max-width: 190px;
+  overflow-wrap: anywhere;
+  font-size: 0.72rem;
+}
+.pf-res-cell {
+  white-space: nowrap;
+  font-size: 0.74rem;
+}
 .scroll-table {
   max-height: 360px;
   overflow-y: auto;
+  overflow-x: auto;
   border: 1px solid var(--border);
   border-radius: 8px;
 }
@@ -326,17 +339,22 @@ pre.code-box {
   background: var(--panel-alt);
   border: 1px solid var(--border);
   border-radius: 8px;
-  padding: 8px 10px;
+  padding: 7px 9px;
   font-family: var(--mono);
-  font-size: 0.78rem;
+  font-size: 0.76rem;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: nowrap;
+  white-space: nowrap;
 }
 .edge-box input[type="number"] {
-  width: 52px;
+  width: 44px;
   background: #090d14;
   color: var(--text);
   border: 1px solid var(--border);
   border-radius: 4px;
-  padding: 3px 6px;
+  padding: 3px 5px;
   font-family: var(--mono);
 }
 
@@ -608,7 +626,7 @@ footer a:hover { text-decoration: underline; }
 </footer>
 
 <script id="exact-certificates-data" type="application/json">
-{"schema":"hodge-for-programmers-visualizer-certificates/v1","generated_by":["tasks/06-w8-k22-and-picard-fuchs/verify_k22_curvature_window.py","tasks/06-w8-k22-and-picard-fuchs/verify_picard_fuchs_finite_gate.py"],"k22_curvature_window":{"schema":"w8-k22-curvature-window-certificate/v1","exact_arithmetic":"Q_and_Q_i_stdlib_zero_float","upstream_r2_anchor":"PhantasticUniverse/formal-research@b3987202e09864288c8dae320e8f47bd3c8420dc","hermitian_einstein_identities":{"quadratic_hermitian_polarizations":136,"cubic_equality_cone_dim":10,"cubic_polarized_vanishings_per_phase":220,"cubic_polarized_vanishings_total":880,"r16_borderline_b0_4_centered_ch3_theta":"2"},"su44_r80_unequal_rank_scan":{"base_rank":80,"total_half":12800,"first_half":320,"positive_first_moment_splits":6602,"x_cone_rank_feasible_tuples":20665,"integral_semistable_completions":0,"completions":[]},"witnesses":[{"label":"R2_CURVATURE_r80_split","r":80,"a":[6,-2],"b":[1,3],"squares":[36,4,1,9],"su44_hyperplane_residual":0,"su44_invariant":true,"total_rank":25600,"theta_coeff":640,"theta_symmetric":true,"weil_linear_terms_vanish":true,"bogomolov_disc_theta2":{"A_even":864,"A_odd":96,"B_even":24,"B_odd":216},"factors":{"A_even":{"r":"80","a":"6","u":"1","v":"0","a_sq":"36","weil_norm_sq":"1","a4_minus_r2_w2":"-5104","linear_margin_a2_minus_rw":"-44","passes_he_cone":false,"hits_equality":false,"status":"OUTSIDE_CONE"},"A_odd":{"r":"80","a":"-2","u":"1","v":"0","a_sq":"4","weil_norm_sq":"1","a4_minus_r2_w2":"-6384","linear_margin_a2_minus_rw":"-76","passes_he_cone":false,"hits_equality":false,"status":"OUTSIDE_CONE"},"B_even":{"r":"80","a":"1","u":"1","v":"0","a_sq":"1","weil_norm_sq":"1","a4_minus_r2_w2":"-6399","linear_margin_a2_minus_rw":"-79","passes_he_cone":false,"hits_equality":false,"status":"OUTSIDE_CONE"},"B_odd":{"r":"80","a":"3","u":"1","v":"0","a_sq":"9","weil_norm_sq":"1","a4_minus_r2_w2":"-6319","linear_margin_a2_minus_rw":"-71","passes_he_cone":false,"hits_equality":false,"status":"OUTSIDE_CONE"}},"all_pass_he_cone":false,"any_hits_he_equality":false},{"label":"R2_SCALED_r16_borderline","r":16,"a":[24,-8],"b":[4,12],"squares":[576,64,16,144],"su44_hyperplane_residual":0,"su44_invariant":true,"total_rank":1024,"theta_coeff":512,"theta_symmetric":true,"weil_linear_terms_vanish":true,"bogomolov_disc_theta2":{"A_even":13824,"A_odd":1536,"B_even":384,"B_odd":3456},"factors":{"A_even":{"r":"16","a":"24","u":"1","v":"0","a_sq":"576","weil_norm_sq":"1","a4_minus_r2_w2":"331520","linear_margin_a2_minus_rw":"560","passes_he_cone":true,"hits_equality":false,"status":"STRICT_INTERIOR"},"A_odd":{"r":"16","a":"-8","u":"1","v":"0","a_sq":"64","weil_norm_sq":"1","a4_minus_r2_w2":"3840","linear_margin_a2_minus_rw":"48","passes_he_cone":true,"hits_equality":false,"status":"STRICT_INTERIOR"},"B_even":{"r":"16","a":"4","u":"1","v":"0","a_sq":"16","weil_norm_sq":"1","a4_minus_r2_w2":"0","linear_margin_a2_minus_rw":"0","passes_he_cone":true,"hits_equality":true,"status":"BORDERLINE_EQUALITY"},"B_odd":{"r":"16","a":"12","u":"1","v":"0","a_sq":"144","weil_norm_sq":"1","a4_minus_r2_w2":"20480","linear_margin_a2_minus_rw":"128","passes_he_cone":true,"hits_equality":false,"status":"STRICT_INTERIOR"}},"all_pass_he_cone":true,"any_hits_he_equality":true},{"label":"R2_SCALED_r16_strict_interior_probe","r":16,"a":[30,-10],"b":[5,15],"squares":[900,100,25,225],"su44_hyperplane_residual":0,"su44_invariant":true,"total_rank":1024,"theta_coeff":640,"theta_symmetric":true,"weil_linear_terms_vanish":true,"bogomolov_disc_theta2":{"A_even":21600,"A_odd":2400,"B_even":600,"B_odd":5400},"factors":{"A_even":{"r":"16","a":"30","u":"1","v":"0","a_sq":"900","weil_norm_sq":"1","a4_minus_r2_w2":"809744","linear_margin_a2_minus_rw":"884","passes_he_cone":true,"hits_equality":false,"status":"STRICT_INTERIOR"},"A_odd":{"r":"16","a":"-10","u":"1","v":"0","a_sq":"100","weil_norm_sq":"1","a4_minus_r2_w2":"9744","linear_margin_a2_minus_rw":"84","passes_he_cone":true,"hits_equality":false,"status":"STRICT_INTERIOR"},"B_even":{"r":"16","a":"5","u":"1","v":"0","a_sq":"25","weil_norm_sq":"1","a4_minus_r2_w2":"369","linear_margin_a2_minus_rw":"9","passes_he_cone":true,"hits_equality":false,"status":"STRICT_INTERIOR"},"B_odd":{"r":"16","a":"15","u":"1","v":"0","a_sq":"225","weil_norm_sq":"1","a4_minus_r2_w2":"50369","linear_margin_a2_minus_rw":"209","passes_he_cone":true,"hits_equality":false,"status":"STRICT_INTERIOR"}},"all_pass_he_cone":true,"any_hits_he_equality":false}],"su44_ray_m1_to_m10":[{"m":1,"a":[6,-2],"b":[1,3],"min_c1_sq":1,"r80_margin":"-79","r16_margin":"-15","r80_passes":false,"r16_passes":false,"r16_equality":false,"r16_centered_ch3_theta_at_b0":"1/32"},{"m":2,"a":[12,-4],"b":[2,6],"min_c1_sq":4,"r80_margin":"-76","r16_margin":"-12","r80_passes":false,"r16_passes":false,"r16_equality":false,"r16_centered_ch3_theta_at_b0":"1/4"},{"m":3,"a":[18,-6],"b":[3,9],"min_c1_sq":9,"r80_margin":"-71","r16_margin":"-7","r80_passes":false,"r16_passes":false,"r16_equality":false,"r16_centered_ch3_theta_at_b0":"27/32"},{"m":4,"a":[24,-8],"b":[4,12],"min_c1_sq":16,"r80_margin":"-64","r16_margin":"0","r80_passes":false,"r16_passes":true,"r16_equality":true,"r16_centered_ch3_theta_at_b0":"2"},{"m":5,"a":[30,-10],"b":[5,15],"min_c1_sq":25,"r80_margin":"-55","r16_margin":"9","r80_passes":false,"r16_passes":true,"r16_equality":false,"r16_centered_ch3_theta_at_b0":"125/32"},{"m":6,"a":[36,-12],"b":[6,18],"min_c1_sq":36,"r80_margin":"-44","r16_margin":"20","r80_passes":false,"r16_passes":true,"r16_equality":false,"r16_centered_ch3_theta_at_b0":"27/4"},{"m":7,"a":[42,-14],"b":[7,21],"min_c1_sq":49,"r80_margin":"-31","r16_margin":"33","r80_passes":false,"r16_passes":true,"r16_equality":false,"r16_centered_ch3_theta_at_b0":"343/32"},{"m":8,"a":[48,-16],"b":[8,24],"min_c1_sq":64,"r80_margin":"-16","r16_margin":"48","r80_passes":false,"r16_passes":true,"r16_equality":false,"r16_centered_ch3_theta_at_b0":"16"},{"m":9,"a":[54,-18],"b":[9,27],"min_c1_sq":81,"r80_margin":"1","r16_margin":"65","r80_passes":true,"r16_passes":true,"r16_equality":false,"r16_centered_ch3_theta_at_b0":"729/32"},{"m":10,"a":[60,-20],"b":[10,30],"min_c1_sq":100,"r80_margin":"20","r16_margin":"84","r80_passes":true,"r16_passes":true,"r16_equality":false,"r16_centered_ch3_theta_at_b0":"125/4"}],"k22_cut_bounds_r80":{"r":80,"a":[6,-2],"b":[1,3],"k22_edges":[[0,1],[0,3],[2,1],[2,3]],"disjoint_cuts":[[0,1],[0,3]],"results":{"tau_0":[{"case":"rank1_coordinate_basis_all_8","d":1,"inputs_tested":8,"single_corner_rank":2,"adjacent_pair_rank":4,"min_sum_pq_bound":8,"r2_control_pq_per_edge":[3,3],"r2_control_sum_pq":36,"r2_control_exceeds_bound":true,"four_corner_sum_zero":true,"edge_balance_verified":true},{"case":"rank2_coupled_blocks","d":2,"inputs_tested":1,"single_corner_rank":4,"adjacent_pair_rank":8,"min_sum_pq_bound":16,"r2_control_pq_per_edge":[5,6],"r2_control_sum_pq":120,"r2_control_exceeds_bound":true,"four_corner_sum_zero":true,"edge_balance_verified":true},{"case":"rank4_dense_mixed","d":4,"inputs_tested":1,"single_corner_rank":8,"adjacent_pair_rank":16,"min_sum_pq_bound":32,"r2_control_pq_per_edge":[9,6],"r2_control_sum_pq":216,"r2_control_exceeds_bound":true,"four_corner_sum_zero":true,"edge_balance_verified":true}],"tau_1":[{"case":"rank1_coordinate_basis_all_8","d":1,"inputs_tested":8,"single_corner_rank":2,"adjacent_pair_rank":4,"min_sum_pq_bound":8,"r2_control_pq_per_edge":[3,3],"r2_control_sum_pq":36,"r2_control_exceeds_bound":true,"four_corner_sum_zero":true,"edge_balance_verified":true},{"case":"rank2_coupled_blocks","d":2,"inputs_tested":1,"single_corner_rank":4,"adjacent_pair_rank":8,"min_sum_pq_bound":16,"r2_control_pq_per_edge":[5,6],"r2_control_sum_pq":120,"r2_control_exceeds_bound":true,"four_corner_sum_zero":true,"edge_balance_verified":true},{"case":"rank4_dense_mixed","d":4,"inputs_tested":1,"single_corner_rank":8,"adjacent_pair_rank":16,"min_sum_pq_bound":32,"r2_control_pq_per_edge":[9,6],"r2_control_sum_pq":216,"r2_control_exceeds_bound":true,"four_corner_sum_zero":true,"edge_balance_verified":true}]}},"k22_cut_bounds_r16":{"r":16,"a":[24,-8],"b":[4,12],"k22_edges":[[0,1],[0,3],[2,1],[2,3]],"disjoint_cuts":[[0,1],[0,3]],"results":{"tau_0":[{"case":"rank1_coordinate_basis_all_8","d":1,"inputs_tested":8,"single_corner_rank":2,"adjacent_pair_rank":4,"min_sum_pq_bound":8,"r2_control_pq_per_edge":[3,3],"r2_control_sum_pq":36,"r2_control_exceeds_bound":true,"four_corner_sum_zero":true,"edge_balance_verified":true},{"case":"rank2_coupled_blocks","d":2,"inputs_tested":1,"single_corner_rank":4,"adjacent_pair_rank":8,"min_sum_pq_bound":16,"r2_control_pq_per_edge":[5,6],"r2_control_sum_pq":120,"r2_control_exceeds_bound":true,"four_corner_sum_zero":true,"edge_balance_verified":true},{"case":"rank4_dense_mixed","d":4,"inputs_tested":1,"single_corner_rank":8,"adjacent_pair_rank":16,"min_sum_pq_bound":32,"r2_control_pq_per_edge":[9,6],"r2_control_sum_pq":216,"r2_control_exceeds_bound":true,"four_corner_sum_zero":true,"edge_balance_verified":true}],"tau_1":[{"case":"rank1_coordinate_basis_all_8","d":1,"inputs_tested":8,"single_corner_rank":2,"adjacent_pair_rank":4,"min_sum_pq_bound":8,"r2_control_pq_per_edge":[3,3],"r2_control_sum_pq":36,"r2_control_exceeds_bound":true,"four_corner_sum_zero":true,"edge_balance_verified":true},{"case":"rank2_coupled_blocks","d":2,"inputs_tested":1,"single_corner_rank":4,"adjacent_pair_rank":8,"min_sum_pq_bound":16,"r2_control_pq_per_edge":[5,6],"r2_control_sum_pq":120,"r2_control_exceeds_bound":true,"four_corner_sum_zero":true,"edge_balance_verified":true},{"case":"rank4_dense_mixed","d":4,"inputs_tested":1,"single_corner_rank":8,"adjacent_pair_rank":16,"min_sum_pq_bound":32,"r2_control_pq_per_edge":[9,6],"r2_control_sum_pq":216,"r2_control_exceeds_bound":true,"four_corner_sum_zero":true,"edge_balance_verified":true}]}},"k22_cut_controls":{"d1_pq_1_1_rejected":{"d":1,"total_pq":4,"required_min_total_pq":8,"cuts":{"v0":{"supply":2,"demand":2,"ok":true},"v1":{"supply":2,"demand":2,"ok":true},"v2":{"supply":2,"demand":2,"ok":true},"v3":{"supply":2,"demand":2,"ok":true},"cut_01":{"supply":2,"demand":4,"ok":false},"cut_03":{"supply":2,"demand":4,"ok":false}},"passes_all_k22_cuts":false},"d4_pq_2_2_rejected":{"d":4,"total_pq":16,"required_min_total_pq":32,"cuts":{"v0":{"supply":8,"demand":8,"ok":true},"v1":{"supply":8,"demand":8,"ok":true},"v2":{"supply":8,"demand":8,"ok":true},"v3":{"supply":8,"demand":8,"ok":true},"cut_01":{"supply":8,"demand":16,"ok":false},"cut_03":{"supply":8,"demand":16,"ok":false}},"passes_all_k22_cuts":false},"d1_pq_3_3_accepted":{"d":1,"total_pq":36,"required_min_total_pq":8,"cuts":{"v0":{"supply":18,"demand":2,"ok":true},"v1":{"supply":18,"demand":2,"ok":true},"v2":{"supply":18,"demand":2,"ok":true},"v3":{"supply":18,"demand":2,"ok":true},"cut_01":{"supply":18,"demand":4,"ok":true},"cut_03":{"supply":18,"demand":4,"ok":true}},"passes_all_k22_cuts":true},"d4_pq_9_6_accepted":{"d":4,"total_pq":216,"required_min_total_pq":32,"cuts":{"v0":{"supply":108,"demand":8,"ok":true},"v1":{"supply":108,"demand":8,"ok":true},"v2":{"supply":108,"demand":8,"ok":true},"v3":{"supply":108,"demand":8,"ok":true},"cut_01":{"supply":108,"demand":16,"ok":true},"cut_03":{"supply":108,"demand":16,"ok":true}},"passes_all_k22_cuts":true}},"eight_moving_directions":{"level5_gaussian_units":[[1,0]],"k0_operator_evaluations":{"2":11520,"3":0,"4":0},"quotient_grid_points_verified":135,"slice_diff_tau0_per_m2":"36864","slice_diff_tau1_per_m2":"-10752","weil_disk_total_dim":16,"eight_md_ob_rank":8,"eight_md_moving_dim":8,"rotation_model_moving_dim":4,"diagonal_model_moving_dim":0},"certificate_sha256":"8cadbbfa19b889a8d47845052b20b5c37d030697fce67b5f15ee53c66afe12d4"},"picard_fuchs_finite_gate":{"schema":"picard-fuchs-finite-gate-certificate/v1","exact_arithmetic":"Q_stdlib_zero_float","benchmarks":{"legendre_elliptic":{"operator_name":"legendre_split_weil_elliptic_2F1","operator_order":2,"fuchsian_at_zero":true,"min_shift_sigma":-1,"indicial_poly_q":{"2":"1"},"indicial_nonneg_int_roots":[0],"cauchy_root_bound":2,"effective_min_multiplicity_M_min":0,"multiplicity_bound_M":24,"gate_sound_for_all_n":true,"initial_conditions_ok":true,"initial_mismatches":[],"exact_annihilated_through_M":true,"nonzero_residual_count":0,"first_nonzero_order":null,"max_abs_residual_q":"0","float_1e12_trap_would_accept":false,"verified_exact_zero":true,"verdict":"CERTIFIED_ZERO","operator_dt":[{"deriv_order":0,"poly_t_q":{"0":"-1/4"}},{"deriv_order":1,"poly_t_q":{"0":"1","1":"-2"}},{"deriv_order":2,"poly_t_q":{"1":"1","2":"-1"}}],"step_trace":[{"n":0,"c_n_q":"1","indicial_n_q":"0","residual_q":"0","is_exact_zero":true},{"n":1,"c_n_q":"1/4","indicial_n_q":"1","residual_q":"0","is_exact_zero":true},{"n":2,"c_n_q":"9/64","indicial_n_q":"4","residual_q":"0","is_exact_zero":true},{"n":3,"c_n_q":"25/256","indicial_n_q":"9","residual_q":"0","is_exact_zero":true},{"n":4,"c_n_q":"1225/16384","indicial_n_q":"16","residual_q":"0","is_exact_zero":true},{"n":5,"c_n_q":"3969/65536","indicial_n_q":"25","residual_q":"0","is_exact_zero":true},{"n":6,"c_n_q":"53361/1048576","indicial_n_q":"36","residual_q":"0","is_exact_zero":true},{"n":7,"c_n_q":"184041/4194304","indicial_n_q":"49","residual_q":"0","is_exact_zero":true},{"n":8,"c_n_q":"41409225/1073741824","indicial_n_q":"64","residual_q":"0","is_exact_zero":true},{"n":9,"c_n_q":"147744025/4294967296","indicial_n_q":"81","residual_q":"0","is_exact_zero":true},{"n":10,"c_n_q":"2133423721/68719476736","indicial_n_q":"100","residual_q":"0","is_exact_zero":true},{"n":11,"c_n_q":"7775536041/274877906944","indicial_n_q":"121","residual_q":"0","is_exact_zero":true},{"n":12,"c_n_q":"457028729521/17592186044416","indicial_n_q":"144","residual_q":"0","is_exact_zero":true},{"n":13,"c_n_q":"1690195005625/70368744177664","indicial_n_q":"169","residual_q":"0","is_exact_zero":true},{"n":14,"c_n_q":"25145962430625/1125899906842624","indicial_n_q":"196","residual_q":"0","is_exact_zero":true},{"n":15,"c_n_q":"93990019574025/4503599627370496","indicial_n_q":"225","residual_q":"0","is_exact_zero":true},{"n":16,"c_n_q":"90324408810638025/4611686018427387904","indicial_n_q":"256","residual_q":"0","is_exact_zero":true},{"n":17,"c_n_q":"340357374376418025/18446744073709551616","indicial_n_q":"289","residual_q":"0","is_exact_zero":true},{"n":18,"c_n_q":"5147380044581630625/295147905179352825856","indicial_n_q":"324","residual_q":"0","is_exact_zero":true},{"n":19,"c_n_q":"19520119892056100625/1180591620717411303424","indicial_n_q":"361","residual_q":"0","is_exact_zero":true},{"n":20,"c_n_q":"1187604094232693162025/75557863725914323419136","indicial_n_q":"400","residual_q":"0","is_exact_zero":true},{"n":21,"c_n_q":"4526899053072918833025/302231454903657293676544","indicial_n_q":"441","residual_q":"0","is_exact_zero":true},{"n":22,"c_n_q":"69175507017618404316225/4835703278458516698824704","indicial_n_q":"484","residual_q":"0","is_exact_zero":true},{"n":23,"c_n_q":"264802271664796349225625/19342813113834066795298816","indicial_n_q":"529","residual_q":"0","is_exact_zero":true},{"n":24,"c_n_q":"64994246456392792826600625/4951760157141521099596496896","indicial_n_q":"576","residual_q":"0","is_exact_zero":true}],"witness_sha256":"a22f14979ec53a93e2acf69b1ac95ac39b5f7dc113e8f0095f44e753bef7fdf2"},"kummer_k3_clausen":{"operator_name":"kummer_k3_clausen_3F2","operator_order":3,"fuchsian_at_zero":true,"min_shift_sigma":-1,"indicial_poly_q":{"3":"1"},"indicial_nonneg_int_roots":[0],"cauchy_root_bound":2,"effective_min_multiplicity_M_min":0,"multiplicity_bound_M":24,"gate_sound_for_all_n":true,"initial_conditions_ok":true,"initial_mismatches":[],"exact_annihilated_through_M":true,"nonzero_residual_count":0,"first_nonzero_order":null,"max_abs_residual_q":"0","float_1e12_trap_would_accept":false,"verified_exact_zero":true,"verdict":"CERTIFIED_ZERO","operator_dt":[{"deriv_order":0,"poly_t_q":{"0":"-1/8"}},{"deriv_order":1,"poly_t_q":{"0":"1","1":"-13/4"}},{"deriv_order":2,"poly_t_q":{"1":"3","2":"-9/2"}},{"deriv_order":3,"poly_t_q":{"2":"1","3":"-1"}}],"step_trace":[{"n":0,"c_n_q":"1","indicial_n_q":"0","residual_q":"0","is_exact_zero":true},{"n":1,"c_n_q":"1/8","indicial_n_q":"1","residual_q":"0","is_exact_zero":true},{"n":2,"c_n_q":"27/512","indicial_n_q":"8","residual_q":"0","is_exact_zero":true},{"n":3,"c_n_q":"125/4096","indicial_n_q":"27","residual_q":"0","is_exact_zero":true},{"n":4,"c_n_q":"42875/2097152","indicial_n_q":"64","residual_q":"0","is_exact_zero":true},{"n":5,"c_n_q":"250047/16777216","indicial_n_q":"125","residual_q":"0","is_exact_zero":true},{"n":6,"c_n_q":"12326391/1073741824","indicial_n_q":"216","residual_q":"0","is_exact_zero":true},{"n":7,"c_n_q":"78953589/8589934592","indicial_n_q":"343","residual_q":"0","is_exact_zero":true},{"n":8,"c_n_q":"266468362875/35184372088832","indicial_n_q":"512","residual_q":"0","is_exact_zero":true},{"n":9,"c_n_q":"1795828623875/281474976710656","indicial_n_q":"729","residual_q":"0","is_exact_zero":true},{"n":10,"c_n_q":"98540708249269/18014398509481984","indicial_n_q":"1000","residual_q":"0","is_exact_zero":true},{"n":11,"c_n_q":"685638992559339/144115188075855872","indicial_n_q":"1331","residual_q":"0","is_exact_zero":true},{"n":12,"c_n_q":"308969245276647319/73786976294838206464","indicial_n_q":"1728","residual_q":"0","is_exact_zero":true},{"n":13,"c_n_q":"2197380271937921875/590295810358705651712","indicial_n_q":"2197","residual_q":"0","is_exact_zero":true},{"n":14,"c_n_q":"126096314555551359375/37778931862957161709568","indicial_n_q":"2744","residual_q":"0","is_exact_zero":true},{"n":15,"c_n_q":"911218671317138401125/302231454903657293676544","indicial_n_q":"3375","residual_q":"0","is_exact_zero":true},{"n":16,"c_n_q":"27146115437208870107914875/9903520314283042199192993792","indicial_n_q":"4096","residual_q":"0","is_exact_zero":true},{"n":17,"c_n_q":"198565021466919431115028875/79228162514264337593543950336","indicial_n_q":"4913","residual_q":"0","is_exact_zero":true},{"n":18,"c_n_q":"11678292586274582454124640625/5070602400912917605986812821504","indicial_n_q":"5832","residual_q":"0","is_exact_zero":true},{"n":19,"c_n_q":"86242973374043800123746234375/40564819207303340847894502572032","indicial_n_q":"6859","residual_q":"0","is_exact_zero":true},{"n":20,"c_n_q":"40926775500599233436324023015125/20769187434139310514121985316880384","indicial_n_q":"8000","residual_q":"0","is_exact_zero":true},{"n":21,"c_n_q":"304579882763934755173835221922625/166153499473114484112975882535043072","indicial_n_q":"9261","residual_q":"0","is_exact_zero":true},{"n":22,"c_n_q":"18194014078822059038021124710294625/10633823966279326983230456482242756608","indicial_n_q":"10648","residual_q":"0","is_exact_zero":true},{"n":23,"c_n_q":"136264447516451066806910083769671875/85070591730234615865843651857942052864","indicial_n_q":"12167","residual_q":"0","is_exact_zero":true},{"n":24,"c_n_q":"523977175351870337373845393600690484375/348449143727040986586495598010130648530944","indicial_n_q":"13824","residual_q":"0","is_exact_zero":true}],"witness_sha256":"d6a81641125abe79aa9a6688872c0ee33fc5220f96ccadfdd017d277cab31a0f"},"kummer_k3_clausen_square_identity":{"operator_name":"kummer_k3_clausen_3F2","operator_order":3,"fuchsian_at_zero":true,"min_shift_sigma":-1,"indicial_poly_q":{"3":"1"},"indicial_nonneg_int_roots":[0],"cauchy_root_bound":2,"effective_min_multiplicity_M_min":0,"multiplicity_bound_M":24,"gate_sound_for_all_n":true,"initial_conditions_ok":true,"initial_mismatches":[],"exact_annihilated_through_M":true,"nonzero_residual_count":0,"first_nonzero_order":null,"max_abs_residual_q":"0","float_1e12_trap_would_accept":false,"verified_exact_zero":true,"verdict":"CERTIFIED_ZERO","operator_dt":[{"deriv_order":0,"poly_t_q":{"0":"-1/8"}},{"deriv_order":1,"poly_t_q":{"0":"1","1":"-13/4"}},{"deriv_order":2,"poly_t_q":{"1":"3","2":"-9/2"}},{"deriv_order":3,"poly_t_q":{"2":"1","3":"-1"}}],"step_trace":[{"n":0,"c_n_q":"0","indicial_n_q":"0","residual_q":"0","is_exact_zero":true},{"n":1,"c_n_q":"0","indicial_n_q":"1","residual_q":"0","is_exact_zero":true},{"n":2,"c_n_q":"0","indicial_n_q":"8","residual_q":"0","is_exact_zero":true},{"n":3,"c_n_q":"0","indicial_n_q":"27","residual_q":"0","is_exact_zero":true},{"n":4,"c_n_q":"0","indicial_n_q":"64","residual_q":"0","is_exact_zero":true},{"n":5,"c_n_q":"0","indicial_n_q":"125","residual_q":"0","is_exact_zero":true},{"n":6,"c_n_q":"0","indicial_n_q":"216","residual_q":"0","is_exact_zero":true},{"n":7,"c_n_q":"0","indicial_n_q":"343","residual_q":"0","is_exact_zero":true},{"n":8,"c_n_q":"0","indicial_n_q":"512","residual_q":"0","is_exact_zero":true},{"n":9,"c_n_q":"0","indicial_n_q":"729","residual_q":"0","is_exact_zero":true},{"n":10,"c_n_q":"0","indicial_n_q":"1000","residual_q":"0","is_exact_zero":true},{"n":11,"c_n_q":"0","indicial_n_q":"1331","residual_q":"0","is_exact_zero":true},{"n":12,"c_n_q":"0","indicial_n_q":"1728","residual_q":"0","is_exact_zero":true},{"n":13,"c_n_q":"0","indicial_n_q":"2197","residual_q":"0","is_exact_zero":true},{"n":14,"c_n_q":"0","indicial_n_q":"2744","residual_q":"0","is_exact_zero":true},{"n":15,"c_n_q":"0","indicial_n_q":"3375","residual_q":"0","is_exact_zero":true},{"n":16,"c_n_q":"0","indicial_n_q":"4096","residual_q":"0","is_exact_zero":true},{"n":17,"c_n_q":"0","indicial_n_q":"4913","residual_q":"0","is_exact_zero":true},{"n":18,"c_n_q":"0","indicial_n_q":"5832","residual_q":"0","is_exact_zero":true},{"n":19,"c_n_q":"0","indicial_n_q":"6859","residual_q":"0","is_exact_zero":true},{"n":20,"c_n_q":"0","indicial_n_q":"8000","residual_q":"0","is_exact_zero":true},{"n":21,"c_n_q":"0","indicial_n_q":"9261","residual_q":"0","is_exact_zero":true},{"n":22,"c_n_q":"0","indicial_n_q":"10648","residual_q":"0","is_exact_zero":true},{"n":23,"c_n_q":"0","indicial_n_q":"12167","residual_q":"0","is_exact_zero":true},{"n":24,"c_n_q":"0","indicial_n_q":"13824","residual_q":"0","is_exact_zero":true}],"witness_sha256":"844562790fca58fb6de9fea5d1d7fafd393ba6b4dbdb2488c3a4fc8f842c1c85"},"dwork_quartic_k3":{"operator_name":"dwork_quartic_k3_pencil","operator_order":3,"fuchsian_at_zero":true,"min_shift_sigma":-1,"indicial_poly_q":{"3":"1"},"indicial_nonneg_int_roots":[0],"cauchy_root_bound":2,"effective_min_multiplicity_M_min":0,"multiplicity_bound_M":20,"gate_sound_for_all_n":true,"initial_conditions_ok":true,"initial_mismatches":[],"exact_annihilated_through_M":true,"nonzero_residual_count":0,"first_nonzero_order":null,"max_abs_residual_q":"0","float_1e12_trap_would_accept":false,"verified_exact_zero":true,"verdict":"CERTIFIED_ZERO","operator_dt":[{"deriv_order":0,"poly_t_q":{"0":"-24"}},{"deriv_order":1,"poly_t_q":{"0":"1","1":"-816"}},{"deriv_order":2,"poly_t_q":{"1":"3","2":"-1152"}},{"deriv_order":3,"poly_t_q":{"2":"1","3":"-256"}}],"step_trace":[{"n":0,"c_n_q":"1","indicial_n_q":"0","residual_q":"0","is_exact_zero":true},{"n":1,"c_n_q":"24","indicial_n_q":"1","residual_q":"0","is_exact_zero":true},{"n":2,"c_n_q":"2520","indicial_n_q":"8","residual_q":"0","is_exact_zero":true},{"n":3,"c_n_q":"369600","indicial_n_q":"27","residual_q":"0","is_exact_zero":true},{"n":4,"c_n_q":"63063000","indicial_n_q":"64","residual_q":"0","is_exact_zero":true},{"n":5,"c_n_q":"11732745024","indicial_n_q":"125","residual_q":"0","is_exact_zero":true},{"n":6,"c_n_q":"2308743493056","indicial_n_q":"216","residual_q":"0","is_exact_zero":true},{"n":7,"c_n_q":"472518347558400","indicial_n_q":"343","residual_q":"0","is_exact_zero":true},{"n":8,"c_n_q":"99561092450391000","indicial_n_q":"512","residual_q":"0","is_exact_zero":true},{"n":9,"c_n_q":"21452752266265320000","indicial_n_q":"729","residual_q":"0","is_exact_zero":true},{"n":10,"c_n_q":"4705360871073570227520","indicial_n_q":"1000","residual_q":"0","is_exact_zero":true},{"n":11,"c_n_q":"1047071828879079131681280","indicial_n_q":"1331","residual_q":"0","is_exact_zero":true},{"n":12,"c_n_q":"235809301462142612780721600","indicial_n_q":"1728","residual_q":"0","is_exact_zero":true},{"n":13,"c_n_q":"53644737765488792839237440000","indicial_n_q":"2197","residual_q":"0","is_exact_zero":true},{"n":14,"c_n_q":"12309355935372581458927646400000","indicial_n_q":"2744","residual_q":"0","is_exact_zero":true},{"n":15,"c_n_q":"2845616726065971560165538537369600","indicial_n_q":"3375","residual_q":"0","is_exact_zero":true},{"n":16,"c_n_q":"662122768410971464603908403461821400","indicial_n_q":"4096","residual_q":"0","is_exact_zero":true},{"n":17,"c_n_q":"154947239832579302317200400901307816000","indicial_n_q":"4913","residual_q":"0","is_exact_zero":true},{"n":18,"c_n_q":"36444483508769835489463328862198552360000","indicial_n_q":"5832","residual_q":"0","is_exact_zero":true},{"n":19,"c_n_q":"8610866011709053126435963078302810024000000","indicial_n_q":"6859","residual_q":"0","is_exact_zero":true},{"n":20,"c_n_q":"2042816020019820636556288572807323741663688000","indicial_n_q":"8000","residual_q":"0","is_exact_zero":true}],"witness_sha256":"1fe4cd5f48a798af118fd05b03ee2d8c36d483e8a15b3a1d700ec40d6bfcc9e4"},"fermat_sextic_x6_order5":{"operator_name":"fermat_sextic_x6_dwork_order5","operator_order":5,"fuchsian_at_zero":true,"min_shift_sigma":-1,"indicial_poly_q":{"5":"1"},"indicial_nonneg_int_roots":[0],"cauchy_root_bound":2,"effective_min_multiplicity_M_min":0,"multiplicity_bound_M":16,"gate_sound_for_all_n":true,"initial_conditions_ok":true,"initial_mismatches":[],"exact_annihilated_through_M":true,"nonzero_residual_count":0,"first_nonzero_order":null,"max_abs_residual_q":"0","float_1e12_trap_would_accept":false,"verified_exact_zero":true,"verdict":"CERTIFIED_ZERO","operator_dt":[{"deriv_order":0,"poly_t_q":{"0":"-720"}},{"deriv_order":1,"poly_t_q":{"0":"1","1":"-331920"}},{"deriv_order":2,"poly_t_q":{"1":"15","2":"-1895400"}},{"deriv_order":3,"poly_t_q":{"2":"25","3":"-1976400"}},{"deriv_order":4,"poly_t_q":{"3":"10","4":"-583200"}},{"deriv_order":5,"poly_t_q":{"4":"1","5":"-46656"}}],"step_trace":[{"n":0,"c_n_q":"1","indicial_n_q":"0","residual_q":"0","is_exact_zero":true},{"n":1,"c_n_q":"720","indicial_n_q":"1","residual_q":"0","is_exact_zero":true},{"n":2,"c_n_q":"7484400","indicial_n_q":"32","residual_q":"0","is_exact_zero":true},{"n":3,"c_n_q":"137225088000","indicial_n_q":"243","residual_q":"0","is_exact_zero":true},{"n":4,"c_n_q":"3246670537110000","indicial_n_q":"1024","residual_q":"0","is_exact_zero":true},{"n":5,"c_n_q":"88832646059788350720","indicial_n_q":"3125","residual_q":"0","is_exact_zero":true},{"n":6,"c_n_q":"2670177736637149247308800","indicial_n_q":"7776","residual_q":"0","is_exact_zero":true},{"n":7,"c_n_q":"85722533226982363751829504000","indicial_n_q":"16807","residual_q":"0","is_exact_zero":true},{"n":8,"c_n_q":"2889253496242619386328267523990000","indicial_n_q":"32768","residual_q":"0","is_exact_zero":true},{"n":9,"c_n_q":"101097362223624462291180422369532000000","indicial_n_q":"59049","residual_q":"0","is_exact_zero":true},{"n":10,"c_n_q":"3644153415887633116359073848179365185734400","indicial_n_q":"100000","residual_q":"0","is_exact_zero":true},{"n":11,"c_n_q":"134567406165969006655507763343147223231094784000","indicial_n_q":"161051","residual_q":"0","is_exact_zero":true},{"n":12,"c_n_q":"5069604695159014361907133760188983275669965445760000","indicial_n_q":"248832","residual_q":"0","is_exact_zero":true},{"n":13,"c_n_q":"194235561717726714396261230699553111831148037803776000000","indicial_n_q":"371293","residual_q":"0","is_exact_zero":true},{"n":14,"c_n_q":"7549772408186210925513111415511935301874298711542842880000000","indicial_n_q":"537824","residual_q":"0","is_exact_zero":true},{"n":15,"c_n_q":"297124266951557795491732759647936149084312007035052174151385088000","indicial_n_q":"759375","residual_q":"0","is_exact_zero":true},{"n":16,"c_n_q":"11820969246826954556547676599863670334721199951925900837836206749590000","indicial_n_q":"1048576","residual_q":"0","is_exact_zero":true}],"witness_sha256":"52f371edc8951d599fee4f75be6f0cf85a9bbf273d8d6925c29cd8d565c3a050"}},"sharpness_controls":{"shifted_indicial_m2_rejected_insufficient":{"operator_name":"shifted_indicial_roots_0_and_3","operator_order":2,"fuchsian_at_zero":true,"min_shift_sigma":0,"indicial_poly_q":{"1":"-3","2":"1"},"indicial_nonneg_int_roots":[0,3],"cauchy_root_bound":5,"effective_min_multiplicity_M_min":3,"multiplicity_bound_M":2,"gate_sound_for_all_n":false,"initial_conditions_ok":true,"initial_mismatches":[],"exact_annihilated_through_M":true,"nonzero_residual_count":0,"first_nonzero_order":null,"max_abs_residual_q":"0","float_1e12_trap_would_accept":true,"verified_exact_zero":false,"verdict":"REJECTED_INSUFFICIENT_MULTIPLICITY_BOUND","operator_dt":[{"deriv_order":0,"poly_t_q":{"1":"-2"}},{"deriv_order":1,"poly_t_q":{"1":"-2","2":"-4"}},{"deriv_order":2,"poly_t_q":{"2":"1","3":"-1"}}],"step_trace":[{"n":0,"c_n_q":"0","indicial_n_q":"0","residual_q":"0","is_exact_zero":true},{"n":1,"c_n_q":"0","indicial_n_q":"-2","residual_q":"0","is_exact_zero":true},{"n":2,"c_n_q":"0","indicial_n_q":"-2","residual_q":"0","is_exact_zero":true}],"witness_sha256":"f369b1780cd928615c0454530a4163c0626612c3815b3b1bae285ff4136b3374"},"shifted_indicial_m3_catches_t3_solution":{"operator_name":"shifted_indicial_roots_0_and_3","operator_order":2,"fuchsian_at_zero":true,"min_shift_sigma":0,"indicial_poly_q":{"1":"-3","2":"1"},"indicial_nonneg_int_roots":[0,3],"cauchy_root_bound":5,"effective_min_multiplicity_M_min":3,"multiplicity_bound_M":3,"gate_sound_for_all_n":true,"initial_conditions_ok":true,"initial_mismatches":[],"exact_annihilated_through_M":true,"nonzero_residual_count":0,"first_nonzero_order":null,"max_abs_residual_q":"0","float_1e12_trap_would_accept":true,"verified_exact_zero":false,"verdict":"REJECTED_NONZERO_EXACT_Q","operator_dt":[{"deriv_order":0,"poly_t_q":{"1":"-2"}},{"deriv_order":1,"poly_t_q":{"1":"-2","2":"-4"}},{"deriv_order":2,"poly_t_q":{"2":"1","3":"-1"}}],"step_trace":[{"n":0,"c_n_q":"0","indicial_n_q":"0","residual_q":"0","is_exact_zero":true},{"n":1,"c_n_q":"0","indicial_n_q":"-2","residual_q":"0","is_exact_zero":true},{"n":2,"c_n_q":"0","indicial_n_q":"-2","residual_q":"0","is_exact_zero":true},{"n":3,"c_n_q":"1","indicial_n_q":"0","residual_q":"0","is_exact_zero":true}],"witness_sha256":"65d3e2ba1db30104bc01767aebc803dc2c15c1da9c9b0f645b6feb936a7a1ad0"}},"rational_traps":{"kummer_k3_perturbation_1e15":{"perturbation_order":1,"perturbation_q":"1/1000000000000000","gate":{"operator_name":"kummer_k3_clausen_3F2","operator_order":3,"fuchsian_at_zero":true,"min_shift_sigma":-1,"indicial_poly_q":{"3":"1"},"indicial_nonneg_int_roots":[0],"cauchy_root_bound":2,"effective_min_multiplicity_M_min":0,"multiplicity_bound_M":24,"gate_sound_for_all_n":true,"initial_conditions_ok":true,"initial_mismatches":[],"exact_annihilated_through_M":false,"nonzero_residual_count":2,"first_nonzero_order":1,"max_abs_residual_q":"27/8000000000000000","float_1e12_trap_would_accept":true,"verified_exact_zero":false,"verdict":"REJECTED_NONZERO_EXACT_Q","operator_dt":[{"deriv_order":0,"poly_t_q":{"0":"-1/8"}},{"deriv_order":1,"poly_t_q":{"0":"1","1":"-13/4"}},{"deriv_order":2,"poly_t_q":{"1":"3","2":"-9/2"}},{"deriv_order":3,"poly_t_q":{"2":"1","3":"-1"}}],"step_trace":[{"n":0,"c_n_q":"1","indicial_n_q":"0","residual_q":"0","is_exact_zero":true},{"n":1,"c_n_q":"125000000000001/1000000000000000","indicial_n_q":"1","residual_q":"1/1000000000000000","is_exact_zero":false},{"n":2,"c_n_q":"27/512","indicial_n_q":"8","residual_q":"-27/8000000000000000","is_exact_zero":false},{"n":3,"c_n_q":"125/4096","indicial_n_q":"27","residual_q":"0","is_exact_zero":true},{"n":4,"c_n_q":"42875/2097152","indicial_n_q":"64","residual_q":"0","is_exact_zero":true},{"n":5,"c_n_q":"250047/16777216","indicial_n_q":"125","residual_q":"0","is_exact_zero":true},{"n":6,"c_n_q":"12326391/1073741824","indicial_n_q":"216","residual_q":"0","is_exact_zero":true},{"n":7,"c_n_q":"78953589/8589934592","indicial_n_q":"343","residual_q":"0","is_exact_zero":true},{"n":8,"c_n_q":"266468362875/35184372088832","indicial_n_q":"512","residual_q":"0","is_exact_zero":true},{"n":9,"c_n_q":"1795828623875/281474976710656","indicial_n_q":"729","residual_q":"0","is_exact_zero":true},{"n":10,"c_n_q":"98540708249269/18014398509481984","indicial_n_q":"1000","residual_q":"0","is_exact_zero":true},{"n":11,"c_n_q":"685638992559339/144115188075855872","indicial_n_q":"1331","residual_q":"0","is_exact_zero":true},{"n":12,"c_n_q":"308969245276647319/73786976294838206464","indicial_n_q":"1728","residual_q":"0","is_exact_zero":true},{"n":13,"c_n_q":"2197380271937921875/590295810358705651712","indicial_n_q":"2197","residual_q":"0","is_exact_zero":true},{"n":14,"c_n_q":"126096314555551359375/37778931862957161709568","indicial_n_q":"2744","residual_q":"0","is_exact_zero":true},{"n":15,"c_n_q":"911218671317138401125/302231454903657293676544","indicial_n_q":"3375","residual_q":"0","is_exact_zero":true},{"n":16,"c_n_q":"27146115437208870107914875/9903520314283042199192993792","indicial_n_q":"4096","residual_q":"0","is_exact_zero":true},{"n":17,"c_n_q":"198565021466919431115028875/79228162514264337593543950336","indicial_n_q":"4913","residual_q":"0","is_exact_zero":true},{"n":18,"c_n_q":"11678292586274582454124640625/5070602400912917605986812821504","indicial_n_q":"5832","residual_q":"0","is_exact_zero":true},{"n":19,"c_n_q":"86242973374043800123746234375/40564819207303340847894502572032","indicial_n_q":"6859","residual_q":"0","is_exact_zero":true},{"n":20,"c_n_q":"40926775500599233436324023015125/20769187434139310514121985316880384","indicial_n_q":"8000","residual_q":"0","is_exact_zero":true},{"n":21,"c_n_q":"304579882763934755173835221922625/166153499473114484112975882535043072","indicial_n_q":"9261","residual_q":"0","is_exact_zero":true},{"n":22,"c_n_q":"18194014078822059038021124710294625/10633823966279326983230456482242756608","indicial_n_q":"10648","residual_q":"0","is_exact_zero":true},{"n":23,"c_n_q":"136264447516451066806910083769671875/85070591730234615865843651857942052864","indicial_n_q":"12167","residual_q":"0","is_exact_zero":true},{"n":24,"c_n_q":"523977175351870337373845393600690484375/348449143727040986586495598010130648530944","indicial_n_q":"13824","residual_q":"0","is_exact_zero":true}],"witness_sha256":"2fa8a5124e175fd1ee2e2d53c2764419e0738abc55f300edfd555ad6edb4d4d8"}},"kummer_k3_perturbation_1e14":{"perturbation_order":2,"perturbation_q":"1/100000000000000","gate":{"operator_name":"kummer_k3_clausen_3F2","operator_order":3,"fuchsian_at_zero":true,"min_shift_sigma":-1,"indicial_poly_q":{"3":"1"},"indicial_nonneg_int_roots":[0],"cauchy_root_bound":2,"effective_min_multiplicity_M_min":0,"multiplicity_bound_M":24,"gate_sound_for_all_n":true,"initial_conditions_ok":true,"initial_mismatches":[],"exact_annihilated_through_M":false,"nonzero_residual_count":2,"first_nonzero_order":2,"max_abs_residual_q":"1/6400000000000","float_1e12_trap_would_accept":true,"verified_exact_zero":false,"verdict":"REJECTED_NONZERO_EXACT_Q","operator_dt":[{"deriv_order":0,"poly_t_q":{"0":"-1/8"}},{"deriv_order":1,"poly_t_q":{"0":"1","1":"-13/4"}},{"deriv_order":2,"poly_t_q":{"1":"3","2":"-9/2"}},{"deriv_order":3,"poly_t_q":{"2":"1","3":"-1"}}],"step_trace":[{"n":0,"c_n_q":"1","indicial_n_q":"0","residual_q":"0","is_exact_zero":true},{"n":1,"c_n_q":"1/8","indicial_n_q":"1","residual_q":"0","is_exact_zero":true},{"n":2,"c_n_q":"5273437500001/100000000000000","indicial_n_q":"8","residual_q":"1/12500000000000","is_exact_zero":false},{"n":3,"c_n_q":"125/4096","indicial_n_q":"27","residual_q":"-1/6400000000000","is_exact_zero":false},{"n":4,"c_n_q":"42875/2097152","indicial_n_q":"64","residual_q":"0","is_exact_zero":true},{"n":5,"c_n_q":"250047/16777216","indicial_n_q":"125","residual_q":"0","is_exact_zero":true},{"n":6,"c_n_q":"12326391/1073741824","indicial_n_q":"216","residual_q":"0","is_exact_zero":true},{"n":7,"c_n_q":"78953589/8589934592","indicial_n_q":"343","residual_q":"0","is_exact_zero":true},{"n":8,"c_n_q":"266468362875/35184372088832","indicial_n_q":"512","residual_q":"0","is_exact_zero":true},{"n":9,"c_n_q":"1795828623875/281474976710656","indicial_n_q":"729","residual_q":"0","is_exact_zero":true},{"n":10,"c_n_q":"98540708249269/18014398509481984","indicial_n_q":"1000","residual_q":"0","is_exact_zero":true},{"n":11,"c_n_q":"685638992559339/144115188075855872","indicial_n_q":"1331","residual_q":"0","is_exact_zero":true},{"n":12,"c_n_q":"308969245276647319/73786976294838206464","indicial_n_q":"1728","residual_q":"0","is_exact_zero":true},{"n":13,"c_n_q":"2197380271937921875/590295810358705651712","indicial_n_q":"2197","residual_q":"0","is_exact_zero":true},{"n":14,"c_n_q":"126096314555551359375/37778931862957161709568","indicial_n_q":"2744","residual_q":"0","is_exact_zero":true},{"n":15,"c_n_q":"911218671317138401125/302231454903657293676544","indicial_n_q":"3375","residual_q":"0","is_exact_zero":true},{"n":16,"c_n_q":"27146115437208870107914875/9903520314283042199192993792","indicial_n_q":"4096","residual_q":"0","is_exact_zero":true},{"n":17,"c_n_q":"198565021466919431115028875/79228162514264337593543950336","indicial_n_q":"4913","residual_q":"0","is_exact_zero":true},{"n":18,"c_n_q":"11678292586274582454124640625/5070602400912917605986812821504","indicial_n_q":"5832","residual_q":"0","is_exact_zero":true},{"n":19,"c_n_q":"86242973374043800123746234375/40564819207303340847894502572032","indicial_n_q":"6859","residual_q":"0","is_exact_zero":true},{"n":20,"c_n_q":"40926775500599233436324023015125/20769187434139310514121985316880384","indicial_n_q":"8000","residual_q":"0","is_exact_zero":true},{"n":21,"c_n_q":"304579882763934755173835221922625/166153499473114484112975882535043072","indicial_n_q":"9261","residual_q":"0","is_exact_zero":true},{"n":22,"c_n_q":"18194014078822059038021124710294625/10633823966279326983230456482242756608","indicial_n_q":"10648","residual_q":"0","is_exact_zero":true},{"n":23,"c_n_q":"136264447516451066806910083769671875/85070591730234615865843651857942052864","indicial_n_q":"12167","residual_q":"0","is_exact_zero":true},{"n":24,"c_n_q":"523977175351870337373845393600690484375/348449143727040986586495598010130648530944","indicial_n_q":"13824","residual_q":"0","is_exact_zero":true}],"witness_sha256":"941eb4038c096916d371008952470a5b4676088a2ba71660c2a89fe93afce77d"}}},"certificate_sha256":"6a2b2d9e40b3ffb3576818c88f4177bf7cfcb91e0a8a07276507791b75fad166"},"mcp_jsonrpc_payloads":[{"jsonrpc":"2.0","id":"pf-legendre-split-weil-01","method":"tools/call","params":{"name":"glove_symbolic_gradient","arguments":{"operator_id":"legendre_split_weil_elliptic_2F1","operator_order":2,"operator_dt_q":[{"deriv_order":0,"poly_t_q":{"0":"-1/4"}},{"deriv_order":1,"poly_t_q":{"0":"1","1":"-2"}},{"deriv_order":2,"poly_t_q":{"1":"1","2":"-1"}}],"indicial_poly_q":{"2":"1"},"multiplicity_bound_M":24,"series_coefficients_q":["1","1/4","9/64","25/256","1225/16384","3969/65536","53361/1048576","184041/4194304","41409225/1073741824","147744025/4294967296","2133423721/68719476736","7775536041/274877906944","457028729521/17592186044416","1690195005625/70368744177664","25145962430625/1125899906842624","93990019574025/4503599627370496","90324408810638025/4611686018427387904","340357374376418025/18446744073709551616","5147380044581630625/295147905179352825856","19520119892056100625/1180591620717411303424","1187604094232693162025/75557863725914323419136","4526899053072918833025/302231454903657293676544","69175507017618404316225/4835703278458516698824704","264802271664796349225625/19342813113834066795298816","64994246456392792826600625/4951760157141521099596496896"],"tolerance_mode":"EXACT_Q_ZERO_TOLERANCE","is_rational_trap":false,"trap_perturbation_q":null}},"exact_q_ground_truth":{"verdict":"CERTIFIED_ZERO","verified_exact_zero":true,"gate_sound_for_all_n":true,"effective_min_multiplicity_M_min":0,"cauchy_root_bound":2,"first_nonzero_order":null,"max_abs_residual_q":"0","float_1e12_trap_would_accept":false,"witness_sha256":"a22f14979ec53a93e2acf69b1ac95ac39b5f7dc113e8f0095f44e753bef7fdf2"}},{"jsonrpc":"2.0","id":"pf-kummer-k3-clausen-02","method":"tools/call","params":{"name":"glove_symbolic_gradient","arguments":{"operator_id":"kummer_k3_clausen_3F2","operator_order":3,"operator_dt_q":[{"deriv_order":0,"poly_t_q":{"0":"-1/8"}},{"deriv_order":1,"poly_t_q":{"0":"1","1":"-13/4"}},{"deriv_order":2,"poly_t_q":{"1":"3","2":"-9/2"}},{"deriv_order":3,"poly_t_q":{"2":"1","3":"-1"}}],"indicial_poly_q":{"3":"1"},"multiplicity_bound_M":24,"series_coefficients_q":["1","1/8","27/512","125/4096","42875/2097152","250047/16777216","12326391/1073741824","78953589/8589934592","266468362875/35184372088832","1795828623875/281474976710656","98540708249269/18014398509481984","685638992559339/144115188075855872","308969245276647319/73786976294838206464","2197380271937921875/590295810358705651712","126096314555551359375/37778931862957161709568","911218671317138401125/302231454903657293676544","27146115437208870107914875/9903520314283042199192993792","198565021466919431115028875/79228162514264337593543950336","11678292586274582454124640625/5070602400912917605986812821504","86242973374043800123746234375/40564819207303340847894502572032","40926775500599233436324023015125/20769187434139310514121985316880384","304579882763934755173835221922625/166153499473114484112975882535043072","18194014078822059038021124710294625/10633823966279326983230456482242756608","136264447516451066806910083769671875/85070591730234615865843651857942052864","523977175351870337373845393600690484375/348449143727040986586495598010130648530944"],"tolerance_mode":"EXACT_Q_ZERO_TOLERANCE","is_rational_trap":false,"trap_perturbation_q":null}},"exact_q_ground_truth":{"verdict":"CERTIFIED_ZERO","verified_exact_zero":true,"gate_sound_for_all_n":true,"effective_min_multiplicity_M_min":0,"cauchy_root_bound":2,"first_nonzero_order":null,"max_abs_residual_q":"0","float_1e12_trap_would_accept":false,"witness_sha256":"d6a81641125abe79aa9a6688872c0ee33fc5220f96ccadfdd017d277cab31a0f"}},{"jsonrpc":"2.0","id":"pf-clausen-square-identity-03","method":"tools/call","params":{"name":"glove_symbolic_gradient","arguments":{"operator_id":"kummer_k3_clausen_3F2","operator_order":3,"operator_dt_q":[{"deriv_order":0,"poly_t_q":{"0":"-1/8"}},{"deriv_order":1,"poly_t_q":{"0":"1","1":"-13/4"}},{"deriv_order":2,"poly_t_q":{"1":"3","2":"-9/2"}},{"deriv_order":3,"poly_t_q":{"2":"1","3":"-1"}}],"indicial_poly_q":{"3":"1"},"multiplicity_bound_M":24,"series_coefficients_q":["0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0"],"tolerance_mode":"EXACT_Q_ZERO_TOLERANCE","is_rational_trap":false,"trap_perturbation_q":null}},"exact_q_ground_truth":{"verdict":"CERTIFIED_ZERO","verified_exact_zero":true,"gate_sound_for_all_n":true,"effective_min_multiplicity_M_min":0,"cauchy_root_bound":2,"first_nonzero_order":null,"max_abs_residual_q":"0","float_1e12_trap_would_accept":false,"witness_sha256":"844562790fca58fb6de9fea5d1d7fafd393ba6b4dbdb2488c3a4fc8f842c1c85"}},{"jsonrpc":"2.0","id":"pf-dwork-quartic-k3-04","method":"tools/call","params":{"name":"glove_symbolic_gradient","arguments":{"operator_id":"dwork_quartic_k3_pencil","operator_order":3,"operator_dt_q":[{"deriv_order":0,"poly_t_q":{"0":"-24"}},{"deriv_order":1,"poly_t_q":{"0":"1","1":"-816"}},{"deriv_order":2,"poly_t_q":{"1":"3","2":"-1152"}},{"deriv_order":3,"poly_t_q":{"2":"1","3":"-256"}}],"indicial_poly_q":{"3":"1"},"multiplicity_bound_M":20,"series_coefficients_q":["1","24","2520","369600","63063000","11732745024","2308743493056","472518347558400","99561092450391000","21452752266265320000","4705360871073570227520","1047071828879079131681280","235809301462142612780721600","53644737765488792839237440000","12309355935372581458927646400000","2845616726065971560165538537369600","662122768410971464603908403461821400","154947239832579302317200400901307816000","36444483508769835489463328862198552360000","8610866011709053126435963078302810024000000","2042816020019820636556288572807323741663688000"],"tolerance_mode":"EXACT_Q_ZERO_TOLERANCE","is_rational_trap":false,"trap_perturbation_q":null}},"exact_q_ground_truth":{"verdict":"CERTIFIED_ZERO","verified_exact_zero":true,"gate_sound_for_all_n":true,"effective_min_multiplicity_M_min":0,"cauchy_root_bound":2,"first_nonzero_order":null,"max_abs_residual_q":"0","float_1e12_trap_would_accept":false,"witness_sha256":"1fe4cd5f48a798af118fd05b03ee2d8c36d483e8a15b3a1d700ec40d6bfcc9e4"}},{"jsonrpc":"2.0","id":"pf-fermat-sextic-x6-05","method":"tools/call","params":{"name":"glove_symbolic_gradient","arguments":{"operator_id":"fermat_sextic_x6_dwork_order5","operator_order":5,"operator_dt_q":[{"deriv_order":0,"poly_t_q":{"0":"-720"}},{"deriv_order":1,"poly_t_q":{"0":"1","1":"-331920"}},{"deriv_order":2,"poly_t_q":{"1":"15","2":"-1895400"}},{"deriv_order":3,"poly_t_q":{"2":"25","3":"-1976400"}},{"deriv_order":4,"poly_t_q":{"3":"10","4":"-583200"}},{"deriv_order":5,"poly_t_q":{"4":"1","5":"-46656"}}],"indicial_poly_q":{"5":"1"},"multiplicity_bound_M":16,"series_coefficients_q":["1","720","7484400","137225088000","3246670537110000","88832646059788350720","2670177736637149247308800","85722533226982363751829504000","2889253496242619386328267523990000","101097362223624462291180422369532000000","3644153415887633116359073848179365185734400","134567406165969006655507763343147223231094784000","5069604695159014361907133760188983275669965445760000","194235561717726714396261230699553111831148037803776000000","7549772408186210925513111415511935301874298711542842880000000","297124266951557795491732759647936149084312007035052174151385088000","11820969246826954556547676599863670334721199951925900837836206749590000"],"tolerance_mode":"EXACT_Q_ZERO_TOLERANCE","is_rational_trap":false,"trap_perturbation_q":null}},"exact_q_ground_truth":{"verdict":"CERTIFIED_ZERO","verified_exact_zero":true,"gate_sound_for_all_n":true,"effective_min_multiplicity_M_min":0,"cauchy_root_bound":2,"first_nonzero_order":null,"max_abs_residual_q":"0","float_1e12_trap_would_accept":false,"witness_sha256":"52f371edc8951d599fee4f75be6f0cf85a9bbf273d8d6925c29cd8d565c3a050"}},{"jsonrpc":"2.0","id":"pf-kummer-k3-trap-10m15-06","method":"tools/call","params":{"name":"glove_symbolic_gradient","arguments":{"operator_id":"kummer_k3_clausen_3F2","operator_order":3,"operator_dt_q":[{"deriv_order":0,"poly_t_q":{"0":"-1/8"}},{"deriv_order":1,"poly_t_q":{"0":"1","1":"-13/4"}},{"deriv_order":2,"poly_t_q":{"1":"3","2":"-9/2"}},{"deriv_order":3,"poly_t_q":{"2":"1","3":"-1"}}],"indicial_poly_q":{"3":"1"},"multiplicity_bound_M":24,"series_coefficients_q":["1","125000000000001/1000000000000000","27/512","125/4096","42875/2097152","250047/16777216","12326391/1073741824","78953589/8589934592","266468362875/35184372088832","1795828623875/281474976710656","98540708249269/18014398509481984","685638992559339/144115188075855872","308969245276647319/73786976294838206464","2197380271937921875/590295810358705651712","126096314555551359375/37778931862957161709568","911218671317138401125/302231454903657293676544","27146115437208870107914875/9903520314283042199192993792","198565021466919431115028875/79228162514264337593543950336","11678292586274582454124640625/5070602400912917605986812821504","86242973374043800123746234375/40564819207303340847894502572032","40926775500599233436324023015125/20769187434139310514121985316880384","304579882763934755173835221922625/166153499473114484112975882535043072","18194014078822059038021124710294625/10633823966279326983230456482242756608","136264447516451066806910083769671875/85070591730234615865843651857942052864","523977175351870337373845393600690484375/348449143727040986586495598010130648530944"],"tolerance_mode":"EXACT_Q_ZERO_TOLERANCE","is_rational_trap":true,"trap_perturbation_q":"1/1000000000000000"}},"exact_q_ground_truth":{"verdict":"REJECTED_NONZERO_EXACT_Q","verified_exact_zero":false,"gate_sound_for_all_n":true,"effective_min_multiplicity_M_min":0,"cauchy_root_bound":2,"first_nonzero_order":1,"max_abs_residual_q":"27/8000000000000000","float_1e12_trap_would_accept":true,"witness_sha256":"2fa8a5124e175fd1ee2e2d53c2764419e0738abc55f300edfd555ad6edb4d4d8"}}],"bundle_sha256":"be3069703fb763b784da787bd6957585596f8b63c017131551b41bbe0ce34ba1"}
+{"schema":"hodge-for-programmers-visualizer-certificates/v1","generated_by":["tasks/06-w8-k22-and-picard-fuchs/verify_k22_curvature_window.py","tasks/06-w8-k22-and-picard-fuchs/verify_picard_fuchs_finite_gate.py"],"k22_curvature_window":{"schema":"w8-k22-curvature-window-certificate/v1","exact_arithmetic":"Q_and_Q_i_stdlib_zero_float","upstream_r2_anchor":"PhantasticUniverse/formal-research@b3987202e09864288c8dae320e8f47bd3c8420dc","hermitian_einstein_identities":{"quadratic_hermitian_polarizations":136,"cubic_equality_cone_dim":10,"cubic_polarized_vanishings_per_phase":220,"cubic_polarized_vanishings_total":880,"r16_borderline_b0_4_centered_ch3_theta":"2"},"su44_r80_unequal_rank_scan":{"base_rank":80,"total_half":12800,"first_half":320,"positive_first_moment_splits":6602,"x_cone_rank_feasible_tuples":20665,"integral_semistable_completions":0,"completions":[]},"witnesses":[{"label":"R2_CURVATURE_r80_split","r":80,"a":[6,-2],"b":[1,3],"squares":[36,4,1,9],"su44_hyperplane_residual":0,"su44_invariant":true,"total_rank":25600,"theta_coeff":640,"theta_symmetric":true,"weil_linear_terms_vanish":true,"bogomolov_disc_theta2":{"A_even":864,"A_odd":96,"B_even":24,"B_odd":216},"factors":{"A_even":{"r":"80","a":"6","u":"1","v":"0","slope_a_over_r":"3/40","curvature_ratio_a2_over_r":"9/20","a_sq":"36","weil_norm_sq":"1","a4_minus_r2_w2":"-5104","linear_margin_a2_minus_rw":"-44","passes_he_cone":false,"hits_equality":false,"status":"OUTSIDE_CONE"},"A_odd":{"r":"80","a":"-2","u":"1","v":"0","slope_a_over_r":"-1/40","curvature_ratio_a2_over_r":"1/20","a_sq":"4","weil_norm_sq":"1","a4_minus_r2_w2":"-6384","linear_margin_a2_minus_rw":"-76","passes_he_cone":false,"hits_equality":false,"status":"OUTSIDE_CONE"},"B_even":{"r":"80","a":"1","u":"1","v":"0","slope_a_over_r":"1/80","curvature_ratio_a2_over_r":"1/80","a_sq":"1","weil_norm_sq":"1","a4_minus_r2_w2":"-6399","linear_margin_a2_minus_rw":"-79","passes_he_cone":false,"hits_equality":false,"status":"OUTSIDE_CONE"},"B_odd":{"r":"80","a":"3","u":"1","v":"0","slope_a_over_r":"3/80","curvature_ratio_a2_over_r":"9/80","a_sq":"9","weil_norm_sq":"1","a4_minus_r2_w2":"-6319","linear_margin_a2_minus_rw":"-71","passes_he_cone":false,"hits_equality":false,"status":"OUTSIDE_CONE"}},"all_pass_he_cone":false,"any_hits_he_equality":false},{"label":"R2_SCALED_r16_borderline","r":16,"a":[24,-8],"b":[4,12],"squares":[576,64,16,144],"su44_hyperplane_residual":0,"su44_invariant":true,"total_rank":1024,"theta_coeff":512,"theta_symmetric":true,"weil_linear_terms_vanish":true,"bogomolov_disc_theta2":{"A_even":13824,"A_odd":1536,"B_even":384,"B_odd":3456},"factors":{"A_even":{"r":"16","a":"24","u":"1","v":"0","slope_a_over_r":"3/2","curvature_ratio_a2_over_r":"36","a_sq":"576","weil_norm_sq":"1","a4_minus_r2_w2":"331520","linear_margin_a2_minus_rw":"560","passes_he_cone":true,"hits_equality":false,"status":"STRICT_INTERIOR"},"A_odd":{"r":"16","a":"-8","u":"1","v":"0","slope_a_over_r":"-1/2","curvature_ratio_a2_over_r":"4","a_sq":"64","weil_norm_sq":"1","a4_minus_r2_w2":"3840","linear_margin_a2_minus_rw":"48","passes_he_cone":true,"hits_equality":false,"status":"STRICT_INTERIOR"},"B_even":{"r":"16","a":"4","u":"1","v":"0","slope_a_over_r":"1/4","curvature_ratio_a2_over_r":"1","a_sq":"16","weil_norm_sq":"1","a4_minus_r2_w2":"0","linear_margin_a2_minus_rw":"0","passes_he_cone":true,"hits_equality":true,"status":"BORDERLINE_EQUALITY"},"B_odd":{"r":"16","a":"12","u":"1","v":"0","slope_a_over_r":"3/4","curvature_ratio_a2_over_r":"9","a_sq":"144","weil_norm_sq":"1","a4_minus_r2_w2":"20480","linear_margin_a2_minus_rw":"128","passes_he_cone":true,"hits_equality":false,"status":"STRICT_INTERIOR"}},"all_pass_he_cone":true,"any_hits_he_equality":true},{"label":"R2_SCALED_r16_strict_interior_probe","r":16,"a":[30,-10],"b":[5,15],"squares":[900,100,25,225],"su44_hyperplane_residual":0,"su44_invariant":true,"total_rank":1024,"theta_coeff":640,"theta_symmetric":true,"weil_linear_terms_vanish":true,"bogomolov_disc_theta2":{"A_even":21600,"A_odd":2400,"B_even":600,"B_odd":5400},"factors":{"A_even":{"r":"16","a":"30","u":"1","v":"0","slope_a_over_r":"15/8","curvature_ratio_a2_over_r":"225/4","a_sq":"900","weil_norm_sq":"1","a4_minus_r2_w2":"809744","linear_margin_a2_minus_rw":"884","passes_he_cone":true,"hits_equality":false,"status":"STRICT_INTERIOR"},"A_odd":{"r":"16","a":"-10","u":"1","v":"0","slope_a_over_r":"-5/8","curvature_ratio_a2_over_r":"25/4","a_sq":"100","weil_norm_sq":"1","a4_minus_r2_w2":"9744","linear_margin_a2_minus_rw":"84","passes_he_cone":true,"hits_equality":false,"status":"STRICT_INTERIOR"},"B_even":{"r":"16","a":"5","u":"1","v":"0","slope_a_over_r":"5/16","curvature_ratio_a2_over_r":"25/16","a_sq":"25","weil_norm_sq":"1","a4_minus_r2_w2":"369","linear_margin_a2_minus_rw":"9","passes_he_cone":true,"hits_equality":false,"status":"STRICT_INTERIOR"},"B_odd":{"r":"16","a":"15","u":"1","v":"0","slope_a_over_r":"15/16","curvature_ratio_a2_over_r":"225/16","a_sq":"225","weil_norm_sq":"1","a4_minus_r2_w2":"50369","linear_margin_a2_minus_rw":"209","passes_he_cone":true,"hits_equality":false,"status":"STRICT_INTERIOR"}},"all_pass_he_cone":true,"any_hits_he_equality":false}],"su44_ray_m1_to_m10":[{"m":1,"a":[6,-2],"b":[1,3],"min_c1_sq":1,"r80_margin":"-79","r16_margin":"-15","r80_passes":false,"r16_passes":false,"r16_equality":false,"r80_min_slope":"1/80","r16_min_slope":"1/16","r80_min_curvature_ratio":"1/80","r16_min_curvature_ratio":"1/16","r16_centered_ch3_theta_at_b0":"1/32"},{"m":2,"a":[12,-4],"b":[2,6],"min_c1_sq":4,"r80_margin":"-76","r16_margin":"-12","r80_passes":false,"r16_passes":false,"r16_equality":false,"r80_min_slope":"1/40","r16_min_slope":"1/8","r80_min_curvature_ratio":"1/20","r16_min_curvature_ratio":"1/4","r16_centered_ch3_theta_at_b0":"1/4"},{"m":3,"a":[18,-6],"b":[3,9],"min_c1_sq":9,"r80_margin":"-71","r16_margin":"-7","r80_passes":false,"r16_passes":false,"r16_equality":false,"r80_min_slope":"3/80","r16_min_slope":"3/16","r80_min_curvature_ratio":"9/80","r16_min_curvature_ratio":"9/16","r16_centered_ch3_theta_at_b0":"27/32"},{"m":4,"a":[24,-8],"b":[4,12],"min_c1_sq":16,"r80_margin":"-64","r16_margin":"0","r80_passes":false,"r16_passes":true,"r16_equality":true,"r80_min_slope":"1/20","r16_min_slope":"1/4","r80_min_curvature_ratio":"1/5","r16_min_curvature_ratio":"1","r16_centered_ch3_theta_at_b0":"2"},{"m":5,"a":[30,-10],"b":[5,15],"min_c1_sq":25,"r80_margin":"-55","r16_margin":"9","r80_passes":false,"r16_passes":true,"r16_equality":false,"r80_min_slope":"1/16","r16_min_slope":"5/16","r80_min_curvature_ratio":"5/16","r16_min_curvature_ratio":"25/16","r16_centered_ch3_theta_at_b0":"125/32"},{"m":6,"a":[36,-12],"b":[6,18],"min_c1_sq":36,"r80_margin":"-44","r16_margin":"20","r80_passes":false,"r16_passes":true,"r16_equality":false,"r80_min_slope":"3/40","r16_min_slope":"3/8","r80_min_curvature_ratio":"9/20","r16_min_curvature_ratio":"9/4","r16_centered_ch3_theta_at_b0":"27/4"},{"m":7,"a":[42,-14],"b":[7,21],"min_c1_sq":49,"r80_margin":"-31","r16_margin":"33","r80_passes":false,"r16_passes":true,"r16_equality":false,"r80_min_slope":"7/80","r16_min_slope":"7/16","r80_min_curvature_ratio":"49/80","r16_min_curvature_ratio":"49/16","r16_centered_ch3_theta_at_b0":"343/32"},{"m":8,"a":[48,-16],"b":[8,24],"min_c1_sq":64,"r80_margin":"-16","r16_margin":"48","r80_passes":false,"r16_passes":true,"r16_equality":false,"r80_min_slope":"1/10","r16_min_slope":"1/2","r80_min_curvature_ratio":"4/5","r16_min_curvature_ratio":"4","r16_centered_ch3_theta_at_b0":"16"},{"m":9,"a":[54,-18],"b":[9,27],"min_c1_sq":81,"r80_margin":"1","r16_margin":"65","r80_passes":true,"r16_passes":true,"r16_equality":false,"r80_min_slope":"9/80","r16_min_slope":"9/16","r80_min_curvature_ratio":"81/80","r16_min_curvature_ratio":"81/16","r16_centered_ch3_theta_at_b0":"729/32"},{"m":10,"a":[60,-20],"b":[10,30],"min_c1_sq":100,"r80_margin":"20","r16_margin":"84","r80_passes":true,"r16_passes":true,"r16_equality":false,"r80_min_slope":"1/8","r16_min_slope":"5/8","r80_min_curvature_ratio":"5/4","r16_min_curvature_ratio":"25/4","r16_centered_ch3_theta_at_b0":"125/4"}],"k22_cut_bounds_r80":{"r":80,"a":[6,-2],"b":[1,3],"k22_edges":[[0,1],[0,3],[2,1],[2,3]],"disjoint_cuts":[[0,1],[0,3]],"results":{"tau_0":[{"case":"rank1_coordinate_basis_all_8","d":1,"inputs_tested":8,"single_corner_rank":2,"adjacent_pair_rank":4,"min_sum_pq_bound":8,"r2_control_pq_per_edge":[3,3],"r2_control_sum_pq":36,"r2_control_exceeds_bound":true,"four_corner_sum_zero":true,"edge_balance_verified":true},{"case":"rank2_coupled_blocks","d":2,"inputs_tested":1,"single_corner_rank":4,"adjacent_pair_rank":8,"min_sum_pq_bound":16,"r2_control_pq_per_edge":[5,6],"r2_control_sum_pq":120,"r2_control_exceeds_bound":true,"four_corner_sum_zero":true,"edge_balance_verified":true},{"case":"rank4_dense_mixed","d":4,"inputs_tested":1,"single_corner_rank":8,"adjacent_pair_rank":16,"min_sum_pq_bound":32,"r2_control_pq_per_edge":[9,6],"r2_control_sum_pq":216,"r2_control_exceeds_bound":true,"four_corner_sum_zero":true,"edge_balance_verified":true}],"tau_1":[{"case":"rank1_coordinate_basis_all_8","d":1,"inputs_tested":8,"single_corner_rank":2,"adjacent_pair_rank":4,"min_sum_pq_bound":8,"r2_control_pq_per_edge":[3,3],"r2_control_sum_pq":36,"r2_control_exceeds_bound":true,"four_corner_sum_zero":true,"edge_balance_verified":true},{"case":"rank2_coupled_blocks","d":2,"inputs_tested":1,"single_corner_rank":4,"adjacent_pair_rank":8,"min_sum_pq_bound":16,"r2_control_pq_per_edge":[5,6],"r2_control_sum_pq":120,"r2_control_exceeds_bound":true,"four_corner_sum_zero":true,"edge_balance_verified":true},{"case":"rank4_dense_mixed","d":4,"inputs_tested":1,"single_corner_rank":8,"adjacent_pair_rank":16,"min_sum_pq_bound":32,"r2_control_pq_per_edge":[9,6],"r2_control_sum_pq":216,"r2_control_exceeds_bound":true,"four_corner_sum_zero":true,"edge_balance_verified":true}]}},"k22_cut_bounds_r16":{"r":16,"a":[24,-8],"b":[4,12],"k22_edges":[[0,1],[0,3],[2,1],[2,3]],"disjoint_cuts":[[0,1],[0,3]],"results":{"tau_0":[{"case":"rank1_coordinate_basis_all_8","d":1,"inputs_tested":8,"single_corner_rank":2,"adjacent_pair_rank":4,"min_sum_pq_bound":8,"r2_control_pq_per_edge":[3,3],"r2_control_sum_pq":36,"r2_control_exceeds_bound":true,"four_corner_sum_zero":true,"edge_balance_verified":true},{"case":"rank2_coupled_blocks","d":2,"inputs_tested":1,"single_corner_rank":4,"adjacent_pair_rank":8,"min_sum_pq_bound":16,"r2_control_pq_per_edge":[5,6],"r2_control_sum_pq":120,"r2_control_exceeds_bound":true,"four_corner_sum_zero":true,"edge_balance_verified":true},{"case":"rank4_dense_mixed","d":4,"inputs_tested":1,"single_corner_rank":8,"adjacent_pair_rank":16,"min_sum_pq_bound":32,"r2_control_pq_per_edge":[9,6],"r2_control_sum_pq":216,"r2_control_exceeds_bound":true,"four_corner_sum_zero":true,"edge_balance_verified":true}],"tau_1":[{"case":"rank1_coordinate_basis_all_8","d":1,"inputs_tested":8,"single_corner_rank":2,"adjacent_pair_rank":4,"min_sum_pq_bound":8,"r2_control_pq_per_edge":[3,3],"r2_control_sum_pq":36,"r2_control_exceeds_bound":true,"four_corner_sum_zero":true,"edge_balance_verified":true},{"case":"rank2_coupled_blocks","d":2,"inputs_tested":1,"single_corner_rank":4,"adjacent_pair_rank":8,"min_sum_pq_bound":16,"r2_control_pq_per_edge":[5,6],"r2_control_sum_pq":120,"r2_control_exceeds_bound":true,"four_corner_sum_zero":true,"edge_balance_verified":true},{"case":"rank4_dense_mixed","d":4,"inputs_tested":1,"single_corner_rank":8,"adjacent_pair_rank":16,"min_sum_pq_bound":32,"r2_control_pq_per_edge":[9,6],"r2_control_sum_pq":216,"r2_control_exceeds_bound":true,"four_corner_sum_zero":true,"edge_balance_verified":true}]}},"k22_cut_controls":{"d1_pq_1_1_rejected":{"d":1,"total_pq":4,"required_min_total_pq":8,"cuts":{"v0":{"supply":2,"demand":2,"ok":true},"v1":{"supply":2,"demand":2,"ok":true},"v2":{"supply":2,"demand":2,"ok":true},"v3":{"supply":2,"demand":2,"ok":true},"cut_01":{"supply":2,"demand":4,"ok":false},"cut_03":{"supply":2,"demand":4,"ok":false}},"passes_all_k22_cuts":false},"d4_pq_2_2_rejected":{"d":4,"total_pq":16,"required_min_total_pq":32,"cuts":{"v0":{"supply":8,"demand":8,"ok":true},"v1":{"supply":8,"demand":8,"ok":true},"v2":{"supply":8,"demand":8,"ok":true},"v3":{"supply":8,"demand":8,"ok":true},"cut_01":{"supply":8,"demand":16,"ok":false},"cut_03":{"supply":8,"demand":16,"ok":false}},"passes_all_k22_cuts":false},"d1_pq_3_3_accepted":{"d":1,"total_pq":36,"required_min_total_pq":8,"cuts":{"v0":{"supply":18,"demand":2,"ok":true},"v1":{"supply":18,"demand":2,"ok":true},"v2":{"supply":18,"demand":2,"ok":true},"v3":{"supply":18,"demand":2,"ok":true},"cut_01":{"supply":18,"demand":4,"ok":true},"cut_03":{"supply":18,"demand":4,"ok":true}},"passes_all_k22_cuts":true},"d4_pq_9_6_accepted":{"d":4,"total_pq":216,"required_min_total_pq":32,"cuts":{"v0":{"supply":108,"demand":8,"ok":true},"v1":{"supply":108,"demand":8,"ok":true},"v2":{"supply":108,"demand":8,"ok":true},"v3":{"supply":108,"demand":8,"ok":true},"cut_01":{"supply":108,"demand":16,"ok":true},"cut_03":{"supply":108,"demand":16,"ok":true}},"passes_all_k22_cuts":true}},"eight_moving_directions":{"level5_gaussian_units":[[1,0]],"k0_operator_evaluations":{"2":11520,"3":0,"4":0},"quotient_grid_points_verified":135,"slice_diff_tau0_per_m2":"36864","slice_diff_tau1_per_m2":"-10752","weil_disk_total_dim":16,"eight_md_ob_rank":8,"eight_md_moving_dim":8,"rotation_model_moving_dim":4,"diagonal_model_moving_dim":0},"certificate_sha256":"bd7fb4e023c60bb238bfcc178b626b5978eba18e5553e037d865234bdc2488d7"},"picard_fuchs_finite_gate":{"schema":"picard-fuchs-finite-gate-certificate/v1","exact_arithmetic":"Q_stdlib_zero_float","benchmarks":{"legendre_elliptic":{"operator_name":"legendre_split_weil_elliptic_2F1","operator_order":2,"fuchsian_at_zero":true,"min_shift_sigma":-1,"indicial_poly_q":{"2":"1"},"indicial_nonneg_int_roots":[0],"cauchy_root_bound":2,"effective_min_multiplicity_M_min":0,"multiplicity_bound_M":24,"gate_sound_for_all_n":true,"require_zero_series":false,"zero_series_ok":true,"series_nonzero_orders":[],"first_nonzero_series_order":null,"max_abs_series_coeff_q":"1","initial_conditions_ok":true,"initial_mismatches":[],"exact_annihilated_through_M":true,"nonzero_residual_count":0,"first_nonzero_order":null,"max_abs_residual_q":"0","float_1e12_trap_would_accept":false,"verified_exact_zero":true,"verdict":"CERTIFIED_ZERO","operator_dt":[{"deriv_order":0,"poly_t_q":{"0":"-1/4"}},{"deriv_order":1,"poly_t_q":{"0":"1","1":"-2"}},{"deriv_order":2,"poly_t_q":{"1":"1","2":"-1"}}],"step_trace":[{"n":0,"c_n_q":"1","c_n_is_zero":false,"indicial_n_q":"0","residual_q":"0","is_exact_zero":true},{"n":1,"c_n_q":"1/4","c_n_is_zero":false,"indicial_n_q":"1","residual_q":"0","is_exact_zero":true},{"n":2,"c_n_q":"9/64","c_n_is_zero":false,"indicial_n_q":"4","residual_q":"0","is_exact_zero":true},{"n":3,"c_n_q":"25/256","c_n_is_zero":false,"indicial_n_q":"9","residual_q":"0","is_exact_zero":true},{"n":4,"c_n_q":"1225/16384","c_n_is_zero":false,"indicial_n_q":"16","residual_q":"0","is_exact_zero":true},{"n":5,"c_n_q":"3969/65536","c_n_is_zero":false,"indicial_n_q":"25","residual_q":"0","is_exact_zero":true},{"n":6,"c_n_q":"53361/1048576","c_n_is_zero":false,"indicial_n_q":"36","residual_q":"0","is_exact_zero":true},{"n":7,"c_n_q":"184041/4194304","c_n_is_zero":false,"indicial_n_q":"49","residual_q":"0","is_exact_zero":true},{"n":8,"c_n_q":"41409225/1073741824","c_n_is_zero":false,"indicial_n_q":"64","residual_q":"0","is_exact_zero":true},{"n":9,"c_n_q":"147744025/4294967296","c_n_is_zero":false,"indicial_n_q":"81","residual_q":"0","is_exact_zero":true},{"n":10,"c_n_q":"2133423721/68719476736","c_n_is_zero":false,"indicial_n_q":"100","residual_q":"0","is_exact_zero":true},{"n":11,"c_n_q":"7775536041/274877906944","c_n_is_zero":false,"indicial_n_q":"121","residual_q":"0","is_exact_zero":true},{"n":12,"c_n_q":"457028729521/17592186044416","c_n_is_zero":false,"indicial_n_q":"144","residual_q":"0","is_exact_zero":true},{"n":13,"c_n_q":"1690195005625/70368744177664","c_n_is_zero":false,"indicial_n_q":"169","residual_q":"0","is_exact_zero":true},{"n":14,"c_n_q":"25145962430625/1125899906842624","c_n_is_zero":false,"indicial_n_q":"196","residual_q":"0","is_exact_zero":true},{"n":15,"c_n_q":"93990019574025/4503599627370496","c_n_is_zero":false,"indicial_n_q":"225","residual_q":"0","is_exact_zero":true},{"n":16,"c_n_q":"90324408810638025/4611686018427387904","c_n_is_zero":false,"indicial_n_q":"256","residual_q":"0","is_exact_zero":true},{"n":17,"c_n_q":"340357374376418025/18446744073709551616","c_n_is_zero":false,"indicial_n_q":"289","residual_q":"0","is_exact_zero":true},{"n":18,"c_n_q":"5147380044581630625/295147905179352825856","c_n_is_zero":false,"indicial_n_q":"324","residual_q":"0","is_exact_zero":true},{"n":19,"c_n_q":"19520119892056100625/1180591620717411303424","c_n_is_zero":false,"indicial_n_q":"361","residual_q":"0","is_exact_zero":true},{"n":20,"c_n_q":"1187604094232693162025/75557863725914323419136","c_n_is_zero":false,"indicial_n_q":"400","residual_q":"0","is_exact_zero":true},{"n":21,"c_n_q":"4526899053072918833025/302231454903657293676544","c_n_is_zero":false,"indicial_n_q":"441","residual_q":"0","is_exact_zero":true},{"n":22,"c_n_q":"69175507017618404316225/4835703278458516698824704","c_n_is_zero":false,"indicial_n_q":"484","residual_q":"0","is_exact_zero":true},{"n":23,"c_n_q":"264802271664796349225625/19342813113834066795298816","c_n_is_zero":false,"indicial_n_q":"529","residual_q":"0","is_exact_zero":true},{"n":24,"c_n_q":"64994246456392792826600625/4951760157141521099596496896","c_n_is_zero":false,"indicial_n_q":"576","residual_q":"0","is_exact_zero":true}],"witness_sha256":"b4d43a51cc2aeb276973718337b8d476debb7a181518daad30f757fcc209585b"},"kummer_k3_clausen":{"operator_name":"kummer_k3_clausen_3F2","operator_order":3,"fuchsian_at_zero":true,"min_shift_sigma":-1,"indicial_poly_q":{"3":"1"},"indicial_nonneg_int_roots":[0],"cauchy_root_bound":2,"effective_min_multiplicity_M_min":0,"multiplicity_bound_M":24,"gate_sound_for_all_n":true,"require_zero_series":false,"zero_series_ok":true,"series_nonzero_orders":[],"first_nonzero_series_order":null,"max_abs_series_coeff_q":"1","initial_conditions_ok":true,"initial_mismatches":[],"exact_annihilated_through_M":true,"nonzero_residual_count":0,"first_nonzero_order":null,"max_abs_residual_q":"0","float_1e12_trap_would_accept":false,"verified_exact_zero":true,"verdict":"CERTIFIED_ZERO","operator_dt":[{"deriv_order":0,"poly_t_q":{"0":"-1/8"}},{"deriv_order":1,"poly_t_q":{"0":"1","1":"-13/4"}},{"deriv_order":2,"poly_t_q":{"1":"3","2":"-9/2"}},{"deriv_order":3,"poly_t_q":{"2":"1","3":"-1"}}],"step_trace":[{"n":0,"c_n_q":"1","c_n_is_zero":false,"indicial_n_q":"0","residual_q":"0","is_exact_zero":true},{"n":1,"c_n_q":"1/8","c_n_is_zero":false,"indicial_n_q":"1","residual_q":"0","is_exact_zero":true},{"n":2,"c_n_q":"27/512","c_n_is_zero":false,"indicial_n_q":"8","residual_q":"0","is_exact_zero":true},{"n":3,"c_n_q":"125/4096","c_n_is_zero":false,"indicial_n_q":"27","residual_q":"0","is_exact_zero":true},{"n":4,"c_n_q":"42875/2097152","c_n_is_zero":false,"indicial_n_q":"64","residual_q":"0","is_exact_zero":true},{"n":5,"c_n_q":"250047/16777216","c_n_is_zero":false,"indicial_n_q":"125","residual_q":"0","is_exact_zero":true},{"n":6,"c_n_q":"12326391/1073741824","c_n_is_zero":false,"indicial_n_q":"216","residual_q":"0","is_exact_zero":true},{"n":7,"c_n_q":"78953589/8589934592","c_n_is_zero":false,"indicial_n_q":"343","residual_q":"0","is_exact_zero":true},{"n":8,"c_n_q":"266468362875/35184372088832","c_n_is_zero":false,"indicial_n_q":"512","residual_q":"0","is_exact_zero":true},{"n":9,"c_n_q":"1795828623875/281474976710656","c_n_is_zero":false,"indicial_n_q":"729","residual_q":"0","is_exact_zero":true},{"n":10,"c_n_q":"98540708249269/18014398509481984","c_n_is_zero":false,"indicial_n_q":"1000","residual_q":"0","is_exact_zero":true},{"n":11,"c_n_q":"685638992559339/144115188075855872","c_n_is_zero":false,"indicial_n_q":"1331","residual_q":"0","is_exact_zero":true},{"n":12,"c_n_q":"308969245276647319/73786976294838206464","c_n_is_zero":false,"indicial_n_q":"1728","residual_q":"0","is_exact_zero":true},{"n":13,"c_n_q":"2197380271937921875/590295810358705651712","c_n_is_zero":false,"indicial_n_q":"2197","residual_q":"0","is_exact_zero":true},{"n":14,"c_n_q":"126096314555551359375/37778931862957161709568","c_n_is_zero":false,"indicial_n_q":"2744","residual_q":"0","is_exact_zero":true},{"n":15,"c_n_q":"911218671317138401125/302231454903657293676544","c_n_is_zero":false,"indicial_n_q":"3375","residual_q":"0","is_exact_zero":true},{"n":16,"c_n_q":"27146115437208870107914875/9903520314283042199192993792","c_n_is_zero":false,"indicial_n_q":"4096","residual_q":"0","is_exact_zero":true},{"n":17,"c_n_q":"198565021466919431115028875/79228162514264337593543950336","c_n_is_zero":false,"indicial_n_q":"4913","residual_q":"0","is_exact_zero":true},{"n":18,"c_n_q":"11678292586274582454124640625/5070602400912917605986812821504","c_n_is_zero":false,"indicial_n_q":"5832","residual_q":"0","is_exact_zero":true},{"n":19,"c_n_q":"86242973374043800123746234375/40564819207303340847894502572032","c_n_is_zero":false,"indicial_n_q":"6859","residual_q":"0","is_exact_zero":true},{"n":20,"c_n_q":"40926775500599233436324023015125/20769187434139310514121985316880384","c_n_is_zero":false,"indicial_n_q":"8000","residual_q":"0","is_exact_zero":true},{"n":21,"c_n_q":"304579882763934755173835221922625/166153499473114484112975882535043072","c_n_is_zero":false,"indicial_n_q":"9261","residual_q":"0","is_exact_zero":true},{"n":22,"c_n_q":"18194014078822059038021124710294625/10633823966279326983230456482242756608","c_n_is_zero":false,"indicial_n_q":"10648","residual_q":"0","is_exact_zero":true},{"n":23,"c_n_q":"136264447516451066806910083769671875/85070591730234615865843651857942052864","c_n_is_zero":false,"indicial_n_q":"12167","residual_q":"0","is_exact_zero":true},{"n":24,"c_n_q":"523977175351870337373845393600690484375/348449143727040986586495598010130648530944","c_n_is_zero":false,"indicial_n_q":"13824","residual_q":"0","is_exact_zero":true}],"witness_sha256":"19319fb63721ab558a449090b5af38c6b81d3e0c25aaf2b56014864805033588"},"kummer_k3_clausen_square_identity":{"operator_name":"kummer_k3_clausen_3F2","operator_order":3,"fuchsian_at_zero":true,"min_shift_sigma":-1,"indicial_poly_q":{"3":"1"},"indicial_nonneg_int_roots":[0],"cauchy_root_bound":2,"effective_min_multiplicity_M_min":0,"multiplicity_bound_M":24,"gate_sound_for_all_n":true,"require_zero_series":true,"zero_series_ok":true,"series_nonzero_orders":[],"first_nonzero_series_order":null,"max_abs_series_coeff_q":"0","initial_conditions_ok":true,"initial_mismatches":[],"exact_annihilated_through_M":true,"nonzero_residual_count":0,"first_nonzero_order":null,"max_abs_residual_q":"0","float_1e12_trap_would_accept":false,"verified_exact_zero":true,"verdict":"CERTIFIED_ZERO","operator_dt":[{"deriv_order":0,"poly_t_q":{"0":"-1/8"}},{"deriv_order":1,"poly_t_q":{"0":"1","1":"-13/4"}},{"deriv_order":2,"poly_t_q":{"1":"3","2":"-9/2"}},{"deriv_order":3,"poly_t_q":{"2":"1","3":"-1"}}],"step_trace":[{"n":0,"c_n_q":"0","c_n_is_zero":true,"indicial_n_q":"0","residual_q":"0","is_exact_zero":true},{"n":1,"c_n_q":"0","c_n_is_zero":true,"indicial_n_q":"1","residual_q":"0","is_exact_zero":true},{"n":2,"c_n_q":"0","c_n_is_zero":true,"indicial_n_q":"8","residual_q":"0","is_exact_zero":true},{"n":3,"c_n_q":"0","c_n_is_zero":true,"indicial_n_q":"27","residual_q":"0","is_exact_zero":true},{"n":4,"c_n_q":"0","c_n_is_zero":true,"indicial_n_q":"64","residual_q":"0","is_exact_zero":true},{"n":5,"c_n_q":"0","c_n_is_zero":true,"indicial_n_q":"125","residual_q":"0","is_exact_zero":true},{"n":6,"c_n_q":"0","c_n_is_zero":true,"indicial_n_q":"216","residual_q":"0","is_exact_zero":true},{"n":7,"c_n_q":"0","c_n_is_zero":true,"indicial_n_q":"343","residual_q":"0","is_exact_zero":true},{"n":8,"c_n_q":"0","c_n_is_zero":true,"indicial_n_q":"512","residual_q":"0","is_exact_zero":true},{"n":9,"c_n_q":"0","c_n_is_zero":true,"indicial_n_q":"729","residual_q":"0","is_exact_zero":true},{"n":10,"c_n_q":"0","c_n_is_zero":true,"indicial_n_q":"1000","residual_q":"0","is_exact_zero":true},{"n":11,"c_n_q":"0","c_n_is_zero":true,"indicial_n_q":"1331","residual_q":"0","is_exact_zero":true},{"n":12,"c_n_q":"0","c_n_is_zero":true,"indicial_n_q":"1728","residual_q":"0","is_exact_zero":true},{"n":13,"c_n_q":"0","c_n_is_zero":true,"indicial_n_q":"2197","residual_q":"0","is_exact_zero":true},{"n":14,"c_n_q":"0","c_n_is_zero":true,"indicial_n_q":"2744","residual_q":"0","is_exact_zero":true},{"n":15,"c_n_q":"0","c_n_is_zero":true,"indicial_n_q":"3375","residual_q":"0","is_exact_zero":true},{"n":16,"c_n_q":"0","c_n_is_zero":true,"indicial_n_q":"4096","residual_q":"0","is_exact_zero":true},{"n":17,"c_n_q":"0","c_n_is_zero":true,"indicial_n_q":"4913","residual_q":"0","is_exact_zero":true},{"n":18,"c_n_q":"0","c_n_is_zero":true,"indicial_n_q":"5832","residual_q":"0","is_exact_zero":true},{"n":19,"c_n_q":"0","c_n_is_zero":true,"indicial_n_q":"6859","residual_q":"0","is_exact_zero":true},{"n":20,"c_n_q":"0","c_n_is_zero":true,"indicial_n_q":"8000","residual_q":"0","is_exact_zero":true},{"n":21,"c_n_q":"0","c_n_is_zero":true,"indicial_n_q":"9261","residual_q":"0","is_exact_zero":true},{"n":22,"c_n_q":"0","c_n_is_zero":true,"indicial_n_q":"10648","residual_q":"0","is_exact_zero":true},{"n":23,"c_n_q":"0","c_n_is_zero":true,"indicial_n_q":"12167","residual_q":"0","is_exact_zero":true},{"n":24,"c_n_q":"0","c_n_is_zero":true,"indicial_n_q":"13824","residual_q":"0","is_exact_zero":true}],"witness_sha256":"3b21747706405bda179da40dc17f5e28db62630e205231cae5256079261e5dde"},"dwork_quartic_k3":{"operator_name":"dwork_quartic_k3_pencil","operator_order":3,"fuchsian_at_zero":true,"min_shift_sigma":-1,"indicial_poly_q":{"3":"1"},"indicial_nonneg_int_roots":[0],"cauchy_root_bound":2,"effective_min_multiplicity_M_min":0,"multiplicity_bound_M":20,"gate_sound_for_all_n":true,"require_zero_series":false,"zero_series_ok":true,"series_nonzero_orders":[],"first_nonzero_series_order":null,"max_abs_series_coeff_q":"2042816020019820636556288572807323741663688000","initial_conditions_ok":true,"initial_mismatches":[],"exact_annihilated_through_M":true,"nonzero_residual_count":0,"first_nonzero_order":null,"max_abs_residual_q":"0","float_1e12_trap_would_accept":false,"verified_exact_zero":true,"verdict":"CERTIFIED_ZERO","operator_dt":[{"deriv_order":0,"poly_t_q":{"0":"-24"}},{"deriv_order":1,"poly_t_q":{"0":"1","1":"-816"}},{"deriv_order":2,"poly_t_q":{"1":"3","2":"-1152"}},{"deriv_order":3,"poly_t_q":{"2":"1","3":"-256"}}],"step_trace":[{"n":0,"c_n_q":"1","c_n_is_zero":false,"indicial_n_q":"0","residual_q":"0","is_exact_zero":true},{"n":1,"c_n_q":"24","c_n_is_zero":false,"indicial_n_q":"1","residual_q":"0","is_exact_zero":true},{"n":2,"c_n_q":"2520","c_n_is_zero":false,"indicial_n_q":"8","residual_q":"0","is_exact_zero":true},{"n":3,"c_n_q":"369600","c_n_is_zero":false,"indicial_n_q":"27","residual_q":"0","is_exact_zero":true},{"n":4,"c_n_q":"63063000","c_n_is_zero":false,"indicial_n_q":"64","residual_q":"0","is_exact_zero":true},{"n":5,"c_n_q":"11732745024","c_n_is_zero":false,"indicial_n_q":"125","residual_q":"0","is_exact_zero":true},{"n":6,"c_n_q":"2308743493056","c_n_is_zero":false,"indicial_n_q":"216","residual_q":"0","is_exact_zero":true},{"n":7,"c_n_q":"472518347558400","c_n_is_zero":false,"indicial_n_q":"343","residual_q":"0","is_exact_zero":true},{"n":8,"c_n_q":"99561092450391000","c_n_is_zero":false,"indicial_n_q":"512","residual_q":"0","is_exact_zero":true},{"n":9,"c_n_q":"21452752266265320000","c_n_is_zero":false,"indicial_n_q":"729","residual_q":"0","is_exact_zero":true},{"n":10,"c_n_q":"4705360871073570227520","c_n_is_zero":false,"indicial_n_q":"1000","residual_q":"0","is_exact_zero":true},{"n":11,"c_n_q":"1047071828879079131681280","c_n_is_zero":false,"indicial_n_q":"1331","residual_q":"0","is_exact_zero":true},{"n":12,"c_n_q":"235809301462142612780721600","c_n_is_zero":false,"indicial_n_q":"1728","residual_q":"0","is_exact_zero":true},{"n":13,"c_n_q":"53644737765488792839237440000","c_n_is_zero":false,"indicial_n_q":"2197","residual_q":"0","is_exact_zero":true},{"n":14,"c_n_q":"12309355935372581458927646400000","c_n_is_zero":false,"indicial_n_q":"2744","residual_q":"0","is_exact_zero":true},{"n":15,"c_n_q":"2845616726065971560165538537369600","c_n_is_zero":false,"indicial_n_q":"3375","residual_q":"0","is_exact_zero":true},{"n":16,"c_n_q":"662122768410971464603908403461821400","c_n_is_zero":false,"indicial_n_q":"4096","residual_q":"0","is_exact_zero":true},{"n":17,"c_n_q":"154947239832579302317200400901307816000","c_n_is_zero":false,"indicial_n_q":"4913","residual_q":"0","is_exact_zero":true},{"n":18,"c_n_q":"36444483508769835489463328862198552360000","c_n_is_zero":false,"indicial_n_q":"5832","residual_q":"0","is_exact_zero":true},{"n":19,"c_n_q":"8610866011709053126435963078302810024000000","c_n_is_zero":false,"indicial_n_q":"6859","residual_q":"0","is_exact_zero":true},{"n":20,"c_n_q":"2042816020019820636556288572807323741663688000","c_n_is_zero":false,"indicial_n_q":"8000","residual_q":"0","is_exact_zero":true}],"witness_sha256":"bd1b6866f6420cbec5a6acd9c83f516626f931ee9d8e33b99a053285eb31dca0"},"fermat_sextic_x6_order5":{"operator_name":"fermat_sextic_x6_dwork_order5","operator_order":5,"fuchsian_at_zero":true,"min_shift_sigma":-1,"indicial_poly_q":{"5":"1"},"indicial_nonneg_int_roots":[0],"cauchy_root_bound":2,"effective_min_multiplicity_M_min":0,"multiplicity_bound_M":16,"gate_sound_for_all_n":true,"require_zero_series":false,"zero_series_ok":true,"series_nonzero_orders":[],"first_nonzero_series_order":null,"max_abs_series_coeff_q":"11820969246826954556547676599863670334721199951925900837836206749590000","initial_conditions_ok":true,"initial_mismatches":[],"exact_annihilated_through_M":true,"nonzero_residual_count":0,"first_nonzero_order":null,"max_abs_residual_q":"0","float_1e12_trap_would_accept":false,"verified_exact_zero":true,"verdict":"CERTIFIED_ZERO","operator_dt":[{"deriv_order":0,"poly_t_q":{"0":"-720"}},{"deriv_order":1,"poly_t_q":{"0":"1","1":"-331920"}},{"deriv_order":2,"poly_t_q":{"1":"15","2":"-1895400"}},{"deriv_order":3,"poly_t_q":{"2":"25","3":"-1976400"}},{"deriv_order":4,"poly_t_q":{"3":"10","4":"-583200"}},{"deriv_order":5,"poly_t_q":{"4":"1","5":"-46656"}}],"step_trace":[{"n":0,"c_n_q":"1","c_n_is_zero":false,"indicial_n_q":"0","residual_q":"0","is_exact_zero":true},{"n":1,"c_n_q":"720","c_n_is_zero":false,"indicial_n_q":"1","residual_q":"0","is_exact_zero":true},{"n":2,"c_n_q":"7484400","c_n_is_zero":false,"indicial_n_q":"32","residual_q":"0","is_exact_zero":true},{"n":3,"c_n_q":"137225088000","c_n_is_zero":false,"indicial_n_q":"243","residual_q":"0","is_exact_zero":true},{"n":4,"c_n_q":"3246670537110000","c_n_is_zero":false,"indicial_n_q":"1024","residual_q":"0","is_exact_zero":true},{"n":5,"c_n_q":"88832646059788350720","c_n_is_zero":false,"indicial_n_q":"3125","residual_q":"0","is_exact_zero":true},{"n":6,"c_n_q":"2670177736637149247308800","c_n_is_zero":false,"indicial_n_q":"7776","residual_q":"0","is_exact_zero":true},{"n":7,"c_n_q":"85722533226982363751829504000","c_n_is_zero":false,"indicial_n_q":"16807","residual_q":"0","is_exact_zero":true},{"n":8,"c_n_q":"2889253496242619386328267523990000","c_n_is_zero":false,"indicial_n_q":"32768","residual_q":"0","is_exact_zero":true},{"n":9,"c_n_q":"101097362223624462291180422369532000000","c_n_is_zero":false,"indicial_n_q":"59049","residual_q":"0","is_exact_zero":true},{"n":10,"c_n_q":"3644153415887633116359073848179365185734400","c_n_is_zero":false,"indicial_n_q":"100000","residual_q":"0","is_exact_zero":true},{"n":11,"c_n_q":"134567406165969006655507763343147223231094784000","c_n_is_zero":false,"indicial_n_q":"161051","residual_q":"0","is_exact_zero":true},{"n":12,"c_n_q":"5069604695159014361907133760188983275669965445760000","c_n_is_zero":false,"indicial_n_q":"248832","residual_q":"0","is_exact_zero":true},{"n":13,"c_n_q":"194235561717726714396261230699553111831148037803776000000","c_n_is_zero":false,"indicial_n_q":"371293","residual_q":"0","is_exact_zero":true},{"n":14,"c_n_q":"7549772408186210925513111415511935301874298711542842880000000","c_n_is_zero":false,"indicial_n_q":"537824","residual_q":"0","is_exact_zero":true},{"n":15,"c_n_q":"297124266951557795491732759647936149084312007035052174151385088000","c_n_is_zero":false,"indicial_n_q":"759375","residual_q":"0","is_exact_zero":true},{"n":16,"c_n_q":"11820969246826954556547676599863670334721199951925900837836206749590000","c_n_is_zero":false,"indicial_n_q":"1048576","residual_q":"0","is_exact_zero":true}],"witness_sha256":"1e85278cbe8e0f341fd8bf99dce03f73799d070f0aa5257fa29f760a8c99508e"}},"sharpness_controls":{"shifted_indicial_m2_rejected_insufficient":{"operator_name":"shifted_indicial_roots_0_and_3","operator_order":2,"fuchsian_at_zero":true,"min_shift_sigma":0,"indicial_poly_q":{"1":"-3","2":"1"},"indicial_nonneg_int_roots":[0,3],"cauchy_root_bound":5,"effective_min_multiplicity_M_min":3,"multiplicity_bound_M":2,"gate_sound_for_all_n":false,"require_zero_series":true,"zero_series_ok":true,"series_nonzero_orders":[],"first_nonzero_series_order":null,"max_abs_series_coeff_q":"0","initial_conditions_ok":true,"initial_mismatches":[],"exact_annihilated_through_M":true,"nonzero_residual_count":0,"first_nonzero_order":null,"max_abs_residual_q":"0","float_1e12_trap_would_accept":false,"verified_exact_zero":false,"verdict":"REJECTED_INSUFFICIENT_MULTIPLICITY_BOUND","operator_dt":[{"deriv_order":0,"poly_t_q":{"1":"-2"}},{"deriv_order":1,"poly_t_q":{"1":"-2","2":"-4"}},{"deriv_order":2,"poly_t_q":{"2":"1","3":"-1"}}],"step_trace":[{"n":0,"c_n_q":"0","c_n_is_zero":true,"indicial_n_q":"0","residual_q":"0","is_exact_zero":true},{"n":1,"c_n_q":"0","c_n_is_zero":true,"indicial_n_q":"-2","residual_q":"0","is_exact_zero":true},{"n":2,"c_n_q":"0","c_n_is_zero":true,"indicial_n_q":"-2","residual_q":"0","is_exact_zero":true}],"witness_sha256":"c8600229d7df0dc326d07539624cab76e3c15a16777187bca47123e546d0e44b"},"shifted_indicial_m3_catches_t3_solution":{"operator_name":"shifted_indicial_roots_0_and_3","operator_order":2,"fuchsian_at_zero":true,"min_shift_sigma":0,"indicial_poly_q":{"1":"-3","2":"1"},"indicial_nonneg_int_roots":[0,3],"cauchy_root_bound":5,"effective_min_multiplicity_M_min":3,"multiplicity_bound_M":3,"gate_sound_for_all_n":true,"require_zero_series":true,"zero_series_ok":false,"series_nonzero_orders":[3],"first_nonzero_series_order":3,"max_abs_series_coeff_q":"1","initial_conditions_ok":true,"initial_mismatches":[],"exact_annihilated_through_M":true,"nonzero_residual_count":0,"first_nonzero_order":null,"max_abs_residual_q":"0","float_1e12_trap_would_accept":false,"verified_exact_zero":false,"verdict":"REJECTED_NONZERO_EXACT_Q","operator_dt":[{"deriv_order":0,"poly_t_q":{"1":"-2"}},{"deriv_order":1,"poly_t_q":{"1":"-2","2":"-4"}},{"deriv_order":2,"poly_t_q":{"2":"1","3":"-1"}}],"step_trace":[{"n":0,"c_n_q":"0","c_n_is_zero":true,"indicial_n_q":"0","residual_q":"0","is_exact_zero":true},{"n":1,"c_n_q":"0","c_n_is_zero":true,"indicial_n_q":"-2","residual_q":"0","is_exact_zero":true},{"n":2,"c_n_q":"0","c_n_is_zero":true,"indicial_n_q":"-2","residual_q":"0","is_exact_zero":true},{"n":3,"c_n_q":"1","c_n_is_zero":false,"indicial_n_q":"0","residual_q":"0","is_exact_zero":true}],"witness_sha256":"996142e33962a0d84c90915c95aa749bd3079c05cf875fc9582e5cd425ca2730"}},"rational_traps":{"kummer_k3_perturbation_1e15":{"perturbation_order":1,"perturbation_q":"1/1000000000000000","gate":{"operator_name":"kummer_k3_clausen_3F2","operator_order":3,"fuchsian_at_zero":true,"min_shift_sigma":-1,"indicial_poly_q":{"3":"1"},"indicial_nonneg_int_roots":[0],"cauchy_root_bound":2,"effective_min_multiplicity_M_min":0,"multiplicity_bound_M":24,"gate_sound_for_all_n":true,"require_zero_series":false,"zero_series_ok":true,"series_nonzero_orders":[],"first_nonzero_series_order":null,"max_abs_series_coeff_q":"1","initial_conditions_ok":true,"initial_mismatches":[],"exact_annihilated_through_M":false,"nonzero_residual_count":2,"first_nonzero_order":1,"max_abs_residual_q":"27/8000000000000000","float_1e12_trap_would_accept":true,"verified_exact_zero":false,"verdict":"REJECTED_NONZERO_EXACT_Q","operator_dt":[{"deriv_order":0,"poly_t_q":{"0":"-1/8"}},{"deriv_order":1,"poly_t_q":{"0":"1","1":"-13/4"}},{"deriv_order":2,"poly_t_q":{"1":"3","2":"-9/2"}},{"deriv_order":3,"poly_t_q":{"2":"1","3":"-1"}}],"step_trace":[{"n":0,"c_n_q":"1","c_n_is_zero":false,"indicial_n_q":"0","residual_q":"0","is_exact_zero":true},{"n":1,"c_n_q":"125000000000001/1000000000000000","c_n_is_zero":false,"indicial_n_q":"1","residual_q":"1/1000000000000000","is_exact_zero":false},{"n":2,"c_n_q":"27/512","c_n_is_zero":false,"indicial_n_q":"8","residual_q":"-27/8000000000000000","is_exact_zero":false},{"n":3,"c_n_q":"125/4096","c_n_is_zero":false,"indicial_n_q":"27","residual_q":"0","is_exact_zero":true},{"n":4,"c_n_q":"42875/2097152","c_n_is_zero":false,"indicial_n_q":"64","residual_q":"0","is_exact_zero":true},{"n":5,"c_n_q":"250047/16777216","c_n_is_zero":false,"indicial_n_q":"125","residual_q":"0","is_exact_zero":true},{"n":6,"c_n_q":"12326391/1073741824","c_n_is_zero":false,"indicial_n_q":"216","residual_q":"0","is_exact_zero":true},{"n":7,"c_n_q":"78953589/8589934592","c_n_is_zero":false,"indicial_n_q":"343","residual_q":"0","is_exact_zero":true},{"n":8,"c_n_q":"266468362875/35184372088832","c_n_is_zero":false,"indicial_n_q":"512","residual_q":"0","is_exact_zero":true},{"n":9,"c_n_q":"1795828623875/281474976710656","c_n_is_zero":false,"indicial_n_q":"729","residual_q":"0","is_exact_zero":true},{"n":10,"c_n_q":"98540708249269/18014398509481984","c_n_is_zero":false,"indicial_n_q":"1000","residual_q":"0","is_exact_zero":true},{"n":11,"c_n_q":"685638992559339/144115188075855872","c_n_is_zero":false,"indicial_n_q":"1331","residual_q":"0","is_exact_zero":true},{"n":12,"c_n_q":"308969245276647319/73786976294838206464","c_n_is_zero":false,"indicial_n_q":"1728","residual_q":"0","is_exact_zero":true},{"n":13,"c_n_q":"2197380271937921875/590295810358705651712","c_n_is_zero":false,"indicial_n_q":"2197","residual_q":"0","is_exact_zero":true},{"n":14,"c_n_q":"126096314555551359375/37778931862957161709568","c_n_is_zero":false,"indicial_n_q":"2744","residual_q":"0","is_exact_zero":true},{"n":15,"c_n_q":"911218671317138401125/302231454903657293676544","c_n_is_zero":false,"indicial_n_q":"3375","residual_q":"0","is_exact_zero":true},{"n":16,"c_n_q":"27146115437208870107914875/9903520314283042199192993792","c_n_is_zero":false,"indicial_n_q":"4096","residual_q":"0","is_exact_zero":true},{"n":17,"c_n_q":"198565021466919431115028875/79228162514264337593543950336","c_n_is_zero":false,"indicial_n_q":"4913","residual_q":"0","is_exact_zero":true},{"n":18,"c_n_q":"11678292586274582454124640625/5070602400912917605986812821504","c_n_is_zero":false,"indicial_n_q":"5832","residual_q":"0","is_exact_zero":true},{"n":19,"c_n_q":"86242973374043800123746234375/40564819207303340847894502572032","c_n_is_zero":false,"indicial_n_q":"6859","residual_q":"0","is_exact_zero":true},{"n":20,"c_n_q":"40926775500599233436324023015125/20769187434139310514121985316880384","c_n_is_zero":false,"indicial_n_q":"8000","residual_q":"0","is_exact_zero":true},{"n":21,"c_n_q":"304579882763934755173835221922625/166153499473114484112975882535043072","c_n_is_zero":false,"indicial_n_q":"9261","residual_q":"0","is_exact_zero":true},{"n":22,"c_n_q":"18194014078822059038021124710294625/10633823966279326983230456482242756608","c_n_is_zero":false,"indicial_n_q":"10648","residual_q":"0","is_exact_zero":true},{"n":23,"c_n_q":"136264447516451066806910083769671875/85070591730234615865843651857942052864","c_n_is_zero":false,"indicial_n_q":"12167","residual_q":"0","is_exact_zero":true},{"n":24,"c_n_q":"523977175351870337373845393600690484375/348449143727040986586495598010130648530944","c_n_is_zero":false,"indicial_n_q":"13824","residual_q":"0","is_exact_zero":true}],"witness_sha256":"a5ce66df2988ec21027f15dd5b4f619b42bea92cc0eb73f02e0139796856542e"}},"kummer_k3_perturbation_1e14":{"perturbation_order":2,"perturbation_q":"1/100000000000000","gate":{"operator_name":"kummer_k3_clausen_3F2","operator_order":3,"fuchsian_at_zero":true,"min_shift_sigma":-1,"indicial_poly_q":{"3":"1"},"indicial_nonneg_int_roots":[0],"cauchy_root_bound":2,"effective_min_multiplicity_M_min":0,"multiplicity_bound_M":24,"gate_sound_for_all_n":true,"require_zero_series":false,"zero_series_ok":true,"series_nonzero_orders":[],"first_nonzero_series_order":null,"max_abs_series_coeff_q":"1","initial_conditions_ok":true,"initial_mismatches":[],"exact_annihilated_through_M":false,"nonzero_residual_count":2,"first_nonzero_order":2,"max_abs_residual_q":"1/6400000000000","float_1e12_trap_would_accept":true,"verified_exact_zero":false,"verdict":"REJECTED_NONZERO_EXACT_Q","operator_dt":[{"deriv_order":0,"poly_t_q":{"0":"-1/8"}},{"deriv_order":1,"poly_t_q":{"0":"1","1":"-13/4"}},{"deriv_order":2,"poly_t_q":{"1":"3","2":"-9/2"}},{"deriv_order":3,"poly_t_q":{"2":"1","3":"-1"}}],"step_trace":[{"n":0,"c_n_q":"1","c_n_is_zero":false,"indicial_n_q":"0","residual_q":"0","is_exact_zero":true},{"n":1,"c_n_q":"1/8","c_n_is_zero":false,"indicial_n_q":"1","residual_q":"0","is_exact_zero":true},{"n":2,"c_n_q":"5273437500001/100000000000000","c_n_is_zero":false,"indicial_n_q":"8","residual_q":"1/12500000000000","is_exact_zero":false},{"n":3,"c_n_q":"125/4096","c_n_is_zero":false,"indicial_n_q":"27","residual_q":"-1/6400000000000","is_exact_zero":false},{"n":4,"c_n_q":"42875/2097152","c_n_is_zero":false,"indicial_n_q":"64","residual_q":"0","is_exact_zero":true},{"n":5,"c_n_q":"250047/16777216","c_n_is_zero":false,"indicial_n_q":"125","residual_q":"0","is_exact_zero":true},{"n":6,"c_n_q":"12326391/1073741824","c_n_is_zero":false,"indicial_n_q":"216","residual_q":"0","is_exact_zero":true},{"n":7,"c_n_q":"78953589/8589934592","c_n_is_zero":false,"indicial_n_q":"343","residual_q":"0","is_exact_zero":true},{"n":8,"c_n_q":"266468362875/35184372088832","c_n_is_zero":false,"indicial_n_q":"512","residual_q":"0","is_exact_zero":true},{"n":9,"c_n_q":"1795828623875/281474976710656","c_n_is_zero":false,"indicial_n_q":"729","residual_q":"0","is_exact_zero":true},{"n":10,"c_n_q":"98540708249269/18014398509481984","c_n_is_zero":false,"indicial_n_q":"1000","residual_q":"0","is_exact_zero":true},{"n":11,"c_n_q":"685638992559339/144115188075855872","c_n_is_zero":false,"indicial_n_q":"1331","residual_q":"0","is_exact_zero":true},{"n":12,"c_n_q":"308969245276647319/73786976294838206464","c_n_is_zero":false,"indicial_n_q":"1728","residual_q":"0","is_exact_zero":true},{"n":13,"c_n_q":"2197380271937921875/590295810358705651712","c_n_is_zero":false,"indicial_n_q":"2197","residual_q":"0","is_exact_zero":true},{"n":14,"c_n_q":"126096314555551359375/37778931862957161709568","c_n_is_zero":false,"indicial_n_q":"2744","residual_q":"0","is_exact_zero":true},{"n":15,"c_n_q":"911218671317138401125/302231454903657293676544","c_n_is_zero":false,"indicial_n_q":"3375","residual_q":"0","is_exact_zero":true},{"n":16,"c_n_q":"27146115437208870107914875/9903520314283042199192993792","c_n_is_zero":false,"indicial_n_q":"4096","residual_q":"0","is_exact_zero":true},{"n":17,"c_n_q":"198565021466919431115028875/79228162514264337593543950336","c_n_is_zero":false,"indicial_n_q":"4913","residual_q":"0","is_exact_zero":true},{"n":18,"c_n_q":"11678292586274582454124640625/5070602400912917605986812821504","c_n_is_zero":false,"indicial_n_q":"5832","residual_q":"0","is_exact_zero":true},{"n":19,"c_n_q":"86242973374043800123746234375/40564819207303340847894502572032","c_n_is_zero":false,"indicial_n_q":"6859","residual_q":"0","is_exact_zero":true},{"n":20,"c_n_q":"40926775500599233436324023015125/20769187434139310514121985316880384","c_n_is_zero":false,"indicial_n_q":"8000","residual_q":"0","is_exact_zero":true},{"n":21,"c_n_q":"304579882763934755173835221922625/166153499473114484112975882535043072","c_n_is_zero":false,"indicial_n_q":"9261","residual_q":"0","is_exact_zero":true},{"n":22,"c_n_q":"18194014078822059038021124710294625/10633823966279326983230456482242756608","c_n_is_zero":false,"indicial_n_q":"10648","residual_q":"0","is_exact_zero":true},{"n":23,"c_n_q":"136264447516451066806910083769671875/85070591730234615865843651857942052864","c_n_is_zero":false,"indicial_n_q":"12167","residual_q":"0","is_exact_zero":true},{"n":24,"c_n_q":"523977175351870337373845393600690484375/348449143727040986586495598010130648530944","c_n_is_zero":false,"indicial_n_q":"13824","residual_q":"0","is_exact_zero":true}],"witness_sha256":"7cf4a4f102e878ce46c4f8eff9dedba463fd40d0e862baf27d9387a0e595f796"}}},"certificate_sha256":"8e179195525ceb8ec09c7162e03fb194a9f41bb2ab6ae905912e7f4b87ed8187"},"mcp_jsonrpc_payloads":[{"jsonrpc":"2.0","id":"pf-legendre-split-weil-01","method":"tools/call","params":{"name":"glove_symbolic_gradient","arguments":{"operator_id":"legendre_split_weil_elliptic_2F1","operator_order":2,"operator_dt_q":[{"deriv_order":0,"poly_t_q":{"0":"-1/4"}},{"deriv_order":1,"poly_t_q":{"0":"1","1":"-2"}},{"deriv_order":2,"poly_t_q":{"1":"1","2":"-1"}}],"indicial_poly_q":{"2":"1"},"multiplicity_bound_M":24,"series_coefficients_q":["1","1/4","9/64","25/256","1225/16384","3969/65536","53361/1048576","184041/4194304","41409225/1073741824","147744025/4294967296","2133423721/68719476736","7775536041/274877906944","457028729521/17592186044416","1690195005625/70368744177664","25145962430625/1125899906842624","93990019574025/4503599627370496","90324408810638025/4611686018427387904","340357374376418025/18446744073709551616","5147380044581630625/295147905179352825856","19520119892056100625/1180591620717411303424","1187604094232693162025/75557863725914323419136","4526899053072918833025/302231454903657293676544","69175507017618404316225/4835703278458516698824704","264802271664796349225625/19342813113834066795298816","64994246456392792826600625/4951760157141521099596496896"],"tolerance_mode":"EXACT_Q_ZERO_TOLERANCE","is_rational_trap":false,"trap_perturbation_q":null}},"exact_q_ground_truth":{"verdict":"CERTIFIED_ZERO","verified_exact_zero":true,"gate_sound_for_all_n":true,"effective_min_multiplicity_M_min":0,"cauchy_root_bound":2,"first_nonzero_order":null,"max_abs_residual_q":"0","float_1e12_trap_would_accept":false,"witness_sha256":"b4d43a51cc2aeb276973718337b8d476debb7a181518daad30f757fcc209585b"}},{"jsonrpc":"2.0","id":"pf-kummer-k3-clausen-02","method":"tools/call","params":{"name":"glove_symbolic_gradient","arguments":{"operator_id":"kummer_k3_clausen_3F2","operator_order":3,"operator_dt_q":[{"deriv_order":0,"poly_t_q":{"0":"-1/8"}},{"deriv_order":1,"poly_t_q":{"0":"1","1":"-13/4"}},{"deriv_order":2,"poly_t_q":{"1":"3","2":"-9/2"}},{"deriv_order":3,"poly_t_q":{"2":"1","3":"-1"}}],"indicial_poly_q":{"3":"1"},"multiplicity_bound_M":24,"series_coefficients_q":["1","1/8","27/512","125/4096","42875/2097152","250047/16777216","12326391/1073741824","78953589/8589934592","266468362875/35184372088832","1795828623875/281474976710656","98540708249269/18014398509481984","685638992559339/144115188075855872","308969245276647319/73786976294838206464","2197380271937921875/590295810358705651712","126096314555551359375/37778931862957161709568","911218671317138401125/302231454903657293676544","27146115437208870107914875/9903520314283042199192993792","198565021466919431115028875/79228162514264337593543950336","11678292586274582454124640625/5070602400912917605986812821504","86242973374043800123746234375/40564819207303340847894502572032","40926775500599233436324023015125/20769187434139310514121985316880384","304579882763934755173835221922625/166153499473114484112975882535043072","18194014078822059038021124710294625/10633823966279326983230456482242756608","136264447516451066806910083769671875/85070591730234615865843651857942052864","523977175351870337373845393600690484375/348449143727040986586495598010130648530944"],"tolerance_mode":"EXACT_Q_ZERO_TOLERANCE","is_rational_trap":false,"trap_perturbation_q":null}},"exact_q_ground_truth":{"verdict":"CERTIFIED_ZERO","verified_exact_zero":true,"gate_sound_for_all_n":true,"effective_min_multiplicity_M_min":0,"cauchy_root_bound":2,"first_nonzero_order":null,"max_abs_residual_q":"0","float_1e12_trap_would_accept":false,"witness_sha256":"19319fb63721ab558a449090b5af38c6b81d3e0c25aaf2b56014864805033588"}},{"jsonrpc":"2.0","id":"pf-clausen-square-identity-03","method":"tools/call","params":{"name":"glove_symbolic_gradient","arguments":{"operator_id":"kummer_k3_clausen_3F2","operator_order":3,"operator_dt_q":[{"deriv_order":0,"poly_t_q":{"0":"-1/8"}},{"deriv_order":1,"poly_t_q":{"0":"1","1":"-13/4"}},{"deriv_order":2,"poly_t_q":{"1":"3","2":"-9/2"}},{"deriv_order":3,"poly_t_q":{"2":"1","3":"-1"}}],"indicial_poly_q":{"3":"1"},"multiplicity_bound_M":24,"series_coefficients_q":["0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0","0"],"tolerance_mode":"EXACT_Q_ZERO_TOLERANCE","is_rational_trap":false,"trap_perturbation_q":null}},"exact_q_ground_truth":{"verdict":"CERTIFIED_ZERO","verified_exact_zero":true,"gate_sound_for_all_n":true,"effective_min_multiplicity_M_min":0,"cauchy_root_bound":2,"first_nonzero_order":null,"max_abs_residual_q":"0","float_1e12_trap_would_accept":false,"witness_sha256":"3b21747706405bda179da40dc17f5e28db62630e205231cae5256079261e5dde"}},{"jsonrpc":"2.0","id":"pf-dwork-quartic-k3-04","method":"tools/call","params":{"name":"glove_symbolic_gradient","arguments":{"operator_id":"dwork_quartic_k3_pencil","operator_order":3,"operator_dt_q":[{"deriv_order":0,"poly_t_q":{"0":"-24"}},{"deriv_order":1,"poly_t_q":{"0":"1","1":"-816"}},{"deriv_order":2,"poly_t_q":{"1":"3","2":"-1152"}},{"deriv_order":3,"poly_t_q":{"2":"1","3":"-256"}}],"indicial_poly_q":{"3":"1"},"multiplicity_bound_M":20,"series_coefficients_q":["1","24","2520","369600","63063000","11732745024","2308743493056","472518347558400","99561092450391000","21452752266265320000","4705360871073570227520","1047071828879079131681280","235809301462142612780721600","53644737765488792839237440000","12309355935372581458927646400000","2845616726065971560165538537369600","662122768410971464603908403461821400","154947239832579302317200400901307816000","36444483508769835489463328862198552360000","8610866011709053126435963078302810024000000","2042816020019820636556288572807323741663688000"],"tolerance_mode":"EXACT_Q_ZERO_TOLERANCE","is_rational_trap":false,"trap_perturbation_q":null}},"exact_q_ground_truth":{"verdict":"CERTIFIED_ZERO","verified_exact_zero":true,"gate_sound_for_all_n":true,"effective_min_multiplicity_M_min":0,"cauchy_root_bound":2,"first_nonzero_order":null,"max_abs_residual_q":"0","float_1e12_trap_would_accept":false,"witness_sha256":"bd1b6866f6420cbec5a6acd9c83f516626f931ee9d8e33b99a053285eb31dca0"}},{"jsonrpc":"2.0","id":"pf-fermat-sextic-x6-05","method":"tools/call","params":{"name":"glove_symbolic_gradient","arguments":{"operator_id":"fermat_sextic_x6_dwork_order5","operator_order":5,"operator_dt_q":[{"deriv_order":0,"poly_t_q":{"0":"-720"}},{"deriv_order":1,"poly_t_q":{"0":"1","1":"-331920"}},{"deriv_order":2,"poly_t_q":{"1":"15","2":"-1895400"}},{"deriv_order":3,"poly_t_q":{"2":"25","3":"-1976400"}},{"deriv_order":4,"poly_t_q":{"3":"10","4":"-583200"}},{"deriv_order":5,"poly_t_q":{"4":"1","5":"-46656"}}],"indicial_poly_q":{"5":"1"},"multiplicity_bound_M":16,"series_coefficients_q":["1","720","7484400","137225088000","3246670537110000","88832646059788350720","2670177736637149247308800","85722533226982363751829504000","2889253496242619386328267523990000","101097362223624462291180422369532000000","3644153415887633116359073848179365185734400","134567406165969006655507763343147223231094784000","5069604695159014361907133760188983275669965445760000","194235561717726714396261230699553111831148037803776000000","7549772408186210925513111415511935301874298711542842880000000","297124266951557795491732759647936149084312007035052174151385088000","11820969246826954556547676599863670334721199951925900837836206749590000"],"tolerance_mode":"EXACT_Q_ZERO_TOLERANCE","is_rational_trap":false,"trap_perturbation_q":null}},"exact_q_ground_truth":{"verdict":"CERTIFIED_ZERO","verified_exact_zero":true,"gate_sound_for_all_n":true,"effective_min_multiplicity_M_min":0,"cauchy_root_bound":2,"first_nonzero_order":null,"max_abs_residual_q":"0","float_1e12_trap_would_accept":false,"witness_sha256":"1e85278cbe8e0f341fd8bf99dce03f73799d070f0aa5257fa29f760a8c99508e"}},{"jsonrpc":"2.0","id":"pf-kummer-k3-trap-10m15-06","method":"tools/call","params":{"name":"glove_symbolic_gradient","arguments":{"operator_id":"kummer_k3_clausen_3F2","operator_order":3,"operator_dt_q":[{"deriv_order":0,"poly_t_q":{"0":"-1/8"}},{"deriv_order":1,"poly_t_q":{"0":"1","1":"-13/4"}},{"deriv_order":2,"poly_t_q":{"1":"3","2":"-9/2"}},{"deriv_order":3,"poly_t_q":{"2":"1","3":"-1"}}],"indicial_poly_q":{"3":"1"},"multiplicity_bound_M":24,"series_coefficients_q":["1","125000000000001/1000000000000000","27/512","125/4096","42875/2097152","250047/16777216","12326391/1073741824","78953589/8589934592","266468362875/35184372088832","1795828623875/281474976710656","98540708249269/18014398509481984","685638992559339/144115188075855872","308969245276647319/73786976294838206464","2197380271937921875/590295810358705651712","126096314555551359375/37778931862957161709568","911218671317138401125/302231454903657293676544","27146115437208870107914875/9903520314283042199192993792","198565021466919431115028875/79228162514264337593543950336","11678292586274582454124640625/5070602400912917605986812821504","86242973374043800123746234375/40564819207303340847894502572032","40926775500599233436324023015125/20769187434139310514121985316880384","304579882763934755173835221922625/166153499473114484112975882535043072","18194014078822059038021124710294625/10633823966279326983230456482242756608","136264447516451066806910083769671875/85070591730234615865843651857942052864","523977175351870337373845393600690484375/348449143727040986586495598010130648530944"],"tolerance_mode":"EXACT_Q_ZERO_TOLERANCE","is_rational_trap":true,"trap_perturbation_q":"1/1000000000000000"}},"exact_q_ground_truth":{"verdict":"REJECTED_NONZERO_EXACT_Q","verified_exact_zero":false,"gate_sound_for_all_n":true,"effective_min_multiplicity_M_min":0,"cauchy_root_bound":2,"first_nonzero_order":1,"max_abs_residual_q":"27/8000000000000000","float_1e12_trap_would_accept":true,"witness_sha256":"a5ce66df2988ec21027f15dd5b4f619b42bea92cc0eb73f02e0139796856542e"}}],"bundle_sha256":"81e35d906a28ecf0119fab4749498bd5f38c6f3933a8f299a1dbcdcb214050c4"}
 </script>
 
 <script>
@@ -653,7 +671,7 @@ footer a:hover { text-decoration: underline; }
   }
 
   // =========================================================================
-  // TAB 1: ARTIN-GREENBERG QUANTIFIER RACE
+  // TAB 1: ARTIN-GREENBERG QUANTIFIER RACE (TRUE LOG-LOG PLOT)
   // =========================================================================
   const agState = {
     regime: "fixed",
@@ -663,20 +681,34 @@ footer a:hover { text-decoration: underline; }
     beta: 0.20
   };
 
-  function agComplexity(lnN) {
+  function agLog10MPlus1(lnN) {
     const r = agState.regime;
     const m0 = agState.m0;
     const b = agState.beta;
-    if (r === "fixed") return m0;
-    if (r === "log_sub") return m0 * Math.pow(Math.max(lnN, 0.01), b);
-    if (r === "log_crit") return m0 * Math.pow(Math.max(lnN, 0.01), 1 / agState.d);
-    // Polynomial in n: m(n) = m0 + 0.12 * exp(b * lnN), capped visually
-    return m0 + 0.12 * Math.exp(Math.min(b * lnN, 10));
+    if (r === "fixed") return Math.log10(m0 + 1);
+    if (r === "log_sub") return Math.log10(m0 * Math.pow(Math.max(lnN, 1e-6), b) + 1);
+    if (r === "log_crit") return Math.log10(m0 * Math.pow(Math.max(lnN, 1e-6), 1 / agState.d) + 1);
+    // Polynomial escape in n: m(n) = m0 + alpha * n^p = m0 + m0 * exp(p * lnN)
+    // Evaluated in log10 space without floating-point overflow for arbitrarily large lnN.
+    const log10Poly = Math.log10(Math.max(m0, 1e-6)) + (b * lnN) / Math.LN10;
+    if (log10Poly > 12) return log10Poly;
+    return Math.log10(m0 + 1 + Math.pow(10, log10Poly));
   }
 
-  function agBoundaryM(lnN) {
-    // ln(n) = C * (m + 1)^d  =>  m_crit(lnN) = (lnN / C)^(1/d) - 1
-    return Math.pow(Math.max(lnN, 0) / agState.C, 1 / agState.d) - 1;
+  function agBoundaryLog10MPlus1(lnN) {
+    // ln(n) = C * (m + 1)^d  <=>  log10(m + 1) = (log10(ln n) - log10(C)) / d
+    return (Math.log10(Math.max(lnN, 1e-9)) - Math.log10(agState.C)) / agState.d;
+  }
+
+  function formatFromLog10(log10Val) {
+    if (!Number.isFinite(log10Val)) return "∞";
+    if (log10Val < 4) {
+      const v = Math.max(0, Math.pow(10, log10Val) - 1);
+      return v.toFixed(3);
+    }
+    const exp = Math.floor(log10Val);
+    const mant = Math.pow(10, log10Val - exp);
+    return mant.toFixed(2) + "×10^" + exp;
   }
 
   function drawArtin() {
@@ -684,7 +716,7 @@ footer a:hover { text-decoration: underline; }
     const ctx = canvas.getContext("2d");
     const W = canvas.width;
     const H = canvas.height;
-    const pad = { l: 68, r: 28, t: 28, b: 54 };
+    const pad = { l: 74, r: 28, t: 28, b: 54 };
     const pw = W - pad.l - pad.r;
     const ph = H - pad.t - pad.b;
 
@@ -692,45 +724,47 @@ footer a:hover { text-decoration: underline; }
     ctx.fillStyle = "#090d14";
     ctx.fillRect(0, 0, W, H);
 
-    // X axis: log10(ln n) from 0 (ln n = 1) to 6 (ln n = 10^6)
-    // Y axis: m from 0 to yMax
+    // True log-log coordinates:
+    // X axis: log10(ln n) in [0, 6]
+    // Y axis: log10(m + 1) in [0, yLogMax]
     const logLnMin = 0;
     const logLnMax = 6;
-    const mAtMax = agBoundaryM(Math.pow(10, logLnMax));
-    const yMax = Math.max(14, Math.ceil(Math.max(mAtMax * 1.15, agState.m0 * 2.2)));
+    const boundAtMax = agBoundaryLog10MPlus1(Math.pow(10, logLnMax));
+    const yLogMax = Math.max(2, Math.min(7, Math.ceil(Math.max(boundAtMax + 0.6, Math.log10(agState.m0 + 1) + 1.0))));
 
     function xMap(logLn) { return pad.l + ((logLn - logLnMin) / (logLnMax - logLnMin)) * pw; }
-    function yMap(m) { return pad.t + ph - (Math.min(Math.max(m, 0), yMax) / yMax) * ph; }
+    function yMapLog(logM1) {
+      const clamped = Math.min(Math.max(logM1, 0), yLogMax);
+      return pad.t + ph - (clamped / yLogMax) * ph;
+    }
 
-    // Shade Algebraization Lock-In zone (below boundary curve m < (lnN/C)^(1/d) - 1)
+    // Shade Algebraization Lock-In zone (below straight boundary line)
     ctx.beginPath();
-    ctx.moveTo(xMap(logLnMin), yMap(0));
+    ctx.moveTo(xMap(logLnMin), yMapLog(0));
     for (let i = 0; i <= 240; i++) {
       const lx = logLnMin + (i / 240) * (logLnMax - logLnMin);
-      const lnN = Math.pow(10, lx);
-      const mb = Math.max(0, agBoundaryM(lnN));
-      ctx.lineTo(xMap(lx), yMap(mb));
+      const lb = Math.max(0, agBoundaryLog10MPlus1(Math.pow(10, lx)));
+      ctx.lineTo(xMap(lx), yMapLog(lb));
     }
-    ctx.lineTo(xMap(logLnMax), yMap(0));
+    ctx.lineTo(xMap(logLnMax), yMapLog(0));
     ctx.closePath();
     ctx.fillStyle = "rgba(52, 211, 153, 0.13)";
     ctx.fill();
 
-    // Shade Escape zone (above boundary curve)
+    // Shade Degree Escape zone (above boundary line)
     ctx.beginPath();
-    ctx.moveTo(xMap(logLnMin), yMap(yMax));
+    ctx.moveTo(xMap(logLnMin), yMapLog(yLogMax));
     for (let i = 0; i <= 240; i++) {
       const lx = logLnMin + (i / 240) * (logLnMax - logLnMin);
-      const lnN = Math.pow(10, lx);
-      const mb = Math.max(0, agBoundaryM(lnN));
-      ctx.lineTo(xMap(lx), yMap(mb));
+      const lb = Math.max(0, agBoundaryLog10MPlus1(Math.pow(10, lx)));
+      ctx.lineTo(xMap(lx), yMapLog(lb));
     }
-    ctx.lineTo(xMap(logLnMax), yMap(yMax));
+    ctx.lineTo(xMap(logLnMax), yMapLog(yLogMax));
     ctx.closePath();
-    ctx.fillStyle = "rgba(248, 113, 113, 0.08)";
+    ctx.fillStyle = "rgba(248, 113, 113, 0.09)";
     ctx.fill();
 
-    // Gridlines
+    // Gridlines (clean powers of 10 on BOTH axes — zero label collision!)
     ctx.strokeStyle = "#1e293b";
     ctx.lineWidth = 1;
     ctx.font = "11px monospace";
@@ -744,64 +778,77 @@ footer a:hover { text-decoration: underline; }
       ctx.textAlign = "center";
       ctx.fillText("10^" + lx, gx, H - pad.b + 18);
     }
-    const ySteps = 6;
-    for (let k = 0; k <= ySteps; k++) {
-      const mv = (yMax * k) / ySteps;
-      const gy = yMap(mv);
+    for (let ly = 0; ly <= yLogMax; ly++) {
+      const gy = yMapLog(ly);
       ctx.beginPath();
       ctx.moveTo(pad.l, gy);
       ctx.lineTo(pad.l + pw, gy);
       ctx.stroke();
       ctx.textAlign = "right";
-      ctx.fillText(mv.toFixed(1), pad.l - 8, gy + 4);
+      ctx.fillText("10^" + ly, pad.l - 8, gy + 4);
     }
 
     // Axes labels
     ctx.fillStyle = "#cbd5e1";
     ctx.font = "12px system-ui, sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText("Formal-Lift Log Order  ln(n)  [log10 scale]", pad.l + pw / 2, H - 12);
+    ctx.fillText("Formal-Lift Log Order  ln(n)  [log₁₀ scale]", pad.l + pw / 2, H - 12);
     ctx.save();
     ctx.translate(18, pad.t + ph / 2);
     ctx.rotate(-Math.PI / 2);
-    ctx.fillText("Ansatz Complexity  m(n)", 0, 0);
+    ctx.fillText("Ansatz Complexity  m(n) + 1  [log₁₀ scale]", 0, 0);
     ctx.restore();
 
-    // Draw Artin-Greenberg boundary curve
+    // Draw Artin-Greenberg boundary line (exact line of slope 1/d in log-log space)
     ctx.strokeStyle = "#34d399";
     ctx.lineWidth = 2.6;
     ctx.beginPath();
     for (let i = 0; i <= 260; i++) {
       const lx = logLnMin + (i / 260) * (logLnMax - logLnMin);
-      const lnN = Math.pow(10, lx);
-      const mb = Math.max(0, agBoundaryM(lnN));
-      if (i === 0) ctx.moveTo(xMap(lx), yMap(mb));
-      else ctx.lineTo(xMap(lx), yMap(mb));
+      const lb = Math.max(0, agBoundaryLog10MPlus1(Math.pow(10, lx)));
+      if (i === 0) ctx.moveTo(xMap(lx), yMapLog(lb));
+      else ctx.lineTo(xMap(lx), yMapLog(lb));
     }
     ctx.stroke();
 
-    // Draw complexity trajectory m(n) and detect first crossing into Lock-In zone
+    // Determine asymptotic lock-in vs escape BEFORE plotting crossover marker
+    const r = agState.regime;
+    let asympLocks = false;
+    if (r === "fixed" || (r === "log_sub" && agState.beta < 1 / agState.d - 1e-9)) {
+      asympLocks = true;
+    } else if (r === "log_crit" || (r === "log_sub" && Math.abs(agState.beta - 1 / agState.d) <= 1e-9)) {
+      asympLocks = agState.m0 * Math.pow(agState.C, 1 / agState.d) < 1;
+    }
+
+    // Draw complexity trajectory log10(m(n) + 1)
     let crossPoint = null;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(pad.l, pad.t, pw, ph);
+    ctx.clip();
     ctx.strokeStyle = "#38bdf8";
     ctx.lineWidth = 2.6;
     ctx.beginPath();
-    for (let i = 0; i <= 260; i++) {
-      const lx = logLnMin + (i / 260) * (logLnMax - logLnMin);
+    let started = false;
+    for (let i = 0; i <= 320; i++) {
+      const lx = logLnMin + (i / 320) * (logLnMax - logLnMin);
       const lnN = Math.pow(10, lx);
-      const mv = agComplexity(lnN);
-      const mb = agBoundaryM(lnN);
-      if (crossPoint === null && mb >= mv) {
-        crossPoint = { lx: lx, lnN: lnN, m: mv };
+      const lm = agLog10MPlus1(lnN);
+      const lb = agBoundaryLog10MPlus1(lnN);
+      if (asympLocks && crossPoint === null && lb >= lm) {
+        crossPoint = { lx: lx, lnN: lnN, logM1: lm };
       }
-      if (i === 0) ctx.moveTo(xMap(lx), yMap(mv));
-      else ctx.lineTo(xMap(lx), yMap(mv));
+      const py = pad.t + ph - (lm / yLogMax) * ph;
+      if (!started) { ctx.moveTo(xMap(lx), py); started = true; }
+      else ctx.lineTo(xMap(lx), py);
     }
     ctx.stroke();
+    ctx.restore();
 
-    // Highlight crossover marker
-    if (crossPoint && crossPoint.m <= yMax) {
+    // Highlight crossover marker ONLY for genuine asymptotic lock-in
+    if (crossPoint && crossPoint.logM1 <= yLogMax) {
       const cx = xMap(crossPoint.lx);
-      const cy = yMap(crossPoint.m);
+      const cy = yMapLog(crossPoint.logM1);
       ctx.fillStyle = "#fbbf24";
       ctx.beginPath();
       ctx.arc(cx, cy, 6, 0, Math.PI * 2);
@@ -811,8 +858,8 @@ footer a:hover { text-decoration: underline; }
       ctx.stroke();
       ctx.fillStyle = "#fbbf24";
       ctx.font = "11px monospace";
-      ctx.textAlign = cx > W - 180 ? "right" : "left";
-      ctx.fillText("Lock-in: ln(n*) ≈ " + crossPoint.lnN.toExponential(2), cx + (cx > W - 180 ? -10 : 10), cy - 10);
+      ctx.textAlign = cx > W - 190 ? "right" : "left";
+      ctx.fillText("Lock-in: ln(n*) ≈ " + crossPoint.lnN.toExponential(2), cx + (cx > W - 190 ? -10 : 10), Math.max(pad.t + 54, cy - 10));
     }
 
     // Legend
@@ -826,11 +873,10 @@ footer a:hover { text-decoration: underline; }
     // Update KPI readouts
     qs("ag-crit-exp").textContent = "1/" + agState.d + " (" + (1 / agState.d).toFixed(3) + ")";
     const lnThresh = agState.C * Math.pow(agState.m0 + 1, agState.d);
-    qs("ag-thresh-ln").textContent = lnThresh.toFixed(2);
+    qs("ag-thresh-ln").textContent = lnThresh >= 1e5 ? lnThresh.toExponential(2) : lnThresh.toFixed(2);
 
     const vBadge = qs("ag-verdict-badge");
     const vKpi = qs("ag-asymp-verdict");
-    const r = agState.regime;
     if (r === "fixed" || (r === "log_sub" && agState.beta < 1 / agState.d - 1e-9)) {
       vBadge.textContent = "ALGEBRAIZATION LOCK-IN";
       vBadge.className = "badge ok";
@@ -856,7 +902,7 @@ footer a:hover { text-decoration: underline; }
       vKpi.className = "k-val k-bad";
     }
 
-    canvas._meta = { pad: pad, pw: pw, ph: ph, logLnMin: logLnMin, logLnMax: logLnMax, yMax: yMax };
+    canvas._meta = { pad: pad, pw: pw, ph: ph, logLnMin: logLnMin, logLnMax: logLnMax, yLogMax: yLogMax, asympLocks: asympLocks };
   }
 
   function bindArtinControls() {
@@ -895,17 +941,17 @@ footer a:hover { text-decoration: underline; }
       }
       const lx = m.logLnMin + ((sx - m.pad.l) / m.pw) * (m.logLnMax - m.logLnMin);
       const lnN = Math.pow(10, lx);
-      const mv = agComplexity(lnN);
-      const mb = agBoundaryM(lnN);
-      const locked = mb >= mv;
+      const lm = agLog10MPlus1(lnN);
+      const lb = agBoundaryLog10MPlus1(lnN);
+      const locked = lb >= lm;
       tip.innerHTML =
         "ln(n) = " + lnN.toExponential(3) + "<br>" +
-        "m(n)  = " + mv.toFixed(3) + "<br>" +
-        "m_AG  = " + mb.toFixed(3) + "<br>" +
+        "m(n)  ≈ " + formatFromLog10(lm) + "<br>" +
+        "m_AG  ≈ " + formatFromLog10(Math.max(0, lb)) + "<br>" +
         "Zone: <strong style='color:" + (locked ? "#34d399" : "#f87171") + "'>" +
         (locked ? "LOCK-IN" : "ESCAPE") + "</strong>";
       tip.style.display = "block";
-      tip.style.left = Math.min(ev.clientX - rect.left + 14, rect.width - 200) + "px";
+      tip.style.left = Math.min(ev.clientX - rect.left + 14, rect.width - 210) + "px";
       tip.style.top = Math.max(ev.clientY - rect.top - 72, 8) + "px";
     });
     canvas.addEventListener("mouseleave", function () { tip.style.display = "none"; });
@@ -944,13 +990,59 @@ footer a:hover { text-decoration: underline; }
     qs("k22-top-kpis").innerHTML = html;
   }
 
+  function gcdBig(a, b) {
+    let x = a < 0n ? -a : a;
+    let y = b < 0n ? -b : b;
+    while (y !== 0n) { const t = x % y; x = y; y = t; }
+    return x === 0n ? 1n : x;
+  }
+
+  function fracBigStr(num, den) {
+    let n = BigInt(num);
+    let d = BigInt(den);
+    if (d < 0n) { n = -n; d = -d; }
+    const g = gcdBig(n, d);
+    n /= g; d /= g;
+    return d === 1n ? n.toString() : (n.toString() + "/" + d.toString());
+  }
+
+  function activeWNormMeta() {
+    if (k22State.wnormKey === "sqrt2") return { w2: 2n, val: Math.SQRT2, label: "√2", lin: null };
+    if (k22State.wnormKey === "2") return { w2: 4n, val: 2, label: "2", lin: 2n };
+    return { w2: 1n, val: 1, label: "1", lin: 1n };
+  }
+
+  function evalExactCone(aInt, rInt, wMeta) {
+    const aB = BigInt(aInt);
+    const rB = BigInt(rInt);
+    const a4 = aB * aB * aB * aB;
+    const rhs = rB * rB * wMeta.w2;
+    const margin4 = a4 - rhs;
+    const passes = margin4 >= 0n;
+    const eq = margin4 === 0n;
+    const linMargin = wMeta.lin !== null ? (aB * aB - rB * wMeta.lin).toString() : null;
+    return { passes: passes, eq: eq, margin4: margin4.toString(), linMargin: linMargin };
+  }
+
   function buildK22Points() {
     const c = CERTS.k22_curvature_window;
+    const wMeta = activeWNormMeta();
     const pts = [];
-    // Plot verified R2 witnesses using their minimum |c1| coordinate (the binding bottleneck factor!)
+    // Plot verified R2 witnesses using their minimum |c1| coordinate, evaluated EXACTLY at active |W|
     c.witnesses.forEach(function (w) {
       const vals = [Math.abs(w.a[0]), Math.abs(w.a[1]), Math.abs(w.b[0]), Math.abs(w.b[1])];
       const minAbs = Math.min.apply(null, vals);
+      const ev = evalExactCone(minAbs, w.r, wMeta);
+      const slopes = [
+        fracBigStr(w.a[0], w.r), fracBigStr(w.a[1], w.r),
+        fracBigStr(w.b[0], w.r), fracBigStr(w.b[1], w.r)
+      ];
+      const ratioMin = fracBigStr(minAbs * minAbs, w.r);
+      const statusText = !ev.passes
+        ? ("OUTSIDE CONE at |W|=" + wMeta.label + " (a⁴−r²|W|² = " + ev.margin4 + ")")
+        : (ev.eq
+          ? ("EXACT EQUALITY at |W|=" + wMeta.label + " (a⁴−r²|W|² = 0" + (w.label === "R2_SCALED_r16_borderline" ? "; ch₃·θ = 2 ≠ 0" : "") + ")")
+          : ("STRICT INTERIOR at |W|=" + wMeta.label + " (a⁴−r²|W|² = +" + ev.margin4 + ")"));
       pts.push({
         kind: "witness",
         label: w.label,
@@ -959,32 +1051,45 @@ footer a:hover { text-decoration: underline; }
         aPair: w.a,
         bPair: w.b,
         squares: w.squares,
+        slopes: slopes,
+        ratioMin: ratioMin,
+        ch3Theta: w.r === 16 ? fracBigStr(8 * minAbs * minAbs * minAbs, 256) : null,
         su44: w.su44_hyperplane_residual,
-        passes: w.all_pass_he_cone,
-        eq: w.any_hits_he_equality,
-        color: !w.all_pass_he_cone ? "#f87171" : (w.any_hits_he_equality ? "#fbbf24" : "#34d399"),
-        exactNote: w.label === "R2_SCALED_r16_borderline"
-          ? "b₀=4 ⇒ 4² = 16 = r (EXACT EQUALITY; centered ch₃·θ = 2 ≠ 0)"
-          : (!w.all_pass_he_cone
-            ? "min(c₁²) = " + Math.min.apply(null, w.squares) + " < " + w.r + " (OUTSIDE CONE)"
-            : "min(c₁²) = " + Math.min.apply(null, w.squares) + " > " + w.r + " (STRICT INTERIOR)")
+        passes: ev.passes,
+        eq: ev.eq,
+        color: !ev.passes ? "#f87171" : (ev.eq ? "#fbbf24" : "#34d399"),
+        exactNote: statusText
       });
     });
-    // Also plot SU(4,4) ray points at r=80 and r=16 for m=1..10
+    // Plot SU(4,4) ray points at BOTH r=80 and r=16 for m=1..10 (skip duplicates already covered by witness dots)
+    const witnessCoords = new Set(pts.map(function (p) { return p.a + ":" + p.r; }));
     c.su44_ray_m1_to_m10.forEach(function (ray) {
-      pts.push({
-        kind: "ray",
-        label: "SU(4,4) ray m=" + ray.m + " at r=80",
-        a: ray.m,
-        r: 80,
-        aPair: ray.a,
-        bPair: ray.b,
-        squares: [ray.a[0] * ray.a[0], ray.a[1] * ray.a[1], ray.b[0] * ray.b[0], ray.b[1] * ray.b[1]],
-        su44: 0,
-        passes: ray.r80_passes,
-        eq: false,
-        color: ray.r80_passes ? "#38bdf8" : "#64748b",
-        exactNote: "Exact margin a² - r = " + ray.r80_margin + " (a=" + ray.a.join(",") + ", b=" + ray.b.join(",") + ")"
+      [80, 16].forEach(function (rVal) {
+        if (witnessCoords.has(ray.m + ":" + rVal)) return;
+        const ev = evalExactCone(ray.m, rVal, wMeta);
+        const slopes = [
+          fracBigStr(ray.a[0], rVal), fracBigStr(ray.a[1], rVal),
+          fracBigStr(ray.b[0], rVal), fracBigStr(ray.b[1], rVal)
+        ];
+        const ratioMin = rVal === 80 ? ray.r80_min_curvature_ratio : ray.r16_min_curvature_ratio;
+        pts.push({
+          kind: "ray",
+          label: "SU(4,4) ray m=" + ray.m + " at r=" + rVal,
+          a: ray.m,
+          r: rVal,
+          aPair: ray.a,
+          bPair: ray.b,
+          squares: [ray.a[0] * ray.a[0], ray.a[1] * ray.a[1], ray.b[0] * ray.b[0], ray.b[1] * ray.b[1]],
+          slopes: slopes,
+          ratioMin: ratioMin || fracBigStr(ray.min_c1_sq, rVal),
+          ch3Theta: rVal === 16 ? ray.r16_centered_ch3_theta_at_b0 : null,
+          su44: 0,
+          passes: ev.passes,
+          eq: ev.eq,
+          color: ev.eq ? "#fbbf24" : (ev.passes ? "#38bdf8" : "#64748b"),
+          exactNote: (ev.passes ? "ADMISSIBLE" : "OUTSIDE CONE") + " at |W|=" + wMeta.label +
+            " (a⁴−r²|W|² = " + ev.margin4 + (ev.linMargin !== null ? ", a²−r|W| = " + ev.linMargin : "") + ")"
+        });
       });
     });
     return pts;
@@ -1108,9 +1213,17 @@ footer a:hover { text-decoration: underline; }
       if (pt.kind === "witness") {
         ctx.fillStyle = pt.color;
         ctx.font = "11px monospace";
-        ctx.textAlign = "left";
         const shortTag = pt.label.replace("R2_", "").replace("_probe", "");
-        ctx.fillText(shortTag + " (" + pt.a + "," + pt.r + ")", px + 10, py + (pt.r === 16 && pt.a === 5 ? 16 : -6));
+        if (pt.label === "R2_SCALED_r16_borderline") {
+          ctx.textAlign = "right";
+          ctx.fillText(shortTag + " (" + pt.a + "," + pt.r + ")", px - 10, py - 10);
+        } else if (pt.label === "R2_SCALED_r16_strict_interior_probe") {
+          ctx.textAlign = "left";
+          ctx.fillText(shortTag + " (" + pt.a + "," + pt.r + ")", px + 10, py + 18);
+        } else {
+          ctx.textAlign = "left";
+          ctx.fillText(shortTag + " (" + pt.a + "," + pt.r + ")", px + 10, py - 8);
+        }
       }
       screenPts.push({ px: px, py: py, rad: rad + 6, pt: pt });
     });
@@ -1125,11 +1238,14 @@ footer a:hover { text-decoration: underline; }
 
   function renderK22WitnessTable() {
     const c = CERTS.k22_curvature_window;
-    let html = "<thead><tr><th>Witness</th><th>r</th><th>(a₀,a₁) / (b₀,b₁)</th><th>ab+cd</th><th>Squares c₁²</th><th>HE Cone Status</th></tr></thead><tbody>";
+    const wMeta = activeWNormMeta();
+    let html = "<thead><tr><th>Witness</th><th>r</th><th>(a₀,a₁) / (b₀,b₁)</th><th>min(c₁²)/r</th><th>ab+cd</th><th>HE Cone (|W|=" + wMeta.label + ")</th></tr></thead><tbody>";
     c.witnesses.forEach(function (w) {
-      const st = !w.all_pass_he_cone ? "<span class='k-bad'>OUTSIDE_CONE</span>" :
-        (w.any_hits_he_equality ? "<span class='k-warn'>BORDERLINE (ch₃·θ=2)</span>" : "<span class='k-ok'>STRICT_INTERIOR</span>");
-      html += "<tr><td>" + w.label + "</td><td>" + w.r + "</td><td>(" + w.a.join(",") + ") / (" + w.b.join(",") + ")</td><td>" + w.su44_hyperplane_residual + "</td><td>[" + w.squares.join(", ") + "]</td><td>" + st + "</td></tr>";
+      const minAbs = Math.min(Math.abs(w.a[0]), Math.abs(w.a[1]), Math.abs(w.b[0]), Math.abs(w.b[1]));
+      const ev = evalExactCone(minAbs, w.r, wMeta);
+      const st = !ev.passes ? "<span class='k-bad'>OUTSIDE_CONE</span>" :
+        (ev.eq ? "<span class='k-warn'>BORDERLINE" + (w.label === "R2_SCALED_r16_borderline" ? " (ch₃·θ=2)" : "") + "</span>" : "<span class='k-ok'>STRICT_INTERIOR</span>");
+      html += "<tr><td>" + w.label + "</td><td>" + w.r + "</td><td>(" + w.a.join(",") + ") / (" + w.b.join(",") + ")</td><td>" + fracBigStr(minAbs * minAbs, w.r) + "</td><td>" + w.su44_hyperplane_residual + "</td><td>" + st + "</td></tr>";
     });
     html += "</tbody>";
     qs("k22-witness-table").innerHTML = html;
@@ -1167,16 +1283,22 @@ footer a:hover { text-decoration: underline; }
       1: [335, 55],
       3: [335, 170]
     };
+    const vOk = {
+      0: res.cuts[0].supply >= res.cuts[0].demand,
+      1: res.cuts[1].supply >= res.cuts[1].demand,
+      2: res.cuts[2].supply >= res.cuts[2].demand,
+      3: res.cuts[3].supply >= res.cuts[3].demand
+    };
     const cut1Ok = res.cuts[4].supply >= res.cuts[4].demand;
     const cut2Ok = res.cuts[5].supply >= res.cuts[5].demand;
 
     let svg = "";
-    // Draw edges
+    // Draw edges (red if ANY cut containing this edge fails: either endpoint vertex cut OR adjacent cut)
     const edgeMeta = [
-      { k: "0-1", u: 0, v: 1, cutOk: cut2Ok, ly: 43, lx: 210 },
-      { k: "2-3", u: 2, v: 3, cutOk: cut2Ok, ly: 189, lx: 210 },
-      { k: "0-3", u: 0, v: 3, cutOk: cut1Ok, ly: 92, lx: 155 },
-      { k: "2-1", u: 2, v: 1, cutOk: cut1Ok, ly: 142, lx: 155 }
+      { k: "0-1", u: 0, v: 1, cutOk: cut2Ok && vOk[0] && vOk[1], ly: 43, lx: 210 },
+      { k: "2-3", u: 2, v: 3, cutOk: cut2Ok && vOk[2] && vOk[3], ly: 189, lx: 210 },
+      { k: "0-3", u: 0, v: 3, cutOk: cut1Ok && vOk[0] && vOk[3], ly: 92, lx: 155 },
+      { k: "2-1", u: 2, v: 1, cutOk: cut1Ok && vOk[2] && vOk[1], ly: 142, lx: 155 }
     ];
     edgeMeta.forEach(function (em) {
       const p1 = pos[em.u], p2 = pos[em.v];
@@ -1188,12 +1310,12 @@ footer a:hover { text-decoration: underline; }
       svg += "<text x='" + em.lx + "' y='" + (em.ly + 1) + "' text-anchor='middle' fill='#e5edf8' font-family='monospace' font-size='11'>(" + pq[0] + "," + pq[1] + ")=" + prod + "</text>";
     });
 
-    // Draw vertices
+    // Draw vertices (highlight vertex circle red if its vertex cut v_i fails)
     [
-      { id: 0, label: "C₀ (even)", sub: "rk 2d=" + (2 * res.d), col: "#34d399" },
-      { id: 2, label: "C₂ (even)", sub: "rk 2d=" + (2 * res.d), col: "#34d399" },
-      { id: 1, label: "C₁ (odd)", sub: "rk 2d=" + (2 * res.d), col: "#a78bfa" },
-      { id: 3, label: "C₃ (odd)", sub: "rk 2d=" + (2 * res.d), col: "#a78bfa" }
+      { id: 0, label: "C₀ (even)", sub: "rk 2d=" + (2 * res.d), col: vOk[0] ? "#34d399" : "#f87171" },
+      { id: 2, label: "C₂ (even)", sub: "rk 2d=" + (2 * res.d), col: vOk[2] ? "#34d399" : "#f87171" },
+      { id: 1, label: "C₁ (odd)", sub: "rk 2d=" + (2 * res.d), col: vOk[1] ? "#a78bfa" : "#f87171" },
+      { id: 3, label: "C₃ (odd)", sub: "rk 2d=" + (2 * res.d), col: vOk[3] ? "#a78bfa" : "#f87171" }
     ].forEach(function (v) {
       const xy = pos[v.id];
       svg += "<circle cx='" + xy[0] + "' cy='" + xy[1] + "' r='24' fill='#162033' stroke='" + v.col + "' stroke-width='2.4'/>";
@@ -1251,7 +1373,9 @@ footer a:hover { text-decoration: underline; }
       btn.addEventListener("click", function () {
         k22State.wnormKey = btn.getAttribute("data-wnorm");
         document.querySelectorAll("[data-wnorm]").forEach(function (b) { b.classList.toggle("active-preset", b === btn); });
+        qs("k22-tooltip").style.display = "none";
         drawK22Canvas();
+        renderK22WitnessTable();
       });
     });
 
@@ -1303,12 +1427,13 @@ footer a:hover { text-decoration: underline; }
       tip.innerHTML =
         "<strong>" + best.label + "</strong><br>" +
         "r = " + best.r + ", a = (" + best.aPair.join(", ") + "), b = (" + best.bPair.join(", ") + ")<br>" +
-        "ab + cd = " + best.su44 + " (exact)<br>" +
-        "c₁² = [" + best.squares.join(", ") + "]<br>" +
+        "Exact slopes c₁/r = [" + best.slopes.join(", ") + "]<br>" +
+        "Exact min(c₁²)/r = " + best.ratioMin + " &bull; ab+cd = " + best.su44 + "<br>" +
+        (best.ch3Theta !== null ? ("Exact centered ch₃·θ = " + best.ch3Theta + "<br>") : "") +
         best.exactNote;
       tip.style.display = "block";
-      tip.style.left = Math.min(ev.clientX - rect.left + 14, rect.width - 280) + "px";
-      tip.style.top = Math.max(ev.clientY - rect.top - 96, 8) + "px";
+      tip.style.left = Math.min(ev.clientX - rect.left + 14, rect.width - 310) + "px";
+      tip.style.top = Math.max(ev.clientY - rect.top - 118, 8) + "px";
     });
     canvas.addEventListener("mouseleave", function () { tip.style.display = "none"; });
   }
@@ -1375,18 +1500,31 @@ footer a:hover { text-decoration: underline; }
       badge.className = "badge bad";
     }
 
+    const zeroSeriesFail = Boolean(g.require_zero_series && g.zero_series_ok === false);
+    const maxResVal = trap
+      ? ("0 vs " + trap.max_abs_residual_q)
+      : (zeroSeriesFail
+        ? ("c_" + g.first_nonzero_series_order + " = " + g.max_abs_series_coeff_q + " ≠ 0 (Res=0)")
+        : g.max_abs_residual_q);
+    const floatGateText = trap
+      ? (trap.float_1e12_trap_would_accept ? "FALSELY ACCEPTS TRAP!" : "Rejects")
+      : (!g.gate_sound_for_all_n
+        ? "Bound M < M_min"
+        : (zeroSeriesFail
+          ? (g.float_1e12_trap_would_accept ? "FALSELY ACCEPTS!" : "Rejects (|c| ≥ 10⁻¹²)")
+          : "Not Trusted"));
     const kpis = [
       { l: "Operator Order", v: String(g.operator_order), cls: "k-accent" },
       { l: "Sharp Threshold M_min", v: String(g.effective_min_multiplicity_M_min) + " (Cauchy < " + g.cauchy_root_bound + ")", cls: "k-accent" },
       { l: "Bound M Sound?", v: g.gate_sound_for_all_n ? "YES (All n > M)" : "NO (INSUFFICIENT)", cls: g.gate_sound_for_all_n ? "k-ok" : "k-bad" },
-      { l: "Exact-ℚ Max |Res|", v: trap ? ("0 vs " + trap.max_abs_residual_q) : g.max_abs_residual_q, cls: trap ? "k-warn" : (g.verified_exact_zero ? "k-ok" : "k-bad") },
-      { l: "10⁻¹² Float Gate", v: trap ? (trap.float_1e12_trap_would_accept ? "FALSELY ACCEPTS TRAP!" : "Rejects") : "Not Trusted", cls: trap ? "k-bad" : "k-accent" }
+      { l: zeroSeriesFail ? "Exact-ℚ Series Check" : "Exact-ℚ Max |Res|", v: maxResVal, cls: trap ? "k-warn" : (g.verified_exact_zero ? "k-ok" : "k-bad") },
+      { l: "10⁻¹² Float Gate", v: floatGateText, cls: (trap && trap.float_1e12_trap_would_accept) ? "k-bad" : (zeroSeriesFail ? "k-warn" : "k-accent") }
     ];
     qs("pf-top-kpis").innerHTML = kpis.map(function (k) {
       return "<div class='kpi'><div class='k-label'>" + k.l + "</div><div class='k-val " + k.cls + "'>" + k.v + "</div></div>";
     }).join("");
 
-    // Draw step residual bar chart
+    // Draw step residual (or zero-series coefficient) bar chart
     const canvas = qs("pf-canvas");
     const ctx = canvas.getContext("2d");
     const W = canvas.width, H = canvas.height;
@@ -1400,21 +1538,14 @@ footer a:hover { text-decoration: underline; }
     const minLog = -18, maxLog = 0;
     function yLog(val) { return pad.t + ph - ((Math.max(minLog, Math.min(maxLog, val)) - minLog) / (maxLog - minLog)) * ph; }
 
-    // Float 10^-12 blind-spot band
+    // Float 10^-12 blind-spot shaded band (behind bars)
     const y12 = yLog(-12);
     ctx.fillStyle = "rgba(251, 191, 36, 0.12)";
     ctx.fillRect(pad.l, y12, pw, pad.t + ph - y12);
-    ctx.strokeStyle = "#fbbf24";
-    ctx.setLineDash([4, 4]);
-    ctx.beginPath(); ctx.moveTo(pad.l, y12); ctx.lineTo(pad.l + pw, y12); ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.fillStyle = "#fbbf24";
-    ctx.font = "11px monospace";
-    ctx.textAlign = "right";
-    ctx.fillText("Float 10^-12 tolerance blind spot (below line = FALSE ACCEPT)", pad.l + pw - 6, y12 - 5);
 
     // Y ticks
     ctx.fillStyle = "#8fa3bf";
+    ctx.font = "11px monospace";
     [-16, -12, -8, -4, 0].forEach(function (lg) {
       const yy = yLog(lg);
       ctx.textAlign = "right";
@@ -1430,7 +1561,8 @@ footer a:hover { text-decoration: underline; }
         ctx.fillStyle = "rgba(56, 189, 248, 0.18)";
         ctx.fillRect(bx - 3, pad.t, barW + 6, ph);
       }
-      const lg = approxAbsLog10(row.residual_q);
+      const valText = zeroSeriesFail ? row.c_n_q : row.residual_q;
+      const lg = approxAbsLog10(valText);
       if (lg === null) {
         ctx.fillStyle = "#34d399";
         ctx.fillRect(bx, pad.t + ph - 4, barW, 4);
@@ -1446,22 +1578,39 @@ footer a:hover { text-decoration: underline; }
       }
     });
 
-    // Step table
-    let html = "<thead><tr><th>n</th><th>I_L(n)</th><th>Exact c_n (ℚ)</th><th>Certified Residual</th>";
-    if (trap) html += "<th>" + pair.contrastLabel + " Residual</th>";
+    // Draw dashed 10^-12 line and label ON TOP of bars with dark pill background for 100% legibility
+    ctx.strokeStyle = "#fbbf24";
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(pad.l, y12); ctx.lineTo(pad.l + pw, y12); ctx.stroke();
+    ctx.setLineDash([]);
+    const threshLabel = zeroSeriesFail
+      ? "Plotting |c_n| (zero-series gate catches nonzero c_" + g.first_nonzero_series_order + ")"
+      : "Float 10^-12 tolerance blind spot (below line = FALSE ACCEPT)";
+    ctx.font = "11px monospace";
+    const lblW = ctx.measureText(threshLabel).width + 12;
+    ctx.fillStyle = "rgba(9, 13, 20, 0.88)";
+    ctx.fillRect(pad.l + pw - lblW - 2, y12 - 19, lblW, 16);
+    ctx.fillStyle = "#fbbf24";
+    ctx.textAlign = "right";
+    ctx.fillText(threshLabel, pad.l + pw - 8, y12 - 7);
+
+    // Step table (wrap long c_n rationals so Certified + Trap Residual columns are ALWAYS visible!)
+    let html = "<thead><tr><th>n</th><th>I_L(n)</th><th>Exact c_n (ℚ)</th><th>Certified Res</th>";
+    if (trap) html += "<th>" + pair.contrastLabel + " Res</th>";
     html += "</tr></thead><tbody>";
 
     g.step_trace.forEach(function (row, idx) {
       const trRow = trap ? trap.step_trace[idx] : null;
-      const isBad = (!row.is_exact_zero) || (trRow && !trRow.is_exact_zero);
+      const cnBad = Boolean(g.require_zero_series && row.c_n_q !== "0");
+      const isBad = (!row.is_exact_zero) || cnBad || (trRow && !trRow.is_exact_zero);
       const cls = idx === stepN ? "hl-row" : (isBad ? "bad-row" : "");
       html += "<tr class='" + cls + "' data-step='" + idx + "' style='cursor:pointer;'>" +
         "<td>" + row.n + "</td>" +
         "<td>" + row.indicial_n_q + "</td>" +
-        "<td>" + row.c_n_q + "</td>" +
-        "<td class='" + (row.is_exact_zero ? "k-ok" : "k-bad") + "'>" + row.residual_q + "</td>";
+        "<td class='pf-cn-cell" + (cnBad ? " k-bad" : "") + "'>" + row.c_n_q + "</td>" +
+        "<td class='pf-res-cell " + (row.is_exact_zero ? "k-ok" : "k-bad") + "'>" + row.residual_q + "</td>";
       if (trRow) {
-        html += "<td class='" + (trRow.is_exact_zero ? "k-ok" : "k-bad") + "'>" + trRow.residual_q + "</td>";
+        html += "<td class='pf-res-cell " + (trRow.is_exact_zero ? "k-ok" : "k-bad") + "'>" + trRow.residual_q + "</td>";
       }
       html += "</tr>";
     });
