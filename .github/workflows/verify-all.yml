@@ -35,11 +35,22 @@ jobs:
           python -B tasks/03-w8-exact-qi/papers/hodge-conjecture/split-weil-eightfold-smoothing/verify_higher_dim_obstructions.py
           python -B -m unittest discover -s tasks/03-w8-exact-qi/tests -p "test_*.py" -v
 
-      - name: Verify Task 06 (W8 K2,2 Curvature Window & Picard-Fuchs Exact-Q Gate)
+      - name: Verify Task 06 (W8 K2,2 Curvature Window, 77d5486a/b554509e Wall & Picard-Fuchs Exact-Q Gate)
         run: |
           python -B tasks/06-w8-k22-and-picard-fuchs/verify_k22_curvature_window.py
           python -B tasks/06-w8-k22-and-picard-fuchs/verify_picard_fuchs_finite_gate.py
           python -B -m unittest discover -s tasks/06-w8-k22-and-picard-fuchs/tests -p "test_*.py" -v
 
-      - name: Verify Non-Lean Receipts, Patch Hygiene (01/02/04a/04b/05) & Visualizer Integrity
+      - name: Verify Task 07 (Prime-Factor Fourier Sweep & Shioda Cyclotomic Exact-Q Suite)
+        run: |
+          python -B tasks/07-prime-fourier-galois-projector/hodge_prime_fourier_residual.py --self-test
+          python -B tasks/07-prime-fourier-galois-projector/verify_shioda_prime_symmetry.py --summary-only
+          python -B -m unittest discover -s tasks/07-prime-fourier-galois-projector/tests -p "test_*.py" -v
+
+      - name: Verify Task 08 (Degree-d Gorenstein Delta_d Descent & GL2(Z) LLL Exact-Q/Z Suite)
+        run: |
+          python -B tasks/08-gorenstein-liaison-delta-d-descent/hodge_orbit_delta_d_lll_descent.py
+          python -B -m unittest discover -s tasks/08-gorenstein-liaison-delta-d-descent/tests -p "test_*.py" -v
+
+      - name: Verify Non-Lean Receipts (01..08), Patch Hygiene & 5-Tab Visualizer Integrity
         run: python -B -m unittest discover -s tests -p "test_*.py" -v

@@ -3,15 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hodge for Programmers — Verified Proof Engineering &amp; Exact-Q Visualizers</title>
+<title>Hodge for Programmers — Verified Proof Engineering &amp; 5-Tab Exact-Q Visualizers</title>
 <style>
 :root {
   --bg: #0b0f17;
   --panel: #111827;
+  --panel-alt: #162033;
   --border: #24324a;
   --text: #e5edf8;
   --muted: #8fa3bf;
   --accent: #38bdf8;
+  --accent-2: #a78bfa;
   --green: #34d399;
   --amber: #fbbf24;
   --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -26,30 +28,30 @@ body {
   line-height: 1.55;
 }
 .wrap {
-  max-width: 980px;
+  max-width: 1100px;
   margin: 0 auto;
-  padding: 40px 24px 64px;
+  padding: 36px 24px 64px;
 }
 .hero {
   background: linear-gradient(135deg, #0d1424 0%, #111c33 65%, #161d36 100%);
   border: 1px solid var(--border);
   border-radius: 14px;
   padding: 28px 30px;
-  margin-bottom: 24px;
+  margin-bottom: 22px;
 }
-.hero h1 { margin: 0 0 10px; font-size: 1.8rem; }
+.hero h1 { margin: 0 0 10px; font-size: 1.85rem; }
 .hero p { margin: 0 0 18px; color: var(--muted); }
-.cta-row { display: flex; flex-wrap: wrap; gap: 12px; }
+.cta-row { display: flex; flex-wrap: wrap; gap: 10px; }
 a.cta {
   display: inline-block;
   text-decoration: none;
-  padding: 10px 18px;
+  padding: 10px 16px;
   border-radius: 8px;
   font-weight: 600;
-  font-size: 0.92rem;
+  font-size: 0.9rem;
   border: 1px solid var(--border);
   color: var(--text);
-  background: #162033;
+  background: var(--panel-alt);
 }
 a.cta.primary {
   background: rgba(56, 189, 248, 0.16);
@@ -66,29 +68,85 @@ a.cta:hover { border-color: var(--accent); }
   color: #fde68a;
   margin-bottom: 24px;
 }
+h2.sec-title {
+  margin: 26px 0 12px;
+  font-size: 1.12rem;
+  color: var(--text);
+  letter-spacing: -0.01em;
+}
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 14px;
 }
 .card {
   background: var(--panel);
   border: 1px solid var(--border);
   border-radius: 10px;
-  padding: 18px;
+  padding: 17px 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
 }
-.card h2 { margin: 0 0 8px; font-size: 1.02rem; color: var(--accent); }
-.card p { margin: 0; font-size: 0.88rem; color: var(--muted); }
+.card h3 { margin: 0 0 8px; font-size: 1rem; color: var(--accent); }
+.card p { margin: 0; font-size: 0.86rem; color: var(--muted); }
+.card-foot {
+  margin-top: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
 .tag {
   display: inline-block;
-  margin-top: 10px;
   font-family: var(--mono);
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   padding: 3px 8px;
   border-radius: 999px;
   background: rgba(52, 211, 153, 0.12);
   color: var(--green);
   border: 1px solid rgba(52, 211, 153, 0.35);
+}
+.tag.merged {
+  background: rgba(167, 139, 250, 0.14);
+  color: var(--accent-2);
+  border-color: rgba(167, 139, 250, 0.4);
+}
+a.open-link {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  color: var(--accent);
+  text-decoration: none;
+  font-weight: 600;
+}
+a.open-link:hover { text-decoration: underline; }
+table.pkg-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  font-size: 0.84rem;
+}
+table.pkg-table th, table.pkg-table td {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+table.pkg-table th {
+  background: var(--panel-alt);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.76rem;
+  text-transform: uppercase;
+}
+table.pkg-table code {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  color: #cfe4ff;
 }
 </style>
 </head>
@@ -97,12 +155,12 @@ a.cta:hover { border-color: var(--accent); }
   <div class="hero">
     <h1>Hodge for Programmers</h1>
     <p>
-      Exact-arithmetic verifiers, kernel-checked Lean 4 proof-engineering packages, and zero-CDN interactive
-      visualizers auditing <code>Witness-State-Theory</code> (R1), <code>formal-research</code> (R2), and
-      <code>open-math-agents</code> (OMA).
+      Exact-arithmetic verifiers, kernel-checked Lean 4 proof-engineering packages (<code>01</code>&ndash;<code>08</code>),
+      and a zero-CDN 5-tab interactive visualizer auditing <code>Witness-State-Theory</code> (R1),
+      <code>formal-research</code> (R2), and <code>open-math-agents</code> (OMA).
     </p>
     <div class="cta-row">
-      <a class="cta primary" href="./visualizers/">Open Interactive Visualizers &rarr;</a>
+      <a class="cta primary" href="./visualizers/">Open 5-Tab Interactive Visualizers &rarr;</a>
       <a class="cta" href="https://github.com/RoyceKB0/hodge-for-programmers" target="_blank" rel="noopener">GitHub Repository</a>
       <a class="cta" href="https://github.com/RoyceKB0/hodge-for-programmers/blob/main/docs/hodge-for-programmers-right-now.md" target="_blank" rel="noopener">Technical Audit Briefing</a>
     </div>
@@ -110,27 +168,130 @@ a.cta:hover { border-color: var(--accent); }
 
   <div class="note">
     <strong>Status Invariant:</strong> The general Rational Hodge Conjecture remains <strong>OPEN</strong>.
-    All certificates on this site verify finite algebraic, exact-Q / Q(i), and Lean 4 kernel-checked subgoals without
+    All certificates on this site verify finite algebraic, exact-ℚ / ℚ(i) / ℤ, and Lean 4 kernel-checked subgoals without
     claiming an unconditional proof of the general Hodge Conjecture.
   </div>
 
+  <h2 class="sec-title">5-Tab Zero-CDN Exact-ℚ Interactive Visualizers</h2>
   <div class="grid">
     <div class="card">
-      <h2>1. Artin–Greenberg Quantifier Race</h2>
-      <p>Interactive log-log exploration of ansatz complexity <code>m(n)</code> vs. <code>n &gt; exp(C(m+1)^d)</code> algebraization lock-in and degree escape.</p>
-      <span class="tag">Tab 1 &bull; visualizers/</span>
+      <div>
+        <h3>1. Artin–Greenberg Quantifier Race</h3>
+        <p>Log-log exploration of ansatz complexity <code>m(n)</code> vs. <code>n &gt; exp(C(m+1)<sup>d</sup>)</code> algebraization lock-in and super-critical degree escape.</p>
+      </div>
+      <div class="card-foot">
+        <span class="tag">Tab 1 &bull; Quantifier Race</span>
+        <a class="open-link" href="./visualizers/#tab-artin">Launch Tab 1 &rarr;</a>
+      </div>
     </div>
+
     <div class="card">
-      <h2>2. Split Weil K₂,₂ Curvature Polytope</h2>
-      <p>Exact ℚ / ℚ(i) verification of the Hermitian–Einstein cone <code>a² &ge; r|W|</code>, <code>SU(4,4)</code> hyperplane <code>ab+cd=0</code>, Atiyah cuts <code>∑p_e q_e &ge; 8d</code>, and <code>8/16</code> moving directions.</p>
-      <span class="tag">Tab 2 &bull; R2@b398720</span>
+      <div>
+        <h3>2. Split Weil K₂,₂ &amp; 77d5486a Polar-Trace Wall</h3>
+        <p>Exact ℚ / ℚ(i) Hermitian–Einstein cone <code>a² &ge; r|W|</code>, <code>K₂,₂</code> cuts <code>∑p_eq_e &ge; 8d</code>, 3 complementary <code>8/16</code> disks (<code>EIGHT</code>, <code>CROSSED</code>, <code>(3,4;-4,3)/5</code>) hitting rank-16 Hessian wall, polar-trace kernels (<code>224&rarr;216+8</code>, <code>448&rarr;420+28</code>), and <code>b554509e</code> <code>OVERLAP</code>/<code>SWAP_ARROWS</code>.</p>
+      </div>
+      <div class="card-foot">
+        <span class="tag">Tab 2 &bull; R2@b554509e</span>
+        <a class="open-link" href="./visualizers/#tab-k22">Launch Tab 2 &rarr;</a>
+      </div>
     </div>
+
     <div class="card">
-      <h2>3. Picard–Fuchs Finite Gate &amp; MCP</h2>
-      <p>Term-by-term exact-ℚ Fuchsian recurrence verifier (Legendre, Kummer K3 Clausen, Dwork K3, Fermat X₆) contrasting certified zero against <code>10⁻¹⁴</code>/<code>10⁻¹⁵</code> float-gradient traps with copyable JSON-RPC 2.0 MCP payloads.</p>
-      <span class="tag">Tab 3 &bull; Zero Floats</span>
+      <div>
+        <h3>3. Picard–Fuchs Gate, Traps &amp; MCP</h3>
+        <p>Exact-ℚ Fuchsian recurrence verifier (Legendre, Kummer K3 Clausen, Dwork K3, Fermat X₆), <code>10⁻¹⁴</code>/<code>10⁻¹⁵</code> float-trap contrast, rejected vacuous <code>te_res is None</code> empty-test-set flags, and copyable JSON-RPC 2.0 MCP payloads.</p>
+      </div>
+      <div class="card-foot">
+        <span class="tag">Tab 3 &bull; Zero Floats</span>
+        <a class="open-link" href="./visualizers/#tab-pf">Launch Tab 3 &rarr;</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <div>
+        <h3>4. Prime-Factor Fourier &amp; Shioda Symmetry</h3>
+        <p>Exact rational damped flow vs. sharp <code>ω(m)</code>-step spectral sweep <code>&prod;(I&minus;L_m/k) = E_m</code> for <code>m &isin; {6, 30, 33, 114}</code>, Shioda odd-prime cyclotomic table (<code>p = 3..43</code>, 133/133 odd characters inverted), and <code>m = 33</code> conductor-shell rank restoration (<code>9 &rarr; 10</code>).</p>
+      </div>
+      <div class="card-foot">
+        <span class="tag">Tab 4 &bull; Task 07</span>
+        <a class="open-link" href="./visualizers/#tab-fourier">Launch Tab 4 &rarr;</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <div>
+        <h3>5. Degree-d Gorenstein Δ_d &amp; GL₂(ℤ) LLL</h3>
+        <p>Interactive 2D <code>(deg, Δ_d)</code> horizontal CI trapping vs. vertical non-CI Gorenstein drops across <code>d &isin; {4, 6, 33, 50, 114}</code>, strict <code>Φ(Δ_d, deg)</code> descent, exact <code>GL₂(ℤ)</code> LLL (<code>det U = &plusmn;1</code>), and <code>B_d(r, Π_d z₀) &ne; 0</code> detection.</p>
+      </div>
+      <div class="card-foot">
+        <span class="tag">Tab 5 &bull; Task 08</span>
+        <a class="open-link" href="./visualizers/#tab-gorenstein">Launch Tab 5 &rarr;</a>
+      </div>
     </div>
   </div>
+
+  <h2 class="sec-title">All 9 Verified Engineering Packages (Tasks 01&ndash;08)</h2>
+  <table class="pkg-table">
+    <thead>
+      <tr><th>Package</th><th>Target</th><th>Toolchain</th><th>Key Verified Result</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>01-wst-kalmar-primegrid</code></td>
+        <td>R1 (WST)</td>
+        <td>Lean 4.35.0</td>
+        <td>Proved <code>signedEvalPrimeGridTarget</code> with 0 <code>sorryAx</code> &amp; full <code>leanchecker -v</code> replay.</td>
+      </tr>
+      <tr>
+        <td><code>02-wst-hodge-rankdata</code></td>
+        <td>R1 (WST)</td>
+        <td>Core Lean 4.35.0/4.33.1</td>
+        <td>Purged <code>native_decide</code> / <code>ofReduceBool</code> across 876 Fermat sextic blocks (<strong>zero axioms <code>[]</code></strong>).</td>
+      </tr>
+      <tr>
+        <td><code>03-w8-exact-qi</code></td>
+        <td>R2 <span class="tag merged">MERGED @ b3cf79d</span></td>
+        <td>Python 3.12 stdlib</td>
+        <td>Exact ℚ(i) port of all 3 Split Weil Eightfold verifiers (<code>&lt; 2s</code>, zero NumPy/floats).</td>
+      </tr>
+      <tr>
+        <td><code>04a-wst-spanning-assembly</code></td>
+        <td>R1 (WST)</td>
+        <td>Lean 4.35.0</td>
+        <td>Discharged spanning/descent/closure mod-109 rank fields as kernel-checked theorems.</td>
+      </tr>
+      <tr>
+        <td><code>04b-r2-l92-ci</code></td>
+        <td>R2 <span class="tag merged">MERGED @ 58991b4</span></td>
+        <td>Lean 4.33.1 + Lake CI</td>
+        <td>Pinned Leaf 92 Lake build, CI <code>leanchecker -v</code> replay, and Markdown macro hygiene.</td>
+      </tr>
+      <tr>
+        <td><code>05-wst-cb1-tame</code></td>
+        <td>R1 (WST)</td>
+        <td>Lean 4.35.0 + Python</td>
+        <td>Instantiated <code>CB1-finite</code> carrier <code>Fin 2293 &rarr;₀ ℤ</code> &amp; kernel-qualified <strong>154/154</strong> tame DFT blocks.</td>
+      </tr>
+      <tr>
+        <td><code>06-w8-k22-and-picard-fuchs</code></td>
+        <td>R2@b554509e + MCP</td>
+        <td>Python 3.12 stdlib</td>
+        <td><code>K₂,₂</code> curvature window, <code>77d5486a</code> 8+8 polar-trace wall, <code>b554509e</code> <code>OVERLAP</code>/<code>SWAP_ARROWS</code>, Picard–Fuchs gate &amp; <code>te_res is None</code> rejection.</td>
+      </tr>
+      <tr>
+        <td><code>07-prime-fourier-galois-projector</code></td>
+        <td>R2 + OMA</td>
+        <td>Lean 4.33.1/4.35.0 + Python</td>
+        <td><code>PrimeFourierProjector.lean</code> <code>ω(m)</code>-step spectral sweep + <code>OMAStreamPrefixReduction.lean</code> + Shioda primes <code>3..43</code> &amp; <code>m=33</code> shell <code>9&rarr;10</code>.</td>
+      </tr>
+      <tr>
+        <td><code>08-gorenstein-liaison-delta-d-descent</code></td>
+        <td>R2 + Standalone</td>
+        <td>Lean 4.33.1/4.35.0 + Python</td>
+        <td><code>GorensteinDeltaDDescent.lean</code> (29/29 clean axioms) + exact <code>GL₂(ℤ)</code> LLL, 2D <code>Δ_d</code> descent &amp; <code>Π_d</code> residual coupling for <code>d &isin; {4,6,33,50,114}</code>.</td>
+      </tr>
+    </tbody>
+  </table>
 </div>
 </body>
 </html>

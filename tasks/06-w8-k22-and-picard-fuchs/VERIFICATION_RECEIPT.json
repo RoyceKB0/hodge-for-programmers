@@ -1,24 +1,25 @@
 {
   "schema": "w8-k22-and-picard-fuchs-verification/v1",
   "upstream_r2_repo": "https://github.com/PhantasticUniverse/formal-research",
-  "upstream_r2_head": "b3987202e09864288c8dae320e8f47bd3c8420dc",
+  "upstream_r2_head": "b554509e30044ee76fdab162888d9cd6ec394e08",
+  "upstream_r2_77d5486a_ancestor": "77d5486afe586c2e8ae2c6b0e7e0e16774521920",
   "python_version": "3.15.3",
   "stdlib_only_zero_float": true,
   "files": {
     "README.md": {
-      "bytes": 4542,
-      "sha256": "62b4d78030cd58490196b3eb5d60ec246159d57b2139d56f1395f4ee5627b19d",
-      "git_blob_sha1": "c5741083eb7f50a0045ea7bd56d7cb098d01746e"
+      "bytes": 8593,
+      "sha256": "a8ea4f46d4c501cd8de1e3afafb84f526da0053160841408541a7848bd7329ad",
+      "git_blob_sha1": "3f7c1d6f02c9dd7d379fc23ca39ccbe0bdabf1c2"
     },
     "verify_k22_curvature_window.py": {
-      "bytes": 46448,
-      "sha256": "9c3adbf577609cc9cb93c0c9532bc74eacb6ddcd874351e2cd195e1c04d46225",
-      "git_blob_sha1": "15558a73273f2c00e6abfe6f7ec3cc81fdec8392"
+      "bytes": 109694,
+      "sha256": "52dfc35478722baf45d3aa10c38fd299eeec4dea077e1ddbddcae240c2eb3e0d",
+      "git_blob_sha1": "99bfaac0622b567503069094fb95fc8859dc4d18"
     },
     "verify_picard_fuchs_finite_gate.py": {
-      "bytes": 34673,
-      "sha256": "faaaff015e6210ffc8bec242d1ee41c73a28ee3c15193bff349325519ce63c9a",
-      "git_blob_sha1": "5237cfd809f218ce2335c24de246ca5ab46909eb"
+      "bytes": 46066,
+      "sha256": "ce5d6560969d44efe45b56ecd06de2e2900513387b1e488adc0c19dce686ed2f",
+      "git_blob_sha1": "a4523e8150a1055b9c62eba31020664096ef26ae"
     },
     "mcp_picard_fuchs_payloads.jsonl": {
       "bytes": 9741,
@@ -26,23 +27,23 @@
       "git_blob_sha1": "ff65c1dc899c906d86ea4080d41fd8ee9455c082"
     },
     "tests/test_w8_k22_picard_fuchs.py": {
-      "bytes": 24672,
-      "sha256": "986f9a88f21e4e033111395be9840ef604c7749a98796ae7a9f4854719713a08",
-      "git_blob_sha1": "7f22e54088f95ffdad7c440560a71dc6828c989b"
+      "bytes": 35896,
+      "sha256": "178d3360fe4e385f6e089cd9fb929fbf4a30146281d4de389e74e882c7fdcac2",
+      "git_blob_sha1": "b07fe2d294e5c06510e3c573017ebc3e1767081f"
     }
   },
   "runs": [
     {
       "script": "verify_k22_curvature_window.py",
       "returncode": 0,
-      "wall_seconds": 0.4923,
-      "stdout": "[PASS] Hermitian-Einstein cone: 136 quadratic + 880 cubic polarizations over Q(i); r=16 b_0=4 centered ch_3*theta = 2 != 0\n[PASS] SU(4,4) hyperplane + unequal-rank scan (r=80): 6602 splits, 20665 rank-feasible tuples, 0 semistable integral completions\n[PASS] K_{2,2} Atiyah cut & trace cancellation (r=80 & r=16, tau=0,1): single-corner=2d, adjacent-pair=4d, sum(p_e q_e) >= 8d verified for d in {1,2,4}; sum Z_i == 0\n[PASS] EIGHT.md moving directions over Q(i): 8/16 (quotient G), vs 4/16 (rotation) and 0/16 (diagonal); chi(End G) verified on 135 grid points\n[PASS] Certificate SHA-256: bd7fb4e023c60bb238bfcc178b626b5978eba18e5553e037d865234bdc2488d7\n"
+      "wall_seconds": 1.1021,
+      "stdout": "[PASS] Hermitian-Einstein cone: 136 quadratic + 880 cubic polarizations over Q(i); r=16 b_0=4 centered ch_3*theta = 2 != 0\n[PASS] SU(4,4) hyperplane + unequal-rank scan (r=80): 6602 splits, 20665 rank-feasible tuples, 0 semistable integral completions\n[PASS] K_{2,2} Atiyah cut & trace cancellation (r=80 & r=16, tau=0,1): single-corner=2d, adjacent-pair=4d, sum(p_e q_e) >= 8d verified for d in {1,2,4}; sum Z_i == 0\n[PASS] EIGHT.md moving directions over Q(i): 8/16 (quotient G), vs 4/16 (rotation) and 0/16 (diagonal); chi(End G) verified on 135 grid points\n[PASS] STRICT/AXES interior witnesses: r=16 (min a^2/r=9/4) & r=283 (min a^2/r=324/283), 32 convex-hull profiles, 256-line pad, primitive trace rank 8\n[PASS] CROSSED.md moving families (tau=0,1): signed 1024-line (64 persistent, rank 12 -> 4/16 mixed, Poincare H20) + regrouped Markman (8/16 mixed, Poincare H30 = 2*i^tau)\n[PASS] COUPLING/PAIR_CENSUS/b554509e obstructions: 16-dir kernel (224->216+8, 448->420+28), 3 complementary disks (Hessian 8, pairs 16), protected 8-corner rank 16, 64-pair census, one-swap ch_4 rank 8/12/16 & 4096 sign-filter (0 compensated)\n[PASS] Certificate SHA-256: 91d694f00f28797b06a8ddee756760355eba328f332f60d11aef78e533c032fa\n"
     },
     {
       "script": "verify_picard_fuchs_finite_gate.py",
       "returncode": 0,
-      "wall_seconds": 0.2206,
-      "stdout": "[PASS] Legendre / Split-Weil Elliptic (ord 2, M=24, M_min=0): exact residual = 0\n[PASS] Kummer K3 Clausen (ord 3, M=24) & Clausen square identity y_K3 == (2F1(1/4,1/4;1;t))^2: exact residual = 0\n[PASS] Dwork Quartic K3 (ord 3, M=20) & Fermat Sextic X_6 (ord 5, M=16): exact residual = 0\n[PASS] Shifted indicial sharpness control (roots {0,3}, M_min=3): M=2 rejected as insufficient, M=3 catches t^3 solution\n[PASS] Exact 10^-15 rational trap REJECTED at order n=1 (max_abs_res=27/8000000000000000; 10^-12 float gate would falsely accept)\n[PASS] Prepared 6 JSON-RPC 2.0 MCP tools/call payloads (glove_symbolic_gradient)\n[PASS] Certificate SHA-256: 8e179195525ceb8ec09c7162e03fb194a9f41bb2ab6ae905912e7f4b87ed8187\n"
+      "wall_seconds": 0.2777,
+      "stdout": "[PASS] Legendre / Split-Weil Elliptic (ord 2, M=24, M_min=0): exact residual = 0\n[PASS] Kummer K3 Clausen (ord 3, M=24) & Clausen square identity y_K3 == (2F1(1/4,1/4;1;t))^2: exact residual = 0\n[PASS] Dwork Quartic K3 (ord 3, M=20) & Fermat Sextic X_6 (ord 5, M=16): exact residual = 0\n[PASS] Shifted indicial sharpness control (roots {0,3}, M_min=3): M=2 rejected as insufficient, M=3 catches t^3 solution\n[PASS] Exact 10^-15 rational trap REJECTED at order n=1 (max_abs_res=27/8000000000000000; 10^-12 float gate would falsely accept)\n[PASS] External receipt auditor: REJECTED_VACUOUS_EMPTY_TEST_SET_TE_RES_NONE & REJECTED_FLOAT_RESIDUAL_NOT_EXACT_Q\n[PASS] Prepared 6 JSON-RPC 2.0 MCP tools/call payloads (glove_symbolic_gradient)\n[PASS] Certificate SHA-256: 2b853623d72d170ab10a9ecb7bd0e7fd20add156bf77195cf31ae6c533023de9\n"
     }
   ]
 }

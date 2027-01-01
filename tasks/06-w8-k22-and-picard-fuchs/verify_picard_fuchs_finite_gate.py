@@ -17,6 +17,7 @@ import hashlib
 import json
 import math
 import pathlib
+import re
 from typing import Sequence
 
 
@@ -582,6 +583,206 @@ def clausen_elliptic_half_factor_series(max_order: int) -> list[Fraction]:
 
 
 # ---------------------------------------------------------------------------
+# External Relation Receipt Auditor (Rejecting Vacuous Empty Test Set & Floats)
+# ---------------------------------------------------------------------------
+
+_EXACT_Q_STR_RE = re.compile(r"^[+-]?\d+(?:/[1-9]\d*)?$")
+
+
+def _parse_exact_q_residual(val: object) -> tuple[bool, Fraction | None, str]:
+    """Strictly parse a residual as an exact rational in Q (int, Fraction, or exact 'p' / 'p/q').
+    Rejects Python floats, complex numbers, booleans, decimal strings, and scientific notation.
+    """
+    if isinstance(val, bool):
+        return False, None, "bool_not_exact_q"
+    tname = type(val).__name__
+    if tname in ("float", "complex"):
+        return False, None, f"python_{tname}_not_exact_q"
+    if isinstance(val, int):
+        return True, Fraction(val, 1), "exact_int"
+    if isinstance(val, Fraction):
+        return True, val, "exact_fraction"
+    if isinstance(val, str):
+        s = val.strip()
+        if _EXACT_Q_STR_RE.match(s):
+            return True, Fraction(s), "exact_q_string"
+        return False, None, "non_exact_decimal_or_float_string"
+    return False, None, f"unsupported_residual_type_{tname}"
+
+
+def _audit_single_relation_receipt(
+    record: dict[str, object],
+    inherited_n_test: int | None = None,
+) -> dict[str, object]:
+    if not isinstance(record, dict):
+        raise TypeError(f"Relation receipt must be a dict, got {type(record).__name__}")
+
+    raw_n_test = record.get("n_test_points", inherited_n_test)
+    n_test: int | None
+    if raw_n_test is None:
+        n_test = None
+    else:
+        n_test = _check_int(raw_n_test, "n_test_points")
+        if n_test < 0:
+            raise ValueError(f"n_test_points must be non-negative, got {n_test}")
+
+    if "te_res" in record:
+        te_res = record["te_res"]
+    else:
+        te_res = record.get("max_out_of_sample_residual", None)
+
+    if "tr_res" in record:
+        tr_res = record["tr_res"]
+    else:
+        tr_res = record.get("max_train_residual", None)
+
+    claimed_verified = bool(record.get("out_of_sample_verified", False))
+    tol_mode = record.get("tolerance_mode")
+
+    # 1. Strictly reject vacuous empty test set / te_res is None (glove_engine.py bug:
+    #    out_of_sample_verified = (te_res is None) or (te_res < 10^-35) when pts_te is empty).
+    if n_test == 0 or te_res is None:
+        return {
+            "accepted": False,
+            "verified_exact_q": False,
+            "verdict": "REJECTED_VACUOUS_EMPTY_TEST_SET_TE_RES_NONE",
+            "n_test_points": n_test,
+            "te_res_is_none": te_res is None,
+            "claimed_out_of_sample_verified": claimed_verified,
+            "vacuous_flag_detected": claimed_verified,
+            "residual_kind": "none_empty_test_set",
+        }
+
+    # 2. Strictly reject non-exact float residual claims (Python float or decimal/scientific string).
+    te_ok, te_frac, te_kind = _parse_exact_q_residual(te_res)
+    tr_ok = True
+    tr_frac: Fraction | None = None
+    tr_kind = "omitted"
+    if tr_res is not None:
+        tr_ok, tr_frac, tr_kind = _parse_exact_q_residual(tr_res)
+
+    if (not te_ok) or (not tr_ok) or (isinstance(tol_mode, str) and "FLOAT" in tol_mode.upper()):
+        return {
+            "accepted": False,
+            "verified_exact_q": False,
+            "verdict": "REJECTED_FLOAT_RESIDUAL_NOT_EXACT_Q",
+            "n_test_points": n_test,
+            "te_res_is_none": False,
+            "claimed_out_of_sample_verified": claimed_verified,
+            "vacuous_flag_detected": False,
+            "residual_kind": te_kind if not te_ok else (tr_kind if not tr_ok else "float_tolerance_mode"),
+        }
+
+    assert te_frac is not None
+
+    # 3. Strictly reject any nonzero exact-Q residual (zero tolerance).
+    if te_frac != 0 or (tr_frac is not None and tr_frac != 0):
+        return {
+            "accepted": False,
+            "verified_exact_q": False,
+            "verdict": "REJECTED_NONZERO_EXACT_Q_RESIDUAL",
+            "n_test_points": n_test,
+            "te_res_is_none": False,
+            "claimed_out_of_sample_verified": claimed_verified,
+            "vacuous_flag_detected": False,
+            "te_res_q": frac_str(te_frac),
+            "tr_res_q": frac_str(tr_frac) if tr_frac is not None else None,
+            "residual_kind": te_kind,
+        }
+
+    # 4. Require explicit positive test-point count for out-of-sample acceptance.
+    if n_test is None:
+        return {
+            "accepted": False,
+            "verified_exact_q": False,
+            "verdict": "REJECTED_VACUOUS_EMPTY_TEST_SET_TE_RES_NONE",
+            "n_test_points": None,
+            "te_res_is_none": False,
+            "claimed_out_of_sample_verified": claimed_verified,
+            "vacuous_flag_detected": claimed_verified,
+            "te_res_q": "0",
+            "residual_kind": te_kind,
+        }
+
+    accepted = claimed_verified
+    return {
+        "accepted": accepted,
+        "verified_exact_q": accepted,
+        "verdict": "ACCEPTED_EXACT_Q_FINITE_SAMPLE_ZERO" if accepted else "UNVERIFIED_EXACT_Q_ZERO",
+        "n_test_points": n_test,
+        "te_res_is_none": False,
+        "claimed_out_of_sample_verified": claimed_verified,
+        "vacuous_flag_detected": False,
+        "te_res_q": "0",
+        "tr_res_q": "0" if tr_frac is not None else None,
+        "residual_kind": te_kind,
+    }
+
+
+def audit_external_relation_receipt(record: dict[str, object]) -> dict[str, object]:
+    """Audit an external algebraic-relation receipt (either a single relation dict or a
+    glove_engine.py wrapper containing 'recovered_relations') with zero float tolerance.
+
+    Strictly rejects:
+    - Vacuous empty test sets (n_test_points == 0 or te_res is None, even when
+      out_of_sample_verified == True) -> 'REJECTED_VACUOUS_EMPTY_TEST_SET_TE_RES_NONE'.
+    - Non-exact float / decimal / scientific residuals -> 'REJECTED_FLOAT_RESIDUAL_NOT_EXACT_Q'.
+    - Nonzero exact-Q residuals -> 'REJECTED_NONZERO_EXACT_Q_RESIDUAL'.
+    """
+    if not isinstance(record, dict):
+        raise TypeError(f"Receipt record must be a dict, got {type(record).__name__}")
+
+    if "recovered_relations" in record:
+        rels = record["recovered_relations"]
+        if not isinstance(rels, list):
+            raise TypeError("recovered_relations must be a list of dicts")
+        raw_n_test = record.get("n_test_points", None)
+        n_test = None if raw_n_test is None else _check_int(raw_n_test, "n_test_points")
+        if n_test is not None and n_test < 0:
+            raise ValueError(f"n_test_points must be non-negative, got {n_test}")
+        if not rels:
+            verdict = (
+                "REJECTED_VACUOUS_EMPTY_TEST_SET_TE_RES_NONE"
+                if n_test == 0
+                else "REJECTED_NO_RECOVERED_RELATIONS"
+            )
+            return {
+                "accepted": False,
+                "verified_exact_q": False,
+                "verdict": verdict,
+                "n_test_points": n_test,
+                "vacuous_flag_detected": n_test == 0 and bool(record.get("out_of_sample_verified", False)),
+                "relation_audits": [],
+            }
+        audits = [_audit_single_relation_receipt(item, inherited_n_test=n_test) for item in rels]
+        priority = (
+            "REJECTED_VACUOUS_EMPTY_TEST_SET_TE_RES_NONE",
+            "REJECTED_FLOAT_RESIDUAL_NOT_EXACT_Q",
+            "REJECTED_NONZERO_EXACT_Q_RESIDUAL",
+        )
+        verdict = "ACCEPTED_EXACT_Q_FINITE_SAMPLE_ZERO"
+        for p_verdict in priority:
+            if any(a["verdict"] == p_verdict for a in audits):
+                verdict = p_verdict
+                break
+        else:
+            if not all(a["accepted"] for a in audits):
+                verdict = "UNVERIFIED_EXACT_Q_ZERO"
+        all_ok = all(bool(a["accepted"]) for a in audits)
+        return {
+            "accepted": all_ok,
+            "verified_exact_q": all_ok,
+            "verdict": verdict,
+            "n_test_points": n_test,
+            "vacuous_flag_detected": any(bool(a["vacuous_flag_detected"]) for a in audits),
+            "relation_count": len(audits),
+            "relation_audits": audits,
+        }
+
+    return _audit_single_relation_receipt(record)
+
+
+# ---------------------------------------------------------------------------
 # Full Exact Verification Suite & JSON-RPC 2.0 MCP Exporter
 # ---------------------------------------------------------------------------
 
@@ -683,6 +884,72 @@ def build_picard_fuchs_certificate() -> dict[str, object]:
     assert gate_trap_1e14["first_nonzero_order"] == 2
     assert gate_trap_1e14["float_1e12_trap_would_accept"] is True
 
+    # 8. Upstream glove_engine.py vacuous empty-test-set & float-residual audit traps
+    trap_vacuous_glove = audit_external_relation_receipt(
+        {
+            "source": "rationalhodge/glove_engine.py:glove_extract_algebraic_relations",
+            "n_train_points": 64,
+            "n_test_points": 0,
+            "recovered_relations": [
+                {
+                    "polynomial": "1*x^2 -1*y = 0",
+                    "max_train_residual": "0",
+                    "max_out_of_sample_residual": None,
+                    "out_of_sample_verified": True,
+                }
+            ],
+        }
+    )
+    assert trap_vacuous_glove["accepted"] is False
+    assert trap_vacuous_glove["vacuous_flag_detected"] is True
+    assert trap_vacuous_glove["verdict"] == "REJECTED_VACUOUS_EMPTY_TEST_SET_TE_RES_NONE"
+
+    trap_te_res_none_flat = audit_external_relation_receipt(
+        {
+            "n_test_points": 8,
+            "te_res": None,
+            "out_of_sample_verified": True,
+        }
+    )
+    assert trap_te_res_none_flat["accepted"] is False
+    assert trap_te_res_none_flat["vacuous_flag_detected"] is True
+    assert trap_te_res_none_flat["verdict"] == "REJECTED_VACUOUS_EMPTY_TEST_SET_TE_RES_NONE"
+
+    trap_float_residual = audit_external_relation_receipt(
+        {
+            "n_train_points": 64,
+            "n_test_points": 16,
+            "max_train_residual": "0.0000000000000000000000000000000000000001",
+            "max_out_of_sample_residual": "0.0000000000000000000000000000000000000001",
+            "out_of_sample_verified": True,
+        }
+    )
+    assert trap_float_residual["accepted"] is False
+    assert trap_float_residual["verdict"] == "REJECTED_FLOAT_RESIDUAL_NOT_EXACT_Q"
+
+    trap_nonzero_exact = audit_external_relation_receipt(
+        {
+            "n_test_points": 16,
+            "max_out_of_sample_residual": "1/1000000000000000",
+            "out_of_sample_verified": True,
+        }
+    )
+    assert trap_nonzero_exact["accepted"] is False
+    assert trap_nonzero_exact["verdict"] == "REJECTED_NONZERO_EXACT_Q_RESIDUAL"
+
+    exact_zero_control = audit_external_relation_receipt(
+        {
+            "n_train_points": 64,
+            "n_test_points": 16,
+            "max_train_residual": "0",
+            "max_out_of_sample_residual": "0",
+            "out_of_sample_verified": True,
+        }
+    )
+    assert exact_zero_control["accepted"] is True
+    assert exact_zero_control["verified_exact_q"] is True
+    assert exact_zero_control["verdict"] == "ACCEPTED_EXACT_Q_FINITE_SAMPLE_ZERO"
+
     payload: dict[str, object] = {
         "schema": "picard-fuchs-finite-gate-certificate/v1",
         "exact_arithmetic": "Q_stdlib_zero_float",
@@ -708,6 +975,13 @@ def build_picard_fuchs_certificate() -> dict[str, object]:
                 "perturbation_q": frac_str(trap_eps_1e14),
                 "gate": gate_trap_1e14,
             },
+        },
+        "vacuous_flag_traps": {
+            "glove_engine_empty_test_set_te_res_none": trap_vacuous_glove,
+            "flat_te_res_none_claimed_verified": trap_te_res_none_flat,
+            "float_residual_below_10m35_rejected": trap_float_residual,
+            "nonzero_exact_q_10m15_rejected": trap_nonzero_exact,
+            "exact_q_finite_sample_zero_control": exact_zero_control,
         },
     }
     canonical = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
@@ -802,11 +1076,13 @@ def main(argv: list[str] | None = None) -> int:
 
     b = cert["benchmarks"]
     t = cert["rational_traps"]["kummer_k3_perturbation_1e15"]["gate"]
+    vt = cert["vacuous_flag_traps"]
     print(f"[PASS] Legendre / Split-Weil Elliptic (ord 2, M=24, M_min={b['legendre_elliptic']['effective_min_multiplicity_M_min']}): exact residual = 0")
     print(f"[PASS] Kummer K3 Clausen (ord 3, M=24) & Clausen square identity y_K3 == (2F1(1/4,1/4;1;t))^2: exact residual = 0")
     print(f"[PASS] Dwork Quartic K3 (ord 3, M=20) & Fermat Sextic X_6 (ord 5, M=16): exact residual = 0")
     print("[PASS] Shifted indicial sharpness control (roots {0,3}, M_min=3): M=2 rejected as insufficient, M=3 catches t^3 solution")
     print(f"[PASS] Exact 10^-15 rational trap REJECTED at order n={t['first_nonzero_order']} (max_abs_res={t['max_abs_residual_q']}; 10^-12 float gate would falsely accept)")
+    print(f"[PASS] External receipt auditor: {vt['glove_engine_empty_test_set_te_res_none']['verdict']} & {vt['float_residual_below_10m35_rejected']['verdict']}")
     print(f"[PASS] Prepared {len(mcp_records)} JSON-RPC 2.0 MCP tools/call payloads (glove_symbolic_gradient)")
     print(f"[PASS] Certificate SHA-256: {cert['certificate_sha256']}")
     return 0

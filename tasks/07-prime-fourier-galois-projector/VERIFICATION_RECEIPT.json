@@ -1,0 +1,409 @@
+{
+  "schema": "prime-fourier-galois-projector-verification/v1",
+  "timestamp_utc": "2027-01-01T14:40:31Z",
+  "task": "07-prime-fourier-galois-projector",
+  "toolchains": {
+    "primary_4_33_1": {
+      "lean_version": "Lean (version 4.33.1, x86_64-w64-windows-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)",
+      "lake_version": "Lake version 5.0.0-src+819816b (Lean version 4.33.1)",
+      "mathlib_commit": "0df444a360eaa60ab8c11dca51a86af692955474",
+      "lake_manifest_sha256": "ddb81be195948f01b86a61ee43d4d58a07cfbeebee578dc1321029af7f1a8e6c"
+    },
+    "secondary_4_35_0": {
+      "lean_version": "Lean (version 4.35.0, x86_64-w64-windows-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
+      "lake_version": "Lake version 5.0.0-src+eb6cafb (Lean version 4.35.0)",
+      "mathlib_commit": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+      "lake_manifest_sha256": "6fcb8417bf0d6056cebf3c9f9bacd4569f21f3b9c571c60649150b9118b55147"
+    }
+  },
+  "upstream_anchors": {
+    "rationalhodge_repo": "https://github.com/patrickkelava1994-bot/rationalhodge",
+    "rationalhodge_head": "7b000fa616e12f1c42aa69d848d01b9aa51f9350",
+    "incoming_oma_patch_zip_sha256": "9a1005a67b52c970afa0c89c43755710325971900d1dfee1648a6b908177fb1b",
+    "incoming_oma_patch_zip_bytes": 7530
+  },
+  "lean_verification": {
+    "PrimeFourierProjector": {
+      "targeted_imports_only": true,
+      "exported_theorem_count": 36,
+      "test_theorem_count": 5,
+      "total_axiom_audited_theorems": 41,
+      "lean_4_33_1": {
+        "main_rc": 0,
+        "main_warnings": 0,
+        "main_wall_seconds": 16.77,
+        "main_leanchecker_rc": 0,
+        "main_leanchecker_output": "replaying PrimeFourierProjector",
+        "test_rc": 0,
+        "test_warnings": 0,
+        "test_wall_seconds": 11.78,
+        "test_leanchecker_rc": 0,
+        "test_leanchecker_output": "replaying PrimeFourierProjectorTest"
+      },
+      "lean_4_35_0": {
+        "main_rc": 0,
+        "main_warnings": 0,
+        "main_wall_seconds": 14.08,
+        "main_leanchecker_rc": 0,
+        "main_leanchecker_output": "replaying PrimeFourierProjector",
+        "test_rc": 0,
+        "test_warnings": 0,
+        "test_wall_seconds": 10.92,
+        "test_leanchecker_rc": 0,
+        "test_leanchecker_output": "replaying PrimeFourierProjectorTest"
+      },
+      "axiom_audit": {
+        "Hodge.PrimeFourier.avgOp_eq_sum": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Hodge.PrimeFourier.primeLaplacian_eq_sum": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Hodge.PrimeFourier.avgOp_comm": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Hodge.PrimeFourier.primProj_comm_T": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Hodge.PrimeFourier.avgOp_idempotent": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Hodge.PrimeFourier.primProj_idempotent": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Hodge.PrimeFourier.avgOp_mul_primProj": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Hodge.PrimeFourier.aeval_preserves_submodule": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Hodge.PrimeFourier.primProj_preserves_submodule": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Hodge.PrimeFourier.primProj_kills_imprimitive": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Hodge.PrimeFourier.primProj_fixes_primitive_eigen": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Hodge.PrimeFourier.commuting_idempotent_spectral_sweep": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Hodge.PrimeFourier.primeLaplacianSub_val": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Hodge.PrimeFourier.primProjSub_val": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Hodge.PrimeFourier.primeLaplacian_spectral_sweep_subalgebra": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Hodge.PrimeFourier.aeval_spectralSweep_eq_primProj": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Hodge.PrimeFourier.primeLaplacian_sweep_commute": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Hodge.PrimeFourier.primeLaplacian_spectral_sweep_noncommProd": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Hodge.PrimeFourier.kernelAvgOp_idempotent": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Hodge.PrimeFourier.kernelAvgOp_preserves_submodule": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Hodge.PrimeFourier.galoisOrbitProj_idempotent": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Hodge.PrimeFourier.galoisOrbitProj_preserves_submodule": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Hodge.PrimeFourier.avgOp_selfAdjoint": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Hodge.PrimeFourier.primProj_selfAdjoint": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Hodge.PrimeFourier.kernelAvgOp_selfAdjoint": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Hodge.PrimeFourier.galoisOrbitProj_selfAdjoint": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Hodge.PrimeFourier.galoisOrbitProj_residual_detect": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Hodge.PrimeFourier.primeLaplacian_energy": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Hodge.PrimeFourier.primeLaplacian_psd": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Hodge.PrimeFourier.primeLaplacian_ker_eq_primProj_range": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Hodge.PrimeFourier.T6_pow_six": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Hodge.PrimeFourier.six_primeFactors": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Hodge.PrimeFourier.six_primeFactors_card": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Hodge.PrimeFourier.T6_spectral_sweep": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Hodge.PrimeFourier.T6_primProj_fixes_u1": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Hodge.PrimeFourier.T6_primProj_kills_ones": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Hodge.PrimeFourier.Tests.test_T6_primProj_idempotent": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Hodge.PrimeFourier.Tests.test_T6_avgOp2_mul_primProj": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Hodge.PrimeFourier.Tests.test_T6_avgOp3_mul_primProj": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Hodge.PrimeFourier.Tests.test_T6_noncommProd_sweep": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "Hodge.PrimeFourier.Tests.test_T6_primProj_fixes_u2": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      "sorryAx_present": false,
+      "native_decide_present": false,
+      "ofReduceBool_present": false,
+      "custom_axioms_present": false,
+      "warnings_count": 0
+    },
+    "OMAStreamPrefixReduction": {
+      "upstream_dependency": "OMAInfiniteToFiniteSetReduction (21 transitive upstream modules compiled cleanly under Lean 4.33.1 + Mathlib 0df444a3)",
+      "lean_4_33_1_rc": 0,
+      "lean_4_33_1_warnings": 0,
+      "lean_4_33_1_wall_seconds": 15.12,
+      "leanchecker_rc": 0,
+      "leanchecker_wall_seconds": 25.46,
+      "leanchecker_output": "replaying OMAStreamPrefixReduction",
+      "upstream_dep_leanchecker_rc": 0,
+      "upstream_dep_leanchecker_output": "replaying OMAInfiniteToFiniteSetReduction",
+      "axiom_audit": {
+        "OMAStreamPrefixReduction.homogeneous_stream_stabilizes_at_finite_prefix": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      "sorryAx_present": false,
+      "ofReduceBool_present": false,
+      "compilation_repairs_from_upstream_candidate": [
+        "Added set_option autoImplicit false and open OMAProjectiveLiaisonAdapter so projZeroLocus resolves properly",
+        "Replaced illegal in-tactic doc-comment /-- ... -/ before let firstIndex with standard comment -- ...",
+        "Reduced dependent if in hfirstIndex_spec via dsimp only [firstIndex]; rw [dif_pos hp]"
+      ],
+      "honest_scope_audit": {
+        "existential_only_no_computable_N_bound": true,
+        "OMAInfiniteToFiniteSetReduction_remains_conditional_on": [
+          "ClassicalKnownGeometryInputs",
+          "FiniteAsymmetricVennSectionHypothesis"
+        ],
+        "unconditional_hodge_conjecture_claimed": false
+      }
+    }
+  },
+  "python_exact_certificates": {
+    "hodge_prime_fourier_residual": {
+      "arithmetic": "exact_Q_fractions_only",
+      "moduli": [
+        6,
+        30,
+        33,
+        114
+      ],
+      "all_cases_verified": true,
+      "wall_seconds": 0.119,
+      "certificate_sha256": "87cf82bb2af79440608c56de5a974c2b5cfbf6e9d01ddef7ba5602bc0a72a4d4"
+    },
+    "verify_shioda_prime_symmetry": {
+      "arithmetic": "exact_Q_and_cyclotomic_Q_mod_Phi_only",
+      "primes_certified": [
+        3,
+        5,
+        7,
+        11,
+        13,
+        17,
+        19,
+        23,
+        29,
+        31,
+        37,
+        41,
+        43
+      ],
+      "total_odd_characters_inverted": 133,
+      "m33_unit_only_rank": 9,
+      "m33_shell_restored_rank": 10,
+      "all_checks_passed": true,
+      "wall_seconds": 1.231,
+      "certificate_sha256": "a7d7f5bfe243d5c4c83e099118342a2b7960d1fd6ea1c86c13d06a8670c98784"
+    }
+  },
+  "hygiene": {
+    "lf_only_utf8": true,
+    "zero_floats_numpy_mpmath": true,
+    "zero_operatorname_in_readme": true,
+    "zero_sorry_admit_native_decide": true,
+    "bound_file_count": 12
+  },
+  "files": {
+    "hodge_prime_fourier_residual.py": {
+      "bytes": 35814,
+      "sha256": "fbf24932e0e995d2fa69a7f2fe1d7dd3a871875e91296796d0a006af05d646c6",
+      "git_blob_sha1": "fbc312e644256ae3dd3946eef2d416d6b906109b"
+    },
+    "OMAStreamPrefixReduction.lean": {
+      "bytes": 4897,
+      "sha256": "27ac9e938a321c36cd3b4c519b7b08abfb4efe220a9839606bfc89da15a663b5",
+      "git_blob_sha1": "c29a1c11232082c45106a91e3c07cf81e89bd8d7"
+    },
+    "PrimeFourierProjector.lean": {
+      "bytes": 48457,
+      "sha256": "f3cf4f4825ea37572dcb39933eadc00e58699bda09ce4fed10843448b802d160",
+      "git_blob_sha1": "265b5d649038edc349d15e1da0be74c04926ae07"
+    },
+    "README.md": {
+      "bytes": 12680,
+      "sha256": "dc52fcd24ce51d4477b77445bd1e65b40f70de0a5e52c71bbd71bb361413f1e3",
+      "git_blob_sha1": "205051f3f72f0debc591db3e86de035e7c8d4f52"
+    },
+    "tests/PrimeFourierProjectorTest.lean": {
+      "bytes": 4570,
+      "sha256": "4c2e71a053207797913cdf814634d0b1f4c120796129cfc0e7aff387d8499064",
+      "git_blob_sha1": "e971b603663b27c52861079dad1331aa412a0fd1"
+    },
+    "tests/test_prime_fourier_and_shioda.py": {
+      "bytes": 22374,
+      "sha256": "704a3fc7a55528c8f9ae829494d084f20f39aa2f6a7e020b6086ad61cce2e5e8",
+      "git_blob_sha1": "78bedbd93b9dfa82a2d43fb41704ac02999d403a"
+    },
+    "upstream_orig/FINITE_TO_INFINITE_RESEARCH_NOTE.md": {
+      "bytes": 10761,
+      "sha256": "9cbe3af8073822a2617ff31562e53653bf9dc3378e8fcd6a66ab9e0fd446c721",
+      "git_blob_sha1": "b3a925cede680dd34df91f86fad13f6961061c84"
+    },
+    "upstream_orig/gemini-code-1798551094747.txt": {
+      "bytes": 26710,
+      "sha256": "9316ce7a3a0bd86594d2f7e32d9ad5d0a6a11628d66c8f5fff986a663dfd5cd9",
+      "git_blob_sha1": "22e03dfba77277cb90da581a8a9c3ab076b9da73"
+    },
+    "upstream_orig/hodge_prime_fourier_residual.py": {
+      "bytes": 24765,
+      "sha256": "ed9506b5816e1e3bc97796d14eb58d0a6ad578e41d9534d354dc712f143b0470",
+      "git_blob_sha1": "f517517e69e3b8499f8583130c9ce3dd74ac15c0"
+    },
+    "upstream_orig/OMAStreamPrefixReduction.lean": {
+      "bytes": 4313,
+      "sha256": "04b57553e13bc54ce1f05569c86fc9bcfcaf8b0532825c4b44dcd1fba9ef7e06",
+      "git_blob_sha1": "9931618b3877b7553414155b7d901be414222285"
+    },
+    "upstream_orig/README_OMAStreamPrefixReduction.md": {
+      "bytes": 1273,
+      "sha256": "07d327b4f2ef5a19bf28ae863a0688459dfd1cede954cddf14a2a9617c5daeb6",
+      "git_blob_sha1": "732a1c8e8ea56df7415b8784dc6cf3794f2ec3f8"
+    },
+    "verify_shioda_prime_symmetry.py": {
+      "bytes": 37007,
+      "sha256": "c8246890adfe15b3bd814d5355d46ed7194faa7998d67f5668106aded541c88d",
+      "git_blob_sha1": "8c1d03bf66c050b2017a481928c7712e84bf8c4d"
+    }
+  }
+}

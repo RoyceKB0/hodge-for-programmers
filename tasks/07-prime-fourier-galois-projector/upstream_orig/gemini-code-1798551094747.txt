@@ -1,0 +1,547 @@
+import Mathlib
+
+/-!
+# Exact Prime-Factor Fourier Projector and Galois-Orbit Correspondence
+
+Formalizes the prime-factor averaging operators
+`A_p = (1 / p) ∑_{j=0}^{p-1} T^{j (m / p)}`,
+the primitive-order projector `E_m = ∏_{p ∣ m} (I - A_p)`,
+character-kernel averaging `P_K = (1 / |K|) ∑_{g ∈ K} ρ(g)`,
+the rational Galois-orbit projector `Π = E_m ∘ P_K`, and the
+associated positive-semidefinite evolution generator `L_m = ∑_{p ∣ m} A_p`.
+
+Working through `Polynomial.aeval T` gives commutativity, correspondence
+realization in `ℚ[T]`, and algebraic-subspace preservation without needing
+a `CommMonoid` instance on `Module.End K V`.
+-/
+
+set_option autoImplicit false
+
+namespace Hodge.PrimeFourier
+
+open scoped BigOperators
+
+section PolynomialOperators
+
+variable (K : Type*) [Field K] [CharZero K]
+variable {V : Type*} [AddCommGroup V] [Module K V]
+
+/-- The order-`p` averaging polynomial `(1 / p) ∑_{j < p} X^{j * (m / p)}`. -/
+noncomputable def avgPoly (m p : ℕ) : Polynomial K :=
+  ((p : K)⁻¹) • ∑ j ∈ Finset.range p, (Polynomial.X : Polynomial K) ^ (j * (m / p))
+
+/-- The primitive-order projector polynomial `∏_{p ∈ m.primeFactors} (1 - avgPoly m p)`. -/
+noncomputable def primPoly (m : ℕ) : Polynomial K :=
+  ∏ p ∈ m.primeFactors, (1 - avgPoly K m p)
+
+/-- The prime-factor Laplacian polynomial `∑_{p ∈ m.primeFactors} avgPoly m p`. -/
+noncomputable def laplacianPoly (m : ℕ) : Polynomial K :=
+  ∑ p ∈ m.primeFactors, avgPoly K m p
+
+/-- Order-`p` averaging operator `A_p` on `V` for an endomorphism `T`. -/
+noncomputable def avgOp (T : Module.End K V) (m p : ℕ) : Module.End K V :=
+  Polynomial.aeval T (avgPoly K m p)
+
+/-- Primitive-order projector `E_m = ∏_{p ∣ m} (I - A_p)` on `V`. -/
+noncomputable def primProj (T : Module.End K V) (m : ℕ) : Module.End K V :=
+  Polynomial.aeval T (primPoly K m)
+
+/-- Evolution generator `L_m = ∑_{p ∣ m} A_p` on `V`. -/
+noncomputable def primeLaplacian (T : Module.End K V) (m : ℕ) : Module.End K V :=
+  Polynomial.aeval T (laplacianPoly K m)
+
+theorem avgOp_eq_sum (T : Module.End K V) (m p : ℕ) :
+    avgOp K T m p = ((p : K)⁻¹) • ∑ j ∈ Finset.range p, T ^ (j * (m / p)) := by
+  simp only [avgOp, avgPoly, map_smul, map_sum, map_pow, Polynomial.aeval_X]
+
+theorem primeLaplacian_eq_sum (T : Module.End K V) (m : ℕ) :
+    primeLaplacian K T m = ∑ p ∈ m.primeFactors, avgOp K T m p := by
+  simp only [primeLaplacian, laplacianPoly, avgOp, map_sum]
+
+theorem avgOp_comm (T : Module.End K V) (m p q : ℕ) :
+    avgOp K T m p * avgOp K T m q = avgOp K T m q * avgOp K T m p := by
+  simp only [avgOp, ← map_mul, mul_comm]
+
+theorem primProj_comm_T (T : Module.End K V) (m : ℕ) :
+    primProj K T m * T = T * primProj K T m := by
+  simpa only [primProj, Polynomial.aeval_X] using
+    (show Polynomial.aeval T (primPoly K m) * Polynomial.aeval T Polynomial.X =
+        Polynomial.aeval T Polynomial.X * Polynomial.aeval T (primPoly K m) by
+      rw [← map_mul, mul_comm, map_mul])
+
+theorem avgOp_idempotent {T : Module.End K V} {m p : ℕ}
+    (hTm : T ^ m = 1) (hp_dvd : p ∣ m) (hp_ne : p ≠ 0) :
+    avgOp K T m p * avgOp K T m p = avgOp K T m p := by
+  set S : Module.End K V := T ^ (m / p)
+  have hSp : S ^ p = 1 := by
+    rw [← pow_mul, Nat.div_mul_cancel hp_dvd, hTm]
+  have hsum_eq : ∑ j ∈ Finset.range p, T ^ (j * (m / p)) = ∑ j ∈ Finset.range p, S ^ j :=
+    Finset.sum_congr rfl fun j _ => by rw [← pow_mul, Nat.mul_comm]
+  have hmul_S : S * (∑ j ∈ Finset.range p, S ^ j) = ∑ j ∈ Finset.range p, S ^ j := by
+    rw [Finset.mul_sum]
+    have hshift : ∀ j, S * S ^ j = S ^ (j + 1) := fun j => (pow_succ' S j).symm
+    simp_rw [hshift]
+    have h1 : (∑ j ∈ Finset.range p, S ^ (j + 1)) + S ^ 0 =
+        (∑ j ∈ Finset.range p, S ^ j) + S ^ p := by
+      rw [← Finset.sum_range_succ' (fun j => S ^ j) p,
+          ← Finset.sum_range_succ (fun j => S ^ j) p]
+    rw [pow_zero, hSp] at h1
+    exact add_right_cancel h1
+  have hmul_Sk : ∀ k, S ^ k * (∑ j ∈ Finset.range p, S ^ j) = ∑ j ∈ Finset.range p, S ^ j := by
+    intro k
+    induction k with
+    | zero => simp
+    | succ k ih => rw [pow_succ', mul_assoc, ih, hmul_S]
+  have hsq : (∑ k ∈ Finset.range p, S ^ k) * (∑ j ∈ Finset.range p, S ^ j) =
+      (p : K) • (∑ j ∈ Finset.range p, S ^ j) := by
+    rw [Finset.sum_mul]
+    simp_rw [hmul_Sk]
+    rw [Finset.sum_const, Finset.card_range, nsmul_eq_smul_cast K]
+  have hpK : (p : K) ≠ 0 := Nat.cast_ne_zero.mpr hp_ne
+  rw [avgOp_eq_sum, hsum_eq, smul_mul_smul_comm, hsq, smul_smul, mul_assoc,
+    inv_mul_cancel₀ hpK, mul_one]
+
+private theorem aeval_prod_idempotent (T : Module.End K V) {s : Finset ℕ} {f : ℕ → Polynomial K}
+    (hf : ∀ p ∈ s, Polynomial.aeval T (f p) * Polynomial.aeval T (f p) = Polynomial.aeval T (f p)) :
+    Polynomial.aeval T (∏ p ∈ s, f p) * Polynomial.aeval T (∏ p ∈ s, f p) =
+      Polynomial.aeval T (∏ p ∈ s, f p) := by
+  induction s using Finset.induction_on with
+  | empty => simp
+  | @insert a s ha ih =>
+    rw [Finset.prod_insert ha, map_mul]
+    have hcomm : Polynomial.aeval T (∏ p ∈ s, f p) * Polynomial.aeval T (f a) =
+        Polynomial.aeval T (f a) * Polynomial.aeval T (∏ p ∈ s, f p) := by
+      rw [← map_mul, mul_comm, map_mul]
+    have ha_idem := hf a (Finset.mem_insert_self a s)
+    have hs_idem := ih (fun p hp => hf p (Finset.mem_insert_of_mem hp))
+    calc
+      (Polynomial.aeval T (f a) * Polynomial.aeval T (∏ p ∈ s, f p)) *
+          (Polynomial.aeval T (f a) * Polynomial.aeval T (∏ p ∈ s, f p))
+          = Polynomial.aeval T (f a) *
+              ((Polynomial.aeval T (∏ p ∈ s, f p) * Polynomial.aeval T (f a)) *
+                Polynomial.aeval T (∏ p ∈ s, f p)) := by simp only [mul_assoc]
+      _ = (Polynomial.aeval T (f a) * Polynomial.aeval T (f a)) *
+            (Polynomial.aeval T (∏ p ∈ s, f p) * Polynomial.aeval T (∏ p ∈ s, f p)) := by
+            rw [hcomm]; simp only [mul_assoc]
+      _ = Polynomial.aeval T (f a) * Polynomial.aeval T (∏ p ∈ s, f p) := by
+            rw [ha_idem, hs_idem]
+
+/-- `E_m` is idempotent whenever `T ^ m = 1`. -/
+theorem primProj_idempotent {T : Module.End K V} {m : ℕ} (hTm : T ^ m = 1) :
+    primProj K T m * primProj K T m = primProj K T m := by
+  refine aeval_prod_idempotent K T fun p hp => ?_
+  have hp_prime := Nat.prime_of_mem_primeFactors hp
+  have hp_dvd := Nat.dvd_of_mem_primeFactors hp
+  have hA := avgOp_idempotent K hTm hp_dvd hp_prime.ne_zero
+  rw [map_sub, map_one]
+  change (1 - avgOp K T m p) * (1 - avgOp K T m p) = 1 - avgOp K T m p
+  rw [mul_sub, sub_mul, one_mul, mul_one, hA, sub_self, sub_zero]
+
+/-- `A_p ∘ E_m = 0` for every prime factor `p` of `m`. -/
+theorem avgOp_mul_primProj {T : Module.End K V} {m p : ℕ}
+    (hTm : T ^ m = 1) (hp : p ∈ m.primeFactors) :
+    avgOp K T m p * primProj K T m = 0 := by
+  have hp_prime := Nat.prime_of_mem_primeFactors hp
+  have hp_dvd := Nat.dvd_of_mem_primeFactors hp
+  have hA := avgOp_idempotent K hTm hp_dvd hp_prime.ne_zero
+  have hfac : primPoly K m =
+      (1 - avgPoly K m p) * ∏ q ∈ m.primeFactors.erase p, (1 - avgPoly K m q) :=
+    (Finset.mul_prod_erase m.primeFactors (fun q => 1 - avgPoly K m q) hp).symm
+  rw [primProj, hfac, map_mul, ← mul_assoc, map_sub, map_one]
+  change (avgOp K T m p * (1 - avgOp K T m p)) * _ = 0
+  rw [mul_sub, mul_one, hA, sub_self, zero_mul]
+
+/-- Any `T`-invariant subspace (e.g. algebraic cycle classes) is preserved by `E_m`
+    and every polynomial correspondence in `K[T]`. -/
+theorem aeval_preserves_submodule (T : Module.End K V) (Alg : Submodule K V)
+    (hT : ∀ v ∈ Alg, T v ∈ Alg) (P : Polynomial K) :
+    ∀ v ∈ Alg, Polynomial.aeval T P v ∈ Alg := by
+  induction P using Polynomial.induction_on' with
+  | add p q hp hq =>
+    intro v hv
+    rw [map_add, LinearMap.add_apply]
+    exact Alg.add_mem (hp v hv) (hq v hv)
+  | monomial n a =>
+    intro v hv
+    rw [Polynomial.aeval_monomial, Algebra.algebraMap_eq_smul_one, smul_mul_assoc, one_mul,
+      LinearMap.smul_apply]
+    apply Alg.smul_mem
+    induction n generalizing v with
+    | zero => simpa using hv
+    | succ k ih =>
+      rw [pow_succ', LinearMap.mul_apply]
+      exact hT _ (ih v hv)
+
+theorem primProj_preserves_submodule (T : Module.End K V) (m : ℕ) (Alg : Submodule K V)
+    (hT : ∀ v ∈ Alg, T v ∈ Alg) :
+    ∀ v ∈ Alg, primProj K T m v ∈ Alg :=
+  aeval_preserves_submodule K T Alg hT (primPoly K m)
+
+/-- Every lower-order mode (`T^(m/p) v = v` for some prime `p ∣ m`) is killed by `E_m`. -/
+theorem primProj_kills_imprimitive {T : Module.End K V} {m p : ℕ}
+    (hp : p ∈ m.primeFactors) {v : V} (hv : (T ^ (m / p)) v = v) :
+    primProj K T m v = 0 := by
+  have hp_prime := Nat.prime_of_mem_primeFactors hp
+  have hpK : (p : K) ≠ 0 := Nat.cast_ne_zero.mpr hp_prime.ne_zero
+  have hpow : ∀ j, (T ^ (j * (m / p))) v = v := by
+    intro j
+    induction j with
+    | zero => simp
+    | succ j ih =>
+      rw [Nat.succ_mul, Nat.add_comm, pow_add, LinearMap.mul_apply, ih, hv]
+  have hAv : avgOp K T m p v = v := by
+    rw [avgOp_eq_sum, LinearMap.smul_apply, LinearMap.sum_apply]
+    simp_rw [hpow]
+    rw [Finset.sum_const, Finset.card_range, nsmul_eq_smul_cast K, smul_smul,
+      inv_mul_cancel₀ hpK, one_smul]
+  have hfac : primPoly K m =
+      (∏ q ∈ m.primeFactors.erase p, (1 - avgPoly K m q)) * (1 - avgPoly K m p) := by
+    rw [mul_comm]
+    exact (Finset.mul_prod_erase m.primeFactors (fun q => 1 - avgPoly K m q) hp).symm
+  rw [primProj, hfac, map_mul, LinearMap.mul_apply, map_sub, map_one, LinearMap.sub_apply]
+  change Polynomial.aeval T _ (v - avgOp K T m p v) = 0
+  rw [hAv, sub_self, map_zero]
+
+private theorem aeval_eigen (T : Module.End K V) {ζ : K} {v : V} (hv : T v = ζ • v)
+    (P : Polynomial K) :
+    Polynomial.aeval T P v = (Polynomial.aeval ζ P) • v := by
+  induction P using Polynomial.induction_on' with
+  | add p q hp hq =>
+    rw [map_add, map_add, LinearMap.add_apply, add_smul, hp, hq]
+  | monomial n a =>
+    have hpow : ∀ k, (T ^ k) v = (ζ ^ k) • v := by
+      intro k
+      induction k with
+      | zero => simp
+      | succ k ih =>
+        rw [pow_succ', LinearMap.mul_apply, ih, map_smul, hv, smul_smul, pow_succ']
+    rw [Polynomial.aeval_monomial, Polynomial.aeval_monomial,
+      Algebra.algebraMap_eq_smul_one, smul_mul_assoc, one_mul, LinearMap.smul_apply,
+      hpow, smul_smul, Algebra.algebraMap_self, RingHom.id_apply]
+
+/-- Every primitive `m`-th root-of-unity eigenvector (`ζ^m = 1`, `ζ^(m/p) ≠ 1` for `p ∣ m`)
+    is fixed identically by `E_m`. -/
+theorem primProj_fixes_primitive_eigen {T : Module.End K V} {m : ℕ} {ζ : K} {v : V}
+    (hv : T v = ζ • v) (hζm : ζ ^ m = 1)
+    (hprim : ∀ p ∈ m.primeFactors, ζ ^ (m / p) ≠ 1) :
+    primProj K T m v = v := by
+  rw [primProj, aeval_eigen K T hv]
+  have hval : Polynomial.aeval ζ (primPoly K m) = 1 := by
+    rw [primPoly, map_prod]
+    apply Finset.prod_eq_one
+    intro p hp
+    rw [map_sub, map_one, avgPoly, map_smul, map_sum]
+    have hp_dvd := Nat.dvd_of_mem_primeFactors hp
+    set ω : K := ζ ^ (m / p)
+    have hωp : ω ^ p = 1 := by rw [← pow_mul, Nat.div_mul_cancel hp_dvd, hζm]
+    have hω_ne : ω - 1 ≠ 0 := sub_ne_zero.mpr (hprim p hp)
+    have hgeom : ∑ j ∈ Finset.range p, ω ^ j = 0 := by
+      have h := geom_sum_mul ω p
+      rw [hωp, sub_self] at h
+      exact (mul_eq_zero.mp h).resolve_right hω_ne
+    have hsum_eq : ∑ j ∈ Finset.range p, Polynomial.aeval ζ ((Polynomial.X : Polynomial K) ^ (j * (m / p))) = 0 := by
+      have hterm : ∀ j, Polynomial.aeval ζ ((Polynomial.X : Polynomial K) ^ (j * (m / p))) = ω ^ j := fun j => by
+        rw [map_pow, Polynomial.aeval_X, Nat.mul_comm, pow_mul]
+      simp_rw [hterm]
+      exact hgeom
+    rw [hsum_eq, smul_zero, sub_zero]
+  rw [hval, one_smul]
+
+end PolynomialOperators
+
+/-! ## Character-Kernel Averaging and Rational Galois-Orbit Projector -/
+
+section CharacterKernel
+
+variable (K : Type*) [Field K] [CharZero K]
+variable {V : Type*} [AddCommGroup V] [Module K V]
+
+/-- Group-averaging correspondence `P_G = (1 / |G|) ∑_{g ∈ G} ρ(g)` for a finite group `G`. -/
+noncomputable def kernelAvgOp {G : Type*} [Group G] [Fintype G]
+    (ρ : G →* Module.End K V) : Module.End K V :=
+  ((Fintype.card G : K)⁻¹) • ∑ g : G, ρ g
+
+theorem kernelAvgOp_idempotent {G : Type*} [Group G] [Fintype G]
+    (ρ : G →* Module.End K V) :
+    kernelAvgOp K ρ * kernelAvgOp K ρ = kernelAvgOp K ρ := by
+  have hGne : (Fintype.card G : K) ≠ 0 := Nat.cast_ne_zero.mpr Fintype.card_ne_zero
+  have hmul : ∀ g : G, ρ g * (∑ h : G, ρ h) = ∑ h : G, ρ h := by
+    intro g
+    rw [Finset.mul_sum]
+    simp_rw [← map_mul]
+    exact Equiv.sum_comp (Equiv.mulLeft g) (fun h => ρ h)
+  rw [kernelAvgOp, smul_mul_smul_comm, Finset.sum_mul]
+  simp_rw [hmul]
+  rw [Finset.sum_const, Finset.card_univ, nsmul_eq_smul_cast K, smul_smul,
+    mul_assoc, inv_mul_cancel₀ hGne, mul_one]
+
+theorem kernelAvgOp_preserves_submodule {G : Type*} [Group G] [Fintype G]
+    (ρ : G →* Module.End K V) (Alg : Submodule K V)
+    (hρ : ∀ g : G, ∀ v ∈ Alg, ρ g v ∈ Alg) :
+    ∀ v ∈ Alg, kernelAvgOp K ρ v ∈ Alg := by
+  intro v hv
+  rw [kernelAvgOp, LinearMap.smul_apply, LinearMap.sum_apply]
+  exact Alg.smul_mem _ (Alg.sum_mem fun g _ => hρ g v hv)
+
+/-- Combined rational Galois-orbit projector `Π = E_m ∘ P_K`. -/
+noncomputable def galoisOrbitProj {G : Type*} [Group G] [Fintype G]
+    (T : Module.End K V) (m : ℕ) (ρ : G →* Module.End K V) : Module.End K V :=
+  primProj K T m * kernelAvgOp K ρ
+
+private theorem aeval_comm_of_comm {T R : Module.End K V} (h : T * R = R * T)
+    (P : Polynomial K) :
+    Polynomial.aeval T P * R = R * Polynomial.aeval T P := by
+  induction P using Polynomial.induction_on' with
+  | add p q hp hq => rw [map_add, add_mul, mul_add, hp, hq]
+  | monomial n a =>
+    have hpow : ∀ k, T ^ k * R = R * T ^ k := by
+      intro k
+      induction k with
+      | zero => simp
+      | succ k ih => rw [pow_succ', mul_assoc, ih, ← mul_assoc, h, mul_assoc]
+    rw [Polynomial.aeval_monomial, Algebra.algebraMap_eq_smul_one, smul_mul_assoc, one_mul,
+      smul_mul_assoc, mul_smul_comm, hpow]
+
+theorem galoisOrbitProj_idempotent {G : Type*} [Group G] [Fintype G]
+    {T : Module.End K V} {m : ℕ} {ρ : G →* Module.End K V}
+    (hTm : T ^ m = 1) (hcomm : ∀ g : G, T * ρ g = ρ g * T) :
+    galoisOrbitProj K T m ρ * galoisOrbitProj K T m ρ = galoisOrbitProj K T m ρ := by
+  have hTK : T * kernelAvgOp K ρ = kernelAvgOp K ρ * T := by
+    rw [kernelAvgOp, mul_smul_comm, smul_mul_assoc, Finset.mul_sum, Finset.sum_mul]
+    congr 1
+    exact Finset.sum_congr rfl fun g _ => hcomm g
+  have hEK : primProj K T m * kernelAvgOp K ρ = kernelAvgOp K ρ * primProj K T m :=
+    aeval_comm_of_comm K hTK (primPoly K m)
+  rw [galoisOrbitProj]
+  calc
+    (primProj K T m * kernelAvgOp K ρ) * (primProj K T m * kernelAvgOp K ρ)
+        = primProj K T m * ((kernelAvgOp K ρ * primProj K T m) * kernelAvgOp K ρ) := by
+          simp only [mul_assoc]
+    _ = (primProj K T m * primProj K T m) * (kernelAvgOp K ρ * kernelAvgOp K ρ) := by
+          rw [← hEK]; simp only [mul_assoc]
+    _ = primProj K T m * kernelAvgOp K ρ := by
+          rw [primProj_idempotent K hTm, kernelAvgOp_idempotent K ρ]
+
+theorem galoisOrbitProj_preserves_submodule {G : Type*} [Group G] [Fintype G]
+    (T : Module.End K V) (m : ℕ) (ρ : G →* Module.End K V) (Alg : Submodule K V)
+    (hT : ∀ v ∈ Alg, T v ∈ Alg) (hρ : ∀ g : G, ∀ v ∈ Alg, ρ g v ∈ Alg) :
+    ∀ v ∈ Alg, galoisOrbitProj K T m ρ v ∈ Alg := by
+  intro v hv
+  exact primProj_preserves_submodule K T m Alg hT _ (kernelAvgOp_preserves_submodule K ρ Alg hρ v hv)
+
+end CharacterKernel
+
+/-! ## Rational Hodge–Riemann Pairing `B`, Residual Detection, and Evolution Laplacian -/
+
+section PairingAndEvolution
+
+variable {V : Type*} [AddCommGroup V] [Module ℚ V]
+
+private theorem pow_isometry {B : V →ₗ[ℚ] V →ₗ[ℚ] ℚ} {T : Module.End ℚ V}
+    (hT_inv : ∀ x y, B (T x) (T y) = B x y) (k : ℕ) (x y : V) :
+    B ((T ^ k) x) ((T ^ k) y) = B x y := by
+  induction k generalizing x y with
+  | zero => simp
+  | succ k ih =>
+    rw [pow_succ', LinearMap.mul_apply, LinearMap.mul_apply, hT_inv, ih]
+
+theorem avgOp_selfAdjoint {B : V →ₗ[ℚ] V →ₗ[ℚ] ℚ} {T : Module.End ℚ V} {m p : ℕ}
+    (hT_inv : ∀ x y, B (T x) (T y) = B x y)
+    (hTm : T ^ m = 1) (hp_dvd : p ∣ m) (hp_pos : 0 < p) (x y : V) :
+    B (avgOp ℚ T m p x) y = B x (avgOp ℚ T m p y) := by
+  set S : Module.End ℚ V := T ^ (m / p)
+  have hSp : S ^ p = 1 := by rw [← pow_mul, Nat.div_mul_cancel hp_dvd, hTm]
+  have hS_inv : ∀ k u w, B ((S ^ k) u) ((S ^ k) w) = B u w := fun k u w => by
+    have : S ^ k = T ^ ((m / p) * k) := (pow_mul T (m / p) k).symm
+    rw [this]; exact pow_isometry hT_inv _ u w
+  have hsum_eq : ∑ j ∈ Finset.range p, T ^ (j * (m / p)) = ∑ j ∈ Finset.range p, S ^ j :=
+    Finset.sum_congr rfl fun j _ => by rw [← pow_mul, Nat.mul_comm]
+  rw [avgOp_eq_sum, hsum_eq, LinearMap.smul_apply, LinearMap.smul_apply,
+    map_smul, LinearMap.smul_apply, map_smul]
+  congr 1
+  rw [LinearMap.sum_apply, map_sum, LinearMap.sum_apply, LinearMap.sum_apply, map_sum]
+  refine Finset.sum_bij (fun j _ => (p - j) % p) ?_ ?_ ?_ ?_
+  · intro j _
+    exact Finset.mem_range.mpr (Nat.mod_lt _ hp_pos)
+  · intro j₁ hj₁ j₂ hj₂ heq
+    rw [Finset.mem_range] at hj₁ hj₂
+    by_cases h1 : j₁ = 0 <;> by_cases h2 : j₂ = 0
+    · omega
+    · subst h1
+      have hm2 : (p - j₂) % p = p - j₂ := Nat.mod_eq_of_lt (by omega)
+      simp only [Nat.sub_zero, Nat.mod_self, hm2] at heq
+      omega
+    · subst h2
+      have hm1 : (p - j₁) % p = p - j₁ := Nat.mod_eq_of_lt (by omega)
+      simp only [Nat.sub_zero, Nat.mod_self, hm1] at heq
+      omega
+    · have hm1 : (p - j₁) % p = p - j₁ := Nat.mod_eq_of_lt (by omega)
+      have hm2 : (p - j₂) % p = p - j₂ := Nat.mod_eq_of_lt (by omega)
+      rw [hm1, hm2] at heq
+      omega
+  · intro k hk
+    rw [Finset.mem_range] at hk
+    refine ⟨(p - k) % p, Finset.mem_range.mpr (Nat.mod_lt _ hp_pos), ?_⟩
+    by_cases hk0 : k = 0
+    · subst hk0; simp
+    · have h1 : (p - k) % p = p - k := Nat.mod_eq_of_lt (by omega)
+      rw [h1, show p - (p - k) = k by omega, Nat.mod_eq_of_lt hk]
+  · intro j hj
+    rw [Finset.mem_range] at hj
+    have hinv : S ^ ((p - j) % p) * S ^ j = 1 := by
+      by_cases hj0 : j = 0
+      · subst hj0; simp
+      · rw [Nat.mod_eq_of_lt (by omega), ← pow_add, show p - j + j = p by omega, hSp]
+    calc
+      B ((S ^ j) x) y = B ((S ^ ((p - j) % p)) ((S ^ j) x)) ((S ^ ((p - j) % p)) y) :=
+        (hS_inv _ _ _).symm
+      _ = B ((S ^ ((p - j) % p) * S ^ j) x) ((S ^ ((p - j) % p)) y) := rfl
+      _ = B x ((S ^ ((p - j) % p)) y) := by rw [hinv]; rfl
+
+private theorem aeval_prod_selfAdjoint {B : V →ₗ[ℚ] V →ₗ[ℚ] ℚ} {T : Module.End ℚ V}
+    {s : Finset ℕ} {f : ℕ → Polynomial ℚ}
+    (hf : ∀ p ∈ s, ∀ x y, B (Polynomial.aeval T (f p) x) y = B x (Polynomial.aeval T (f p) y)) :
+    ∀ x y, B (Polynomial.aeval T (∏ p ∈ s, f p) x) y =
+      B x (Polynomial.aeval T (∏ p ∈ s, f p) y) := by
+  induction s using Finset.induction_on with
+  | empty => intro x y; simp
+  | @insert a s ha ih =>
+    intro x y
+    rw [Finset.prod_insert ha, map_mul, LinearMap.mul_apply]
+    have hcomm : Polynomial.aeval T (∏ p ∈ s, f p) * Polynomial.aeval T (f a) =
+        Polynomial.aeval T (f a) * Polynomial.aeval T (∏ p ∈ s, f p) := by
+      rw [← map_mul, mul_comm, map_mul]
+    rw [hf a (Finset.mem_insert_self a s), ih (fun p hp => hf p (Finset.mem_insert_of_mem hp))]
+    change B x ((Polynomial.aeval T (∏ p ∈ s, f p) * Polynomial.aeval T (f a)) y) = _
+    rw [hcomm]
+
+theorem primProj_selfAdjoint {B : V →ₗ[ℚ] V →ₗ[ℚ] ℚ} {T : Module.End ℚ V} {m : ℕ}
+    (hT_inv : ∀ x y, B (T x) (T y) = B x y) (hTm : T ^ m = 1) (x y : V) :
+    B (primProj ℚ T m x) y = B x (primProj ℚ T m y) := by
+  refine aeval_prod_selfAdjoint (fun p hp u w => ?_) x y
+  have hp_prime := Nat.prime_of_mem_primeFactors hp
+  have hp_dvd := Nat.dvd_of_mem_primeFactors hp
+  rw [map_sub, map_one, LinearMap.sub_apply, LinearMap.sub_apply, map_sub, LinearMap.sub_apply,
+    map_sub]
+  change B u w - B (avgOp ℚ T m p u) w = B u w - B u (avgOp ℚ T m p w)
+  rw [avgOp_selfAdjoint hT_inv hTm hp_dvd hp_prime.pos]
+
+theorem kernelAvgOp_selfAdjoint {G : Type*} [Group G] [Fintype G]
+    {B : V →ₗ[ℚ] V →ₗ[ℚ] ℚ} {ρ : G →* Module.End ℚ V}
+    (hρ_inv : ∀ g : G, ∀ x y, B (ρ g x) (ρ g y) = B x y) (x y : V) :
+    B (kernelAvgOp ℚ ρ x) y = B x (kernelAvgOp ℚ ρ y) := by
+  rw [kernelAvgOp, LinearMap.smul_apply, LinearMap.smul_apply,
+    map_smul, LinearMap.smul_apply, map_smul]
+  congr 1
+  rw [LinearMap.sum_apply, map_sum, LinearMap.sum_apply, LinearMap.sum_apply, map_sum]
+  have hterm : ∀ g : G, B (ρ g x) y = B x (ρ g⁻¹ y) := fun g => by
+    calc
+      B (ρ g x) y = B (ρ g⁻¹ (ρ g x)) (ρ g⁻¹ y) := (hρ_inv g⁻¹ _ _).symm
+      _ = B ((ρ g⁻¹ * ρ g) x) (ρ g⁻¹ y) := rfl
+      _ = B x (ρ g⁻¹ y) := by rw [← map_mul, inv_mul_cancel, map_one]; rfl
+  simp_rw [hterm]
+  exact Equiv.sum_comp (Equiv.inv G) (fun g => B x (ρ g y))
+
+theorem galoisOrbitProj_selfAdjoint {G : Type*} [Group G] [Fintype G]
+    {B : V →ₗ[ℚ] V →ₗ[ℚ] ℚ} {T : Module.End ℚ V} {m : ℕ} {ρ : G →* Module.End ℚ V}
+    (hT_inv : ∀ x y, B (T x) (T y) = B x y)
+    (hρ_inv : ∀ g : G, ∀ x y, B (ρ g x) (ρ g y) = B x y)
+    (hTm : T ^ m = 1) (hcomm : ∀ g : G, T * ρ g = ρ g * T) (x y : V) :
+    B (galoisOrbitProj ℚ T m ρ x) y = B x (galoisOrbitProj ℚ T m ρ y) := by
+  have hTK : T * kernelAvgOp ℚ ρ = kernelAvgOp ℚ ρ * T := by
+    rw [kernelAvgOp, mul_smul_comm, smul_mul_assoc, Finset.mul_sum, Finset.sum_mul]
+    congr 1
+    exact Finset.sum_congr rfl fun g _ => hcomm g
+  have hEK : primProj ℚ T m * kernelAvgOp ℚ ρ = kernelAvgOp ℚ ρ * primProj ℚ T m :=
+    aeval_comm_of_comm ℚ hTK (primPoly ℚ m)
+  rw [galoisOrbitProj, LinearMap.mul_apply, primProj_selfAdjoint hT_inv hTm,
+    kernelAvgOp_selfAdjoint hρ_inv]
+  change B x ((kernelAvgOp ℚ ρ * primProj ℚ T m) y) = _
+  rw [← hEK]
+
+/-- **Exact residual-detection bridge:**
+    For a target residual `r` in the primitive Galois orbit (`Π r = r`) and any
+    algebraic seed `z₀ ∈ Alg`, the projected cycle `z := Π z₀` lies in `Alg`
+    and satisfies `B r z = B r z₀` (so `B r z ≠ 0 ↔ B r z₀ ≠ 0`). -/
+theorem galoisOrbitProj_residual_detect {G : Type*} [Group G] [Fintype G]
+    {B : V →ₗ[ℚ] V →ₗ[ℚ] ℚ} {T : Module.End ℚ V} {m : ℕ} {ρ : G →* Module.End ℚ V}
+    (Alg : Submodule ℚ V)
+    (hT_alg : ∀ v ∈ Alg, T v ∈ Alg) (hρ_alg : ∀ g : G, ∀ v ∈ Alg, ρ g v ∈ Alg)
+    (hT_inv : ∀ x y, B (T x) (T y) = B x y)
+    (hρ_inv : ∀ g : G, ∀ x y, B (ρ g x) (ρ g y) = B x y)
+    (hTm : T ^ m = 1) (hcomm : ∀ g : G, T * ρ g = ρ g * T)
+    {r z₀ : V} (hr : galoisOrbitProj ℚ T m ρ r = r) (hz₀ : z₀ ∈ Alg) :
+    galoisOrbitProj ℚ T m ρ z₀ ∈ Alg ∧
+      B r (galoisOrbitProj ℚ T m ρ z₀) = B r z₀ := by
+  refine ⟨galoisOrbitProj_preserves_submodule ℚ T m ρ Alg hT_alg hρ_alg z₀ hz₀, ?_⟩
+  rw [← galoisOrbitProj_selfAdjoint hT_inv hρ_inv hTm hcomm, hr]
+
+/-- **Positive semidefiniteness of the evolution Laplacian `L_m = ∑_{p ∣ m} A_p`:**
+    `B (L_m v) v = ∑_{p ∣ m} B (A_p v) (A_p v) ≥ 0`. -/
+theorem primeLaplacian_energy {B : V →ₗ[ℚ] V →ₗ[ℚ] ℚ} {T : Module.End ℚ V} {m : ℕ}
+    (hT_inv : ∀ x y, B (T x) (T y) = B x y) (hTm : T ^ m = 1) (v : V) :
+    B (primeLaplacian ℚ T m v) v =
+      ∑ p ∈ m.primeFactors, B (avgOp ℚ T m p v) (avgOp ℚ T m p v) := by
+  rw [primeLaplacian_eq_sum, LinearMap.sum_apply, map_sum, LinearMap.sum_apply]
+  refine Finset.sum_congr rfl fun p hp => ?_
+  have hp_prime := Nat.prime_of_mem_primeFactors hp
+  have hp_dvd := Nat.dvd_of_mem_primeFactors hp
+  have hA := avgOp_idempotent ℚ hTm hp_dvd hp_prime.ne_zero
+  calc
+    B (avgOp ℚ T m p v) v = B ((avgOp ℚ T m p * avgOp ℚ T m p) v) v := by rw [hA]
+    _ = B (avgOp ℚ T m p v) (avgOp ℚ T m p v) :=
+      avgOp_selfAdjoint hT_inv hTm hp_dvd hp_prime.pos _ _
+
+theorem primeLaplacian_psd {B : V →ₗ[ℚ] V →ₗ[ℚ] ℚ} {T : Module.End ℚ V} {m : ℕ}
+    (hT_inv : ∀ x y, B (T x) (T y) = B x y)
+    (hB_nonneg : ∀ x, 0 ≤ B x x) (hTm : T ^ m = 1) (v : V) :
+    0 ≤ B (primeLaplacian ℚ T m v) v := by
+  rw [primeLaplacian_energy hT_inv hTm]
+  exact Finset.sum_nonneg fun p _ => hB_nonneg _
+
+/-- **Equilibrium characterization of `du/dt = -L_m u`:**
+    When `B` is positive definite, `ker L_m = range E_m`. -/
+theorem primeLaplacian_ker_eq_primProj_range {B : V →ₗ[ℚ] V →ₗ[ℚ] ℚ}
+    {T : Module.End ℚ V} {m : ℕ}
+    (hT_inv : ∀ x y, B (T x) (T y) = B x y)
+    (hB_pos : ∀ x, x ≠ 0 → 0 < B x x) (hTm : T ^ m = 1) :
+    LinearMap.ker (primeLaplacian ℚ T m) = LinearMap.range (primProj ℚ T m) := by
+  have hB_nonneg : ∀ x, 0 ≤ B x x := fun x => by
+    by_cases hx : x = 0
+    · subst hx; simp
+    · exact le_of_lt (hB_pos x hx)
+  ext v
+  simp only [LinearMap.mem_ker, LinearMap.mem_range]
+  constructor
+  · intro hv
+    have hE0 : ∑ p ∈ m.primeFactors, B (avgOp ℚ T m p v) (avgOp ℚ T m p v) = 0 := by
+      rw [← primeLaplacian_energy hT_inv hTm, hv, map_zero, LinearMap.zero_apply]
+    have hall : ∀ p ∈ m.primeFactors, avgOp ℚ T m p v = 0 := by
+      intro p hp
+      have hterm := (Finset.sum_eq_zero_iff_of_nonneg (fun q _ => hB_nonneg _)).mp hE0 p hp
+      by_contra hne
+      linarith [hB_pos _ hne]
+    refine ⟨v, ?_⟩
+    have hfix : ∀ s : Finset ℕ, (∀ p ∈ s, avgOp ℚ T m p v = 0) →
+        Polynomial.aeval T (∏ p ∈ s, (1 - avgPoly ℚ m p)) v = v := by
+      intro s
+      induction s using Finset.induction_on with
+      | empty => intro _; simp
+      | @insert a s ha ih =>
+        intro hs
+        rw [Finset.prod_insert ha, map_mul, LinearMap.mul_apply,
+          ih (fun p hp => hs p (Finset.mem_insert_of_mem hp)),
+          map_sub, map_one, LinearMap.sub_apply]
+        change v - avgOp ℚ T m a v = v
+        rw [hs a (Finset.mem_insert_self a s), sub_zero]
+    exact hfix m.primeFactors hall
+  · rintro ⟨w, rfl⟩
+    rw [primeLaplacian_eq_sum, LinearMap.sum_apply]
+    apply Finset.sum_eq_zero
+    intro p hp
+    change (avgOp ℚ T m p * primProj ℚ T m) w = 0
+    rw [avgOp_mul_primProj ℚ hTm hp, LinearMap.zero_apply]
+
+end PairingAndEvolution
+
+end Hodge.PrimeFourier

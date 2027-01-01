@@ -1,0 +1,248 @@
+{
+  "schema": "gorenstein-liaison-delta-d-descent-verification/v1",
+  "python_version": "3.15.3",
+  "stdlib_only_zero_float": true,
+  "target_degrees": [
+    4,
+    6,
+    33,
+    50,
+    114
+  ],
+  "composite_degrees": [
+    6,
+    33,
+    50,
+    114
+  ],
+  "certificate_sha256": "9fba08d767408895da5ea73d85606d6bc598d5b46ee25f7e2e6c08aa56c0def3",
+  "exported_theorems_count": 25,
+  "total_audited_theorems_count": 29,
+  "lean_toolchains": {
+    "lean_4_33_1": {
+      "toolchain_spec": "leanprover/lean4:v4.33.1",
+      "lean_version": "Lean (version 4.33.1, x86_64-w64-windows-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)",
+      "lake_version": "Lake version 5.0.0-src+819816b (Lean version 4.33.1)",
+      "mathlib_commit": "0df444a360eaa60ab8c11dca51a86af692955474",
+      "lake_manifest_sha256": "ddb81be195948f01b86a61ee43d4d58a07cfbeebee578dc1321029af7f1a8e6c",
+      "modules": {
+        "GorensteinDeltaDDescent": {
+          "lean_returncode": 0,
+          "lean_attempts": 1,
+          "lean_wall_seconds": 10.6397,
+          "leanchecker_returncode": 0,
+          "leanchecker_attempts": 1,
+          "leanchecker_wall_seconds": 26.4892,
+          "leanchecker_output": "replaying GorensteinDeltaDDescent",
+          "single_line_axiom_audits": 0
+        },
+        "GorensteinDeltaDDescentTest": {
+          "lean_returncode": 0,
+          "lean_attempts": 1,
+          "lean_wall_seconds": 9.0891,
+          "leanchecker_returncode": 0,
+          "leanchecker_attempts": 1,
+          "leanchecker_wall_seconds": 24.825,
+          "leanchecker_output": "replaying GorensteinDeltaDDescentTest",
+          "single_line_axiom_audits": 29
+        }
+      }
+    },
+    "lean_4_35_0": {
+      "toolchain_spec": "leanprover/lean4:v4.35.0",
+      "lean_version": "Lean (version 4.35.0, x86_64-w64-windows-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
+      "lake_version": "Lake version 5.0.0-src+eb6cafb (Lean version 4.35.0)",
+      "mathlib_commit": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+      "lake_manifest_sha256": "6fcb8417bf0d6056cebf3c9f9bacd4569f21f3b9c571c60649150b9118b55147",
+      "modules": {
+        "GorensteinDeltaDDescent": {
+          "lean_returncode": 0,
+          "lean_attempts": 1,
+          "lean_wall_seconds": 10.7426,
+          "leanchecker_returncode": 0,
+          "leanchecker_attempts": 1,
+          "leanchecker_wall_seconds": 8.604,
+          "leanchecker_output": "replaying GorensteinDeltaDDescent",
+          "single_line_axiom_audits": 0
+        },
+        "GorensteinDeltaDDescentTest": {
+          "lean_returncode": 0,
+          "lean_attempts": 1,
+          "lean_wall_seconds": 9.2606,
+          "leanchecker_returncode": 0,
+          "leanchecker_attempts": 1,
+          "leanchecker_wall_seconds": 8.8411,
+          "leanchecker_output": "replaying GorensteinDeltaDDescentTest",
+          "single_line_axiom_audits": 29
+        }
+      }
+    }
+  },
+  "axiom_audit": {
+    "Hodge.GorensteinDeltaD.ciHyperplane_hodgeDiscriminant_zero": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Hodge.GorensteinDeltaD.plane_hodgeDiscriminant_eq_cube": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Hodge.GorensteinDeltaD.quadric_hodgeDiscriminant_eq": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Hodge.GorensteinDeltaD.cubicScroll_hodgeDiscriminant_eq": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Hodge.GorensteinDeltaD.quarticScroll_hodgeDiscriminant_eq": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Hodge.GorensteinDeltaD.rationalScroll_hodgeDiscriminant_general": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Hodge.GorensteinDeltaD.canonical_anchor_ordering": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Hodge.GorensteinDeltaD.canonical_discriminants_d4_d6_d33_d50_d114": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Hodge.GorensteinDeltaD.gorenstein_liaison_shift_law": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Hodge.GorensteinDeltaD.gorenstein_liaison_shift_law_prim": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Hodge.GorensteinDeltaD.ci_link_discriminant_zero_and_level_set_trapped": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Hodge.GorensteinDeltaD.non_ci_gorenstein_strict_descent": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Hodge.GorensteinDeltaD.non_ci_strict_descent_nonneg": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Hodge.GorensteinDeltaD.union_disc_non_overlap_cutoff": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Hodge.GorensteinDeltaD.lexPotential_strict_drop_non_ci": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Hodge.GorensteinDeltaD.lexPotential_strict_drop_ci": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Hodge.GorensteinDeltaD.lexicographic_2d_termination": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Hodge.GorensteinDeltaD.gl2_unimodular_preserves_gram_det": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Hodge.GorensteinDeltaD.gauss_lll_shear_strict_norm_drop": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Hodge.GorensteinDeltaD.gauss_lll_reduced_hermite_bound": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Hodge.GorensteinDeltaD.descent_and_gl2_cert_d4": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Hodge.GorensteinDeltaD.descent_and_gl2_cert_d6": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Hodge.GorensteinDeltaD.descent_and_gl2_cert_d33": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Hodge.GorensteinDeltaD.descent_and_gl2_cert_d50": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Hodge.GorensteinDeltaD.descent_and_gl2_cert_d114": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Hodge.GorensteinDeltaDTest.check_core_defs": [
+      "propext"
+    ],
+    "Hodge.GorensteinDeltaDTest.check_d114Step_terminates": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Hodge.GorensteinDeltaDTest.check_gl2_both_signs": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Hodge.GorensteinDeltaDTest.check_gauss_shear_d4": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  "files": {
+    "GorensteinDeltaDDescent.lean": {
+      "bytes": 27910,
+      "sha256": "5335ac242a56c94ed6b2d0a4d8e1975e9ba14a3e3f37d3f151e2a398398e486c",
+      "git_blob_sha1": "e600d38e34b1d9727c31ab29d026ae07361a75a1"
+    },
+    "hodge_orbit_delta_d_lll_descent.py": {
+      "bytes": 50665,
+      "sha256": "f0a4ad14ec1831ec41e77cb467fe683709c3032b7a5e2cbc9454872df9961670",
+      "git_blob_sha1": "a66f490534c52d2c8a55466f335e3fa155dc27bf"
+    },
+    "README.md": {
+      "bytes": 6948,
+      "sha256": "63c4161e43ed0dbe195b64259afab2688fb539f070e96bc7b4bbada76fa187dc",
+      "git_blob_sha1": "2db7f40925c9e3c2a989b2d57f3d3dfb7e2c4354"
+    },
+    "tests/GorensteinDeltaDDescentTest.lean": {
+      "bytes": 5171,
+      "sha256": "d78b923659b926650f8c7eadc5e925a1d7b6ddddf216b80b81f60ee2777f6311",
+      "git_blob_sha1": "7a0e3d7b7e05264ad32c5014e44d576878f8b870"
+    },
+    "tests/test_gorenstein_delta_d_descent.py": {
+      "bytes": 24342,
+      "sha256": "ecf7f627c82af70708980e66e6c4096607e1eab28005f0fb463dea5b96a44fbc",
+      "git_blob_sha1": "a6ab543982300825c1e11b55e24cf9654a823a84"
+    }
+  },
+  "runs": [
+    {
+      "script": "hodge_orbit_delta_d_lll_descent.py",
+      "returncode": 0,
+      "wall_seconds": 1.0723,
+      "stdout": "[PASS] X_4 (primes=[2], omega=1): Delta_4(P^2)=27, GL2 LLL det(U)=-1 (8251->64), 2D descent 115->0 (7 steps), Pi_4 rank=2 B(r,Pi z0)=9 span 2->3\n[PASS] X_6 (primes=[2, 3], omega=2): Delta_6(P^2)=125, GL2 LLL det(U)=+1 (97700->368), 2D descent 533->0 (7 steps), Pi_6 rank=2 B(r,Pi z0)=16 span 2->3\n[PASS] X_33 (primes=[3, 11], omega=2): Delta_33(P^2)=32768, GL2 LLL det(U)=-1 (10259664->125054), 2D descent 158078->0 (7 steps), Pi_33 rank=20 B(r,Pi z0)=1197/20 span 2->3\n[PASS] X_50 (primes=[2, 5], omega=2): Delta_50(P^2)=117649, GL2 LLL det(U)=+1 (94329156->456384), 2D descent 574425->0 (7 steps), Pi_50 rank=20 B(r,Pi z0)=60 span 2->3\n[PASS] X_114 (primes=[2, 3, 19], omega=3): Delta_114(P^2)=1442897, GL2 LLL det(U)=-1 (455667081->5695424), 2D descent 7139225->0 (7 steps), Pi_114 rank=36 B(r,Pi z0)=1295/12 span 2->3\n[PASS] Certificate SHA-256: 9fba08d767408895da5ea73d85606d6bc598d5b46ee25f7e2e6c08aa56c0def3\n"
+    }
+  ]
+}

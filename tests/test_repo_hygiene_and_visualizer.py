@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Cross-repository non-Lean receipt, LF/patch hygiene, and GitHub Pages visualizer
-integrity verification suite (runs on both ubuntu-latest and windows-latest CI).
+"""Cross-repository non-Lean receipt, LF/patch hygiene, and 5-tab GitHub Pages
+visualizer integrity verification suite (runs on both ubuntu-latest and windows-latest CI).
 """
 
 from __future__ import annotations
@@ -28,6 +28,8 @@ ALL_PACKAGES = (
     "04b-r2-l92-ci",
     "05-wst-cb1-tame",
     "06-w8-k22-and-picard-fuchs",
+    "07-prime-fourier-galois-projector",
+    "08-gorenstein-liaison-delta-d-descent",
 )
 
 
@@ -36,7 +38,7 @@ def _git_blob_sha1(data: bytes) -> str:
 
 
 class TestReceiptsAndPatchHygiene(unittest.TestCase):
-    """Verify SHA-256 / Git-blob-SHA1 receipt bindings and LF hygiene across all 7 packages."""
+    """Verify SHA-256 / Git-blob-SHA1 receipt bindings and LF hygiene across all 9 packages."""
 
     def test_01_all_verification_receipts_match_disk_exactly(self) -> None:
         for pkg_name in ALL_PACKAGES:
@@ -100,8 +102,12 @@ class TestReceiptsAndPatchHygiene(unittest.TestCase):
             TASKS_DIR / "01-wst-kalmar-primegrid/labs/wst-hodge-lab/lean/drafts/HodgeKalmarPrimeGridTarget.lean",
             TASKS_DIR / "02-wst-hodge-rankdata/labs/wst-hodge-lab/lean/HodgeRankData.lean",
             TASKS_DIR / "04a-wst-spanning-assembly/labs/wst-hodge-lab/lean/HodgeSpanningDescentAssembly.lean",
+            TASKS_DIR / "07-prime-fourier-galois-projector/PrimeFourierProjector.lean",
+            TASKS_DIR / "07-prime-fourier-galois-projector/OMAStreamPrefixReduction.lean",
+            TASKS_DIR / "08-gorenstein-liaison-delta-d-descent/GorensteinDeltaDDescent.lean",
         ]
         for target in checked_targets:
+            self.assertTrue(target.is_file(), f"Missing Lean target {target}")
             raw = target.read_bytes()
             self.assertNotIn(b"\r\n", raw, f"CRLF in {target}")
             txt = re.sub(r"/-.*?-/", "", raw.decode("utf-8"), flags=re.S)
@@ -131,17 +137,28 @@ class TestReceiptsAndPatchHygiene(unittest.TestCase):
         banned = "\\" + "operatorname{"
         for md in (TASKS_DIR / "04b-r2-l92-ci/papers/hodge-conjecture/leaf-92-cycle-samples/geometry").glob("*.md"):
             self.assertNotIn(banned, md.read_text(encoding="utf-8"), f"Disallowed macro in {md.name}")
-        readme06 = (TASKS_DIR / "06-w8-k22-and-picard-fuchs/README.md").read_text(encoding="utf-8")
-        self.assertNotIn(banned, readme06)
+        for rel_md in (
+            "06-w8-k22-and-picard-fuchs/README.md",
+            "07-prime-fourier-galois-projector/README.md",
+            "08-gorenstein-liaison-delta-d-descent/README.md",
+        ):
+            md_path = TASKS_DIR / rel_md
+            self.assertTrue(md_path.is_file(), f"Missing {rel_md}")
+            self.assertNotIn(banned, md_path.read_text(encoding="utf-8"), f"Disallowed macro in {rel_md}")
 
 
 class TestVisualizerIntegrity(unittest.TestCase):
-    """Verify docs/index.html, docs/visualizers/index.html, and exact_certificates.json."""
+    """Verify docs/index.html, 5-tab docs/visualizers/index.html, and exact_certificates.json."""
 
     def test_05_certificates_json_matches_live_exact_verifiers(self) -> None:
         sys.path.insert(0, str(TASKS_DIR / "06-w8-k22-and-picard-fuchs"))
+        sys.path.insert(0, str(TASKS_DIR / "07-prime-fourier-galois-projector"))
+        sys.path.insert(0, str(TASKS_DIR / "08-gorenstein-liaison-delta-d-descent"))
         import verify_k22_curvature_window as k22  # noqa: E402
         import verify_picard_fuchs_finite_gate as pf  # noqa: E402
+        import hodge_prime_fourier_residual as fourier  # noqa: E402
+        import verify_shioda_prime_symmetry as shioda  # noqa: E402
+        import hodge_orbit_delta_d_lll_descent as gor  # noqa: E402
 
         cert_path = VIZ_DIR / "exact_certificates.json"
         self.assertTrue(cert_path.is_file(), "Missing docs/visualizers/exact_certificates.json")
@@ -152,20 +169,41 @@ class TestVisualizerIntegrity(unittest.TestCase):
         live_k22 = k22.build_full_certificate()
         live_pf = pf.build_picard_fuchs_certificate()
         live_mcp = pf.build_mcp_jsonl_records(live_pf)
+        live_fsweep = fourier.build_fourier_sweep_certificate()
+        live_shioda = shioda.build_shioda_certificate()
+        live_gor = gor.build_gorenstein_delta_d_certificate()
 
         self.assertEqual(disk_bundle["k22_curvature_window"]["certificate_sha256"], live_k22["certificate_sha256"])
         self.assertEqual(disk_bundle["picard_fuchs_finite_gate"]["certificate_sha256"], live_pf["certificate_sha256"])
         self.assertEqual(disk_bundle["mcp_jsonrpc_payloads"], live_mcp)
+        self.assertEqual(disk_bundle["prime_fourier_sweep"]["certificate_sha256"], live_fsweep["certificate_sha256"])
+        self.assertEqual(disk_bundle["shioda_prime_symmetry"]["certificate_sha256"], live_shioda["certificate_sha256"])
+        self.assertEqual(disk_bundle["gorenstein_delta_d_descent"]["certificate_sha256"], live_gor["certificate_sha256"])
 
-        # Regression checks: shifted sharpness controls are NOT float-1e-12 traps, and ray carries exact p/q strings
+        # Regression checks: shifted sharpness controls, vacuous flag trap, 77d5486a/b554509e wall, and ray fractions
         sc = disk_bundle["picard_fuchs_finite_gate"]["sharpness_controls"]
         self.assertFalse(sc["shifted_indicial_m2_rejected_insufficient"]["float_1e12_trap_would_accept"])
         self.assertFalse(sc["shifted_indicial_m3_catches_t3_solution"]["float_1e12_trap_would_accept"])
         self.assertEqual(sc["shifted_indicial_m3_catches_t3_solution"]["first_nonzero_series_order"], 3)
+        vt = disk_bundle["picard_fuchs_finite_gate"]["vacuous_flag_traps"]
+        self.assertEqual(
+            vt["glove_engine_empty_test_set_te_res_none"]["verdict"],
+            "REJECTED_VACUOUS_EMPTY_TEST_SET_TE_RES_NONE",
+        )
         ray0 = disk_bundle["k22_curvature_window"]["su44_ray_m1_to_m10"][0]
         self.assertEqual(ray0["r80_min_slope"], "1/80")
         self.assertEqual(ray0["r16_min_slope"], "1/16")
         self.assertEqual(ray0["r16_centered_ch3_theta_at_b0"], "1/32")
+        co = disk_bundle["k22_curvature_window"]["cross_return_polar_trace_obstruction"]
+        self.assertEqual(co["naturality_16dir_kernel"]["s_1_H1_2"]["polar_kernel_dim"], 8)
+        self.assertEqual(co["naturality_16dir_kernel"]["s_2_H1_3"]["polar_kernel_dim"], 28)
+        self.assertEqual(co["b554509e_one_swap_overlap"]["swap_arrows_sign_filter_4096"]["compensated_unequal_hits"], 0)
+        self.assertEqual(disk_bundle["shioda_prime_symmetry"]["composite_m33_shells"]["unit_only_rank"], 9)
+        self.assertEqual(
+            disk_bundle["shioda_prime_symmetry"]["composite_m33_shells"]["conductor_11_shell_d3"]["augmented_cols_rank"],
+            10,
+        )
+        self.assertEqual(disk_bundle["gorenstein_delta_d_descent"]["target_degrees"], [4, 6, 33, 50, 114])
 
         no_sha = {k: v for k, v in disk_bundle.items() if k != "bundle_sha256"}
         recomputed = hashlib.sha256(
@@ -192,9 +230,9 @@ class TestVisualizerIntegrity(unittest.TestCase):
             )
 
         viz_txt = viz_path.read_text(encoding="utf-8")
-        for tab_id in ("tab-artin", "tab-k22", "tab-pf"):
-            self.assertIn(f'id="{tab_id}"', viz_txt)
-        for marker in ("agLog10MPlus1", "evalExactCone", "zeroSeriesFail"):
+        for tab_id in ("tab-artin", "tab-k22", "tab-pf", "tab-fourier", "tab-gorenstein"):
+            self.assertIn(f'id="{tab_id}"', viz_txt, f"Missing tab panel {tab_id}")
+        for marker in ("agLog10MPlus1", "evalExactCone", "zeroSeriesFail", "solveExactEigenspaceWeights", "renderGorensteinTab"):
             self.assertIn(marker, viz_txt, f"Missing expected visualizer helper {marker}")
 
         m_json = re.search(
@@ -206,6 +244,7 @@ class TestVisualizerIntegrity(unittest.TestCase):
         assert m_json is not None
         embedded = json.loads(m_json.group(1))
         self.assertEqual(embedded["bundle_sha256"], cert_bundle["bundle_sha256"])
+        self.assertEqual(embedded, cert_bundle)
 
         scripts = re.findall(r"<script>\s*(.*?)\s*</script>", viz_txt, re.S)
         self.assertEqual(len(scripts), 1, f"Expected 1 inline JS block, got {len(scripts)}")

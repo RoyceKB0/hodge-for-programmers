@@ -41,6 +41,8 @@ BANNED_CALLS = {
     "seed",
 }
 SCRIPTS = ("verify_k22_curvature_window.py", "verify_picard_fuchs_finite_gate.py")
+_K22_SUBPROC_JSON_BYTES: bytes | None = None
+_K22_INPROC_CERT: dict[str, object] | None = None
 
 
 def _scratch_dir() -> str | None:
@@ -89,32 +91,42 @@ class TestAstAndRuntimePurity(unittest.TestCase):
                         self.assertNotIn(func_name, BANNED_CALLS, f"Banned call {func_name}() in {fname}")
 
     def test_02_subprocess_numpy_blocked_under_5s(self) -> None:
-        for fname in SCRIPTS:
-            script = BASE_DIR / fname
-            runner = (
-                "import runpy, sys; "
-                "sys.modules['numpy'] = None; "
-                "sys.modules['scipy'] = None; "
-                "sys.modules['sympy'] = None; "
-                "sys.modules['random'] = None; "
-                f"runpy.run_path({str(script)!r}, run_name='__main__')"
-            )
-            t0 = time.perf_counter()
-            res = subprocess.run(
-                [sys.executable, "-B", "-c", runner],
-                capture_output=True,
-                text=True,
-                encoding="utf-8",
-                check=False,
-            )
-            elapsed = time.perf_counter() - t0
-            self.assertEqual(res.returncode, 0, f"{fname} failed:\n{res.stdout}\n{res.stderr}")
-            self.assertLess(elapsed, 5.0, f"{fname} took {elapsed:.3f}s (>5s)")
-            self.assertIn("[PASS]", res.stdout)
-            self.assertIsNone(
-                re.search(r"\d(?:\.\d+)?e[+-]\d+", res.stdout, re.IGNORECASE),
-                f"Float scientific notation detected in {fname} output:\n{res.stdout}",
-            )
+        global _K22_SUBPROC_JSON_BYTES
+        with tempfile.TemporaryDirectory(prefix="w8-sub-", dir=_scratch_dir()) as tmp:
+            tdir = pathlib.Path(tmp)
+            for fname in SCRIPTS:
+                script = BASE_DIR / fname
+                extra_argv = ""
+                out_json = tdir / f"{fname}.json"
+                if fname == "verify_k22_curvature_window.py":
+                    extra_argv = f"sys.argv = [{str(script)!r}, '--json-out', {str(out_json)!r}]; "
+                runner = (
+                    "import runpy, sys; "
+                    "sys.modules['numpy'] = None; "
+                    "sys.modules['scipy'] = None; "
+                    "sys.modules['sympy'] = None; "
+                    "sys.modules['random'] = None; "
+                    f"{extra_argv}"
+                    f"runpy.run_path({str(script)!r}, run_name='__main__')"
+                )
+                t0 = time.perf_counter()
+                res = subprocess.run(
+                    [sys.executable, "-B", "-c", runner],
+                    capture_output=True,
+                    text=True,
+                    encoding="utf-8",
+                    check=False,
+                )
+                elapsed = time.perf_counter() - t0
+                self.assertEqual(res.returncode, 0, f"{fname} failed:\n{res.stdout}\n{res.stderr}")
+                self.assertLess(elapsed, 5.0, f"{fname} took {elapsed:.3f}s (>5s)")
+                self.assertIn("[PASS]", res.stdout)
+                self.assertIsNone(
+                    re.search(r"\d(?:\.\d+)?e[+-]\d+", res.stdout, re.IGNORECASE),
+                    f"Float scientific notation detected in {fname} output:\n{res.stdout}",
+                )
+                if fname == "verify_k22_curvature_window.py":
+                    _K22_SUBPROC_JSON_BYTES = out_json.read_bytes()
 
 
 class TestK22CurvatureAndMovingDirections(unittest.TestCase):
@@ -254,6 +266,130 @@ class TestK22CurvatureAndMovingDirections(unittest.TestCase):
         self.assertEqual(em["rotation_model_moving_dim"], 4)
         self.assertEqual(em["diagonal_model_moving_dim"], 0)
 
+    def test_08b_strict_axes_crossed_and_b554509e_polar_trace_obstruction(self) -> None:
+        global _K22_INPROC_CERT
+        cert = k22.build_full_certificate()
+        _K22_INPROC_CERT = cert
+        self.assertEqual(
+            cert["upstream_r2_anchor"],
+            "PhantasticUniverse/formal-research@b554509e30044ee76fdab162888d9cd6ec394e08",
+        )
+        self.assertEqual(
+            cert["r2_77d5486a_anchor"],
+            "PhantasticUniverse/formal-research@77d5486afe586c2e8ae2c6b0e7e0e16774521920",
+        )
+        # Preserve backward-compatible ray & witness keys
+        ray0 = cert["su44_ray_m1_to_m10"][0]
+        self.assertEqual(ray0["r80_min_slope"], "1/80")
+        self.assertEqual(ray0["r16_min_slope"], "1/16")
+        self.assertEqual(ray0["r16_centered_ch3_theta_at_b0"], "1/32")
+        for req_key in (
+            "witnesses",
+            "k22_cut_bounds_r80",
+            "k22_cut_bounds_r16",
+            "eight_moving_directions",
+            "certificate_sha256",
+        ):
+            self.assertIn(req_key, cert)
+
+        # STRICT.md & AXES.md interior SU(4,4) witnesses
+        sa = cert["strict_and_axes_witnesses"]
+        sm = sa["strict_convex_hull_moments"]
+        self.assertEqual(sm["r16_interior"]["min_a2_over_r"], "9/4")
+        self.assertEqual(sm["r16_interior"]["profiles_verified"], 16)
+        self.assertTrue(sm["r16_interior"]["all_strict_sub_half_mass"])
+        self.assertEqual(sm["r283_interior"]["min_a2_over_r"], "324/283")
+        self.assertEqual(sm["r283_interior"]["profiles_verified"], 16)
+        self.assertTrue(sm["r283_interior"]["all_strict_sub_half_mass"])
+        self.assertTrue(sa["strict_r16_witness"]["su44_invariant"])
+        self.assertFalse(sa["strict_r16_witness"]["any_hits_he_equality"])
+        self.assertTrue(sa["axes_r283_witness"]["su44_invariant"])
+        self.assertEqual(sa["axes_r283_witness"]["total_rank"], 320356)
+        self.assertEqual(sa["axes_r283_witness"]["theta_coeff"], 27168)
+        pad = sa["axes_r283_padding"]
+        self.assertEqual(
+            pad["table_counts"],
+            {"all_neg": 16, "triples": 32, "singles": 40, "signed_pairs": 168, "total": 256},
+        )
+        self.assertEqual(pad["subset_sums_neg2_pow_s"], {"1": -2, "2": 4, "3": -8, "4": 16})
+        self.assertEqual(pad["base_pure_rank"], 255)
+        self.assertEqual(pad["outgoing_P_index_one_min_degree"], 1071644672)
+        self.assertEqual(pad["axis_degrees_xy"], [12, 192])
+        self.assertEqual(pad["channel_return_span"], 16)
+        for tau_k in ("tau_0", "tau_1"):
+            self.assertEqual(pad["tau_results"][tau_k]["primitive_trace_obstruction_rank_x"], 8)
+            self.assertEqual(pad["tau_results"][tau_k]["primitive_trace_obstruction_rank_y"], 8)
+            self.assertEqual(pad["tau_results"][tau_k]["simultaneous_determinant_controls_verified"], 8)
+
+        # CROSSED.md signed 1024-line (4/16) & regrouped Markman (8/16) moving families
+        cr = cert["crossed_moving_families"]["results"]
+        for tau_i, tau_k in ((0, "tau_0"), (1, "tau_1")):
+            s1024 = cr[tau_k]["signed_1024"]
+            self.assertEqual(s1024["total_lines"], 1024)
+            self.assertEqual(s1024["primitive_coeff_T_tau"], 128)
+            self.assertEqual(s1024["persistent_all_positive_lines"], 64)
+            self.assertEqual(s1024["disk_constraint_rank"], 12)
+            self.assertEqual(s1024["surviving_mixed_directions"], 4)
+            self.assertEqual(s1024["paired_slot_constraint_rank"], 0)
+            self.assertEqual(s1024["block_constraint_rank"], 8)
+            rm = cr[tau_k]["regrouped_markman"]
+            self.assertEqual(rm["mixed_edges_rank"], 0)
+            self.assertEqual(rm["original_block_edges_rank"], 8)
+            self.assertEqual(rm["complementary_mixed_moving_dim"], 8)
+            exp_30 = [2, 0, 1] if tau_i == 0 else [0, 2, 1]
+            self.assertEqual(rm["poincare_30_coeff_qi"], exp_30)
+
+        # COUPLING.md + PAIR_CENSUS.md + R2@b554509e (OVERLAP.md + SWAP_ARROWS.md)
+        co = cert["cross_return_polar_trace_obstruction"]
+        nk = co["naturality_16dir_kernel"]
+        self.assertEqual(nk["s_1_H1_2"], {"ambient_dim": 224, "joint_rank": 216, "polar_kernel_dim": 8})
+        self.assertEqual(nk["s_2_H1_3"], {"ambient_dim": 448, "joint_rank": 420, "polar_kernel_dim": 28})
+        for tau_k in ("tau_0", "tau_1"):
+            c_tau = co["coupling_3_splittings_and_protected_8_corner"][tau_k]
+            self.assertEqual(c_tau["complementary_splittings"], 3)
+            self.assertEqual(c_tau["isogeny_theta_scale"], 25)
+            self.assertEqual(c_tau["isogeny_t_tau_scale"], 5 ** 8)
+            self.assertEqual(c_tau["individual_hessian_ranks"], [8, 8, 8])
+            self.assertEqual(c_tau["pairwise_joint_hessian_ranks"], [16, 16, 16])
+            self.assertEqual(c_tau["free_balance_false_positives_checked"], 3)
+            self.assertEqual(c_tau["protected_8_corner_block_rank"], 8)
+            self.assertEqual(c_tau["protected_8_corner_crossed_rank"], 8)
+            self.assertEqual(c_tau["protected_8_corner_joint_rank"], 16)
+            self.assertEqual(c_tau["extreme_line_ranks"], [12, 12])
+            self.assertEqual(c_tau["extreme_line_combined_rank"], 16)
+
+        pc = co["pair_census_64_corner_pairs"]
+        self.assertEqual(pc["signed"]["corner_pairs_verified"], 32)
+        self.assertEqual(pc["original"]["corner_pairs_verified"], 32)
+        self.assertEqual(pc["signed"]["shifts_0_1_2"]["0"], [1536, 4096, 1536, 4096, 24576])
+        self.assertEqual(pc["original"]["shifts_0_1_2"]["0"], [0, 0, 1024, 6016, 39680])
+
+        ov = co["b554509e_one_swap_overlap"]
+        for adj_k in ("S1_S2", "S2_S3"):
+            self.assertEqual(
+                ov["adjacent_12dir_kernels"][adj_k]["H1_2"],
+                {"ambient_dim": 224, "joint_rank": 214, "kernel_dim": 10, "polar_dim": 8, "extra_dim": 2},
+            )
+            self.assertEqual(
+                ov["adjacent_12dir_kernels"][adj_k]["H1_3"],
+                {"ambient_dim": 448, "joint_rank": 403, "kernel_dim": 45, "polar_dim": 28, "extra_dim": 17},
+            )
+        for tau_k in ("tau_0", "tau_1"):
+            self.assertEqual(
+                ov["tau_results"][tau_k],
+                {
+                    "ch2_second_var_rank": 4,
+                    "ch4_fourth_char_rank": 8,
+                    "adjacent_pair_rank": 12,
+                    "three_splitting_chain_rank": 16,
+                    "protected_ch2_rank": 8,
+                },
+            )
+        sf = ov["swap_arrows_sign_filter_4096"]
+        self.assertEqual(sf["equal_signed_phase_index_1_1_counts"], {"-2": 64, "0": 384, "2": 64})
+        self.assertEqual(sf["compensated_unequal_hits"], 0)
+        self.assertEqual(sf["positive_sign_J1_cut_rank"], 4)
+
 
 class TestPicardFuchsFiniteGateAndMcp(unittest.TestCase):
     """Exact-Q tests for holonomic Picard-Fuchs operators, traps, and MCP JSON-RPC export."""
@@ -382,6 +518,75 @@ class TestPicardFuchsFiniteGateAndMcp(unittest.TestCase):
         g_d3 = pf.verify_finite_to_infinite_gate(op_d3, y_d3, 20, initial_conditions={0: 1, 1: Fraction(2, 3), 2: Fraction(-1, 2)})
         self.assertTrue(g_d3["verified_exact_zero"])
 
+    def test_12b_external_relation_receipt_auditor_and_vacuous_traps(self) -> None:
+        cert = pf.build_picard_fuchs_certificate()
+        vt = cert["vacuous_flag_traps"]
+        # 1. Upstream glove_engine.py vacuous empty-test-set flag (n_test_points == 0, te_res is None)
+        g_vac = vt["glove_engine_empty_test_set_te_res_none"]
+        self.assertFalse(g_vac["accepted"])
+        self.assertTrue(g_vac["vacuous_flag_detected"])
+        self.assertEqual(g_vac["verdict"], "REJECTED_VACUOUS_EMPTY_TEST_SET_TE_RES_NONE")
+
+        f_vac = vt["flat_te_res_none_claimed_verified"]
+        self.assertFalse(f_vac["accepted"])
+        self.assertTrue(f_vac["vacuous_flag_detected"])
+        self.assertEqual(f_vac["verdict"], "REJECTED_VACUOUS_EMPTY_TEST_SET_TE_RES_NONE")
+
+        # 2. Direct Python float residuals (0.0 and 1e-40) MUST be rejected as non-exact Q
+        for bad_res in (0.0, 1e-40, "0.0", "1.0e-40", "nan"):
+            audit_f = pf.audit_external_relation_receipt(
+                {
+                    "n_test_points": 16,
+                    "max_out_of_sample_residual": bad_res,
+                    "out_of_sample_verified": True,
+                }
+            )
+            self.assertFalse(audit_f["accepted"])
+            self.assertEqual(audit_f["verdict"], "REJECTED_FLOAT_RESIDUAL_NOT_EXACT_Q")
+
+        # 3. Float train residual with exact-Q test residual MUST also be rejected
+        audit_tr_float = pf.audit_external_relation_receipt(
+            {
+                "n_test_points": 16,
+                "max_train_residual": 1e-45,
+                "max_out_of_sample_residual": "0",
+                "out_of_sample_verified": True,
+            }
+        )
+        self.assertFalse(audit_tr_float["accepted"])
+        self.assertEqual(audit_tr_float["verdict"], "REJECTED_FLOAT_RESIDUAL_NOT_EXACT_Q")
+
+        # 4. Nonzero exact-Q residual rejected strictly
+        audit_nz = pf.audit_external_relation_receipt(
+            {
+                "n_test_points": 16,
+                "te_res": Fraction(1, 10**15),
+                "out_of_sample_verified": True,
+            }
+        )
+        self.assertFalse(audit_nz["accepted"])
+        self.assertEqual(audit_nz["verdict"], "REJECTED_NONZERO_EXACT_Q_RESIDUAL")
+
+        # 5. Exact-Q zero with positive n_test_points accepted
+        for zero_val in (0, Fraction(0), "0"):
+            audit_ok = pf.audit_external_relation_receipt(
+                {
+                    "n_test_points": 12,
+                    "max_train_residual": "0",
+                    "max_out_of_sample_residual": zero_val,
+                    "out_of_sample_verified": True,
+                }
+            )
+            self.assertTrue(audit_ok["accepted"])
+            self.assertTrue(audit_ok["verified_exact_q"])
+            self.assertEqual(audit_ok["verdict"], "ACCEPTED_EXACT_Q_FINITE_SAMPLE_ZERO")
+
+        # 6. Validation errors on bad input types / negative counts
+        with self.assertRaises(TypeError):
+            pf.audit_external_relation_receipt("not_a_dict")  # type: ignore[arg-type]
+        with self.assertRaises(ValueError):
+            pf.audit_external_relation_receipt({"n_test_points": -1, "te_res": "0", "out_of_sample_verified": True})
+
     def test_13_mcp_jsonl_export_schema_and_trap_integrity(self) -> None:
         with tempfile.TemporaryDirectory(prefix="pf-mcp-", dir=_scratch_dir()) as tmp:
             mcp_path = pathlib.Path(tmp) / "payloads.jsonl"
@@ -422,9 +627,14 @@ class TestPicardFuchsFiniteGateAndMcp(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix="w8-det-", dir=_scratch_dir()) as tmp:
             tdir = pathlib.Path(tmp)
             p1, p2 = tdir / "k22_1.json", tdir / "k22_2.json"
-            self.assertEqual(k22.main(["--json-out", str(p1)]), 0)
-            self.assertEqual(k22.main(["--json-out", str(p2)]), 0)
-            self.assertEqual(p1.read_bytes(), p2.read_bytes())
+            if _K22_SUBPROC_JSON_BYTES is not None and _K22_INPROC_CERT is not None:
+                # Cross-process byte-for-byte determinism: subprocess run (test_02) vs fresh in-process run (test_08b)
+                inproc_bytes = (json.dumps(_K22_INPROC_CERT, indent=2, sort_keys=False) + "\n").encode("utf-8")
+                self.assertEqual(_K22_SUBPROC_JSON_BYTES, inproc_bytes)
+            else:
+                self.assertEqual(k22.main(["--json-out", str(p1)]), 0)
+                self.assertEqual(k22.main(["--json-out", str(p2)]), 0)
+                self.assertEqual(p1.read_bytes(), p2.read_bytes())
 
             q1, q2 = tdir / "pf_1.json", tdir / "pf_2.json"
             self.assertEqual(pf.main(["--json-out", str(q1)]), 0)
